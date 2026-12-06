@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,13 +26,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api/client";
 import { formsApi } from "@/lib/api/forms";
 import { site } from "@/lib/site";
-import { contactSchema, type ContactValues } from "@/lib/validation/contact";
+import {
+  contactSchema,
+  OTHER_SUBJECT,
+  type ContactValues,
+} from "@/lib/validation/contact";
 
 const subjects = [
   "Consulta sobre un disco",
   "Estado de mi pedido",
   "Venta de colección",
-  "Otro asunto",
+  OTHER_SUBJECT,
 ];
 
 export function ContactForm() {
@@ -41,20 +45,39 @@ export function ContactForm() {
 
   const form = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { name: "", email: "", subject: subjects[0], message: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      subject: subjects[0],
+      customSubject: "",
+      message: "",
+    },
   });
+  const subject = useWatch({ control: form.control, name: "subject" });
 
   async function onSubmit(values: ContactValues) {
     setFormError("");
     try {
-      await formsApi.contact(values);
+      await formsApi.contact({
+        name: values.name,
+        email: values.email,
+        subject:
+          values.subject === OTHER_SUBJECT
+            ? values.customSubject?.trim() ?? ""
+            : values.subject,
+        message: values.message,
+      });
       setSubmitted(true);
       form.reset();
     } catch (error) {
       if (error instanceof ApiError) {
         for (const [field, message] of Object.entries(error.errors)) {
-          if (field in values) {
-            form.setError(field as keyof ContactValues, { message });
+          const target =
+            field === "subject" && values.subject === OTHER_SUBJECT
+              ? "customSubject"
+              : field;
+          if (target in values) {
+            form.setError(target as keyof ContactValues, { message });
           }
         }
         if (Object.keys(error.errors).length === 0) setFormError(error.message);
@@ -127,7 +150,12 @@ export function ContactForm() {
               <Select
                 items={subjects.map((subject) => ({ value: subject, label: subject }))}
                 value={field.value}
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  if (value !== OTHER_SUBJECT) {
+                    form.setValue("customSubject", "");
+                  }
+                }}
               >
                 <FormControl>
                   <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
@@ -146,6 +174,26 @@ export function ContactForm() {
             </FormItem>
           )}
         />
+
+        {subject === OTHER_SUBJECT ? (
+          <FormField
+            control={form.control}
+            name="customSubject"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Asunto personalizado</FormLabel>
+                <FormControl>
+                  <Input
+                    autoFocus
+                    placeholder="Escribe tu asunto aquí"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        ) : null}
 
         <FormField
           control={form.control}
