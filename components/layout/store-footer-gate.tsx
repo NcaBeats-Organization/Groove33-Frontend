@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 
 export function StoreFooterGate() {
   const pathname = usePathname();
-  const accountPage = pathname === "/mi-cuenta";
+  const immersivePage = pathname === "/mi-cuenta" || pathname === "/catalogo";
 
-  return <SiteFooter className={accountPage ? "lg:hidden" : undefined} />;
+  return <SiteFooter className={immersivePage ? "lg:hidden" : undefined} />;
 }

@@ -30,8 +30,8 @@ export default async function CatalogPage() {
     count = null;
   }
   return (
-    <Container>
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 pb-6 pt-12 md:px-8">
+    <Container className="lg:flex lg:h-[calc(100svh-113px)] lg:flex-col lg:overflow-hidden">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 pb-6 pt-12 md:px-8 lg:shrink-0">
         <div>
           <p className="mono-label text-muted-foreground">Bodega completa</p>
           <h1 className="display-title mt-3">Catálogo</h1>
@@ -42,9 +42,11 @@ export default async function CatalogPage() {
           </p>
         ) : null}
       </header>
-      <Suspense fallback={<CatalogFallback />}>
-        <CatalogClient />
-      </Suspense>
+      <div className="lg:min-h-0 lg:flex-1">
+        <Suspense fallback={<CatalogFallback />}>
+          <CatalogClient />
+        </Suspense>
+      </div>
     </Container>
   );
 }

@@ -382,8 +382,8 @@ export function CatalogClient() {
   };
 
   return (
-    <div className="grid lg:grid-cols-[260px_1fr]">
-      <aside className="hidden border-r border-border p-6 md:p-8 lg:block">
+    <div className="grid lg:h-full lg:min-h-0 lg:grid-cols-[260px_1fr]">
+      <aside id="catalog-filters" className="scrollbar hidden border-r border-border p-6 md:p-8 lg:block lg:h-full lg:overflow-y-auto">
         <div className="mb-6 flex items-center gap-2">
           <SlidersHorizontal className="size-4" />
           <p className="font-heading">Filtros</p>
@@ -391,7 +391,7 @@ export function CatalogClient() {
         <FilterPanel {...filterProps} />
       </aside>
 
-      <div className="min-w-0">
+      <div id="catalog-content" className="scrollbar min-w-0 lg:h-full lg:overflow-y-auto">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4 md:px-8">
           <div className="flex items-center gap-4">
             <p className="mono-label text-muted-foreground">
