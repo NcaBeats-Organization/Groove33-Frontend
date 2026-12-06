@@ -49,67 +49,69 @@ export function NewsletterForm() {
 
   return (
     <div className="border border-border bg-main p-6 md:p-8">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] md:items-center md:gap-10">
         <div>
           <p className="mono-label">Newsletter</p>
           <h2 className="mt-2 text-4xl font-extrabold leading-none tracking-[-0.05em]">
-            Recibe el blog.
+            Recibe las últimas novedades
           </h2>
           <p className="mt-2 text-sm text-foreground/75">
             Nuevos ingresos y artículos, sin spam.
           </p>
         </div>
 
-        {submitted ? (
-          <div className="border border-border bg-background p-4">
-            <p className="text-sm font-bold">
-              {emailSent
-                ? "Listo. Revisa tu correo."
-                : "Listo. Te sumamos a la lista."}
-            </p>
-          </div>
-        ) : (
-          <Form {...form}>
-            <form
-              className="w-full max-w-md"
-              onSubmit={form.handleSubmit(onSubmit)}
-              noValidate
-            >
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem className="flex-1">
-                      <label htmlFor="newsletter-email" className="sr-only">
-                        Email
-                      </label>
-                      <FormControl>
-                        <Input
-                          type="email"
-                          autoComplete="email"
-                          placeholder="tu@email.cl"
-                          className="border border-border bg-background"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-foreground" />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="submit"
-                  variant="noShadow"
-                  disabled={form.formState.isSubmitting}
-                  className="h-10 shrink-0 border border-border bg-foreground px-5 font-bold text-background hover:bg-[#2a2a2a] disabled:opacity-70"
-                >
-                  {form.formState.isSubmitting ? "Enviando…" : "Suscribirme"}
-                </Button>
-              </div>
-              <FormError message={formError} />
-            </form>
-          </Form>
-        )}
+        <div className="flex min-h-[114px] w-full items-center sm:min-h-[66px] md:mt-9 md:items-start md:justify-self-end">
+          {submitted ? (
+            <div className="w-full border border-border bg-background p-4">
+              <p className="text-sm font-bold">
+                {emailSent
+                  ? "Listo. Revisa tu correo."
+                  : "Listo. Te sumamos a la lista."}
+              </p>
+            </div>
+          ) : (
+            <Form {...form}>
+              <form
+                className="w-full max-w-md"
+                onSubmit={form.handleSubmit(onSubmit)}
+                noValidate
+              >
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <label htmlFor="newsletter-email" className="sr-only">
+                          Email
+                        </label>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            autoComplete="email"
+                            placeholder="tu@email.cl"
+                            className="border border-border bg-background"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-foreground" />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="submit"
+                    variant="noShadow"
+                    disabled={form.formState.isSubmitting}
+                    className="h-10 shrink-0 border border-border bg-foreground px-5 font-bold text-background hover:bg-[#2a2a2a] disabled:opacity-70"
+                  >
+                    {form.formState.isSubmitting ? "Enviando…" : "Suscribirme"}
+                  </Button>
+                </div>
+                {formError ? <FormError message={formError} /> : null}
+              </form>
+            </Form>
+          )}
+        </div>
       </div>
     </div>
   );
