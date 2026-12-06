@@ -1,9 +1,7 @@
 import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
-import { buttonVariants } from "@/components/ui/button";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
 export const metadata = {
   title: "Nosotros",
@@ -104,23 +102,20 @@ export default function AboutPage() {
         ))}
       </section>
 
-      <section className="flex flex-wrap items-end justify-between gap-6 px-6 py-12 md:px-8">
-        <div>
+      <section className="border-t border-border px-6 py-12 md:px-8">
+        <div className="max-w-xl">
           <p className="mono-label text-muted-foreground">Hablemos</p>
           <h2 className="display-section mt-2">¿Tienes una consulta?</h2>
           <p className="mt-2 text-muted-foreground">
             Escríbenos y te respondemos a la brevedad.
           </p>
+          <Link
+            href="/contacto"
+            className="mt-6 inline-flex border border-border px-5 py-3 text-sm font-bold hover:bg-main"
+          >
+            Ir a contacto →
+          </Link>
         </div>
-        <Link
-          href="/contacto"
-          className={cn(
-            buttonVariants({ variant: "noShadow" }),
-            "h-auto border border-border bg-main px-6 py-4 font-bold shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
-          )}
-        >
-          Ir a contacto →
-        </Link>
       </section>
     </Container>
   );
