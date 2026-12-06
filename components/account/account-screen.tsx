@@ -241,9 +241,9 @@ function AccountContent({ user }: { user: SessionUser }) {
   const defaultAddress = addresses.find((address) => address.isDefault) ?? addresses[0];
 
   return (
-    <Container>
-      <div className="grid lg:grid-cols-[260px_1fr]">
-        <aside className="min-w-0 border-b border-border lg:border-b-0 lg:border-r">
+    <Container className="lg:h-[calc(100svh-113px)] lg:overflow-hidden">
+      <div className="grid lg:h-full lg:grid-cols-[260px_1fr]">
+        <aside id="account-sidebar" className="min-w-0 border-b border-border lg:h-full lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <nav aria-label="Cuenta" className="flex overflow-x-auto lg:flex-col">
             {sidebarLinks.map((link, index) => (
               <a
@@ -269,7 +269,7 @@ function AccountContent({ user }: { user: SessionUser }) {
           </nav>
         </aside>
 
-        <div className="min-w-0">
+        <div id="account-content" className="min-w-0 lg:h-full lg:overflow-y-auto">
           <section id="resumen" className="flex flex-wrap items-center gap-6 border-b border-border px-6 py-10 md:px-8">
             <UserAvatar user={user} size={96} className="shadow-[4px_4px_0_#FF4A1C]" />
             <div className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto">

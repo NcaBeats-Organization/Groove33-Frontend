@@ -2,10 +2,11 @@ import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { navLinks, site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
-export function SiteFooter() {
+export function SiteFooter({ className }: { className?: string }) {
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className={cn("border-t border-border bg-background", className)}>
       <Container className="px-4 pb-8 pt-12 md:px-8">
         <div className="flex flex-col gap-10 border-b border-border pb-10">
           <Link
