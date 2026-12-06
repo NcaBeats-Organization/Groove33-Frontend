@@ -32,17 +32,24 @@ export function SiteFooter({ className }: { className?: string }) {
 
         <div className="mono-label flex flex-wrap items-center justify-between gap-3 pt-6 text-muted-foreground">
           <span>Atención online · Despacho a todo Chile</span>
-          <span className="flex flex-wrap gap-4">
-            <a href={`mailto:${site.email}`} className="hover:text-foreground">
-              {site.email}
-            </a>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Creado por</span>
             <a
-              href={site.instagramUrl}
+              href="https://github.com/NcaBeats"
               target="_blank"
               rel="noreferrer"
               className="hover:text-foreground"
             >
-              {site.instagram}
+              Nico
+            </a>
+            <span>y</span>
+            <a
+              href="https://github.com/benjaminsotoarrano"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-foreground"
+            >
+              Benja
             </a>
           </span>
         </div>
