@@ -16,7 +16,7 @@ export function SiteFooter() {
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Discos nuevos, usados y reediciones. Cada copia revisada y
+              Discos nuevos y usados. Cada copia revisada y
               descrita antes de llegar a tus manos.
             </p>
             <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">

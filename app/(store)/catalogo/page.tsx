@@ -8,7 +8,7 @@ import { formatNumber } from "@/lib/format";
 export const metadata = {
   title: "Catálogo",
   description:
-    "Catálogo completo de vinilos nuevos, usados y reediciones disponibles en Groove33.",
+    "Catálogo completo de vinilos nuevos y usados disponibles en Groove33.",
 };
 
 function CatalogFallback() {

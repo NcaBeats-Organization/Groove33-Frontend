@@ -22,6 +22,7 @@ import { navLinks, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
+  if (href.includes("#")) return false;
   const path = href.split("?")[0];
   if (path === "/") return pathname === "/";
   return pathname === path || pathname.startsWith(`${path}/`);

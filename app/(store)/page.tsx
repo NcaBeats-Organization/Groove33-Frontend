@@ -2,12 +2,13 @@ import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { CoverArt } from "@/components/store/cover-art";
+import { CategoryIndex } from "@/components/store/category-index";
 import { ProductCard } from "@/components/store/product-card";
 import { buttonVariants } from "@/components/ui/button";
 import { catalogApi } from "@/lib/api/catalog";
 import { toProduct } from "@/lib/api/mappers";
+import type { Category } from "@/lib/api/types";
 import type { Product } from "@/lib/types";
-import { formatCLP } from "@/lib/format";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ export const instant = false;
 export const metadata = {
   title: "Discos nuevos y usados en Santiago",
   description:
-    "Discos para escuchar dos veces. Vinilos nuevos, usados y reediciones revisados copia por copia en Santiago de Chile.",
+    "Discos para escuchar dos veces. Vinilos nuevos y usados revisados copia por copia en Santiago de Chile.",
 };
 
 const grades = [
@@ -28,6 +29,7 @@ const grades = [
 
 export default async function HomePage() {
   let products: Product[] = [];
+  let categories: Category[] = [];
   let featuredProduct: Product | undefined;
 
   try {
@@ -35,6 +37,14 @@ export default async function HomePage() {
     products = page.content.map((product) => toProduct(product));
   } catch {
     products = [];
+  }
+
+  try {
+    categories = (await catalogApi.categories()).filter(
+      (category) => category.productCount > 0,
+    );
+  } catch {
+    categories = [];
   }
 
   try {
@@ -64,7 +74,6 @@ export default async function HomePage() {
   }
 
   const latest = products.filter((product) => !product.used).slice(0, 4);
-  const used = products.filter((product) => product.used).slice(0, 5);
 
   return (
     <>
@@ -85,7 +94,7 @@ export default async function HomePage() {
                 </span>
               </h1>
               <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
-                Vinilos nuevos, usados y reediciones. Cada copia revisada,
+                Vinilos nuevos y usados. Cada copia revisada,
                 descrita y lista para sonar.
               </p>
               <div className="flex flex-wrap gap-3">
@@ -173,66 +182,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="border-b border-border px-6 py-12 md:px-8">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="mono-label text-muted-foreground">
-                Índice de usados
-              </p>
-              <h2 className="display-section mt-2">
-                Cada copia, una historia
-              </h2>
-            </div>
-            <Link
-              href="/catalogo?estado=usado"
-              className="mono-label border-b border-foreground pb-0.5 font-bold hover:text-main"
-            >
-              Ver todos los usados →
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto border border-border">
-            <div className="min-w-[760px]">
-              <div className="mono-label grid grid-cols-[80px_minmax(200px,3fr)_1fr_90px_110px_110px] items-center gap-4 border-b border-border px-6 py-3 text-muted-foreground">
-                <span>Código</span>
-                <span>Disco</span>
-                <span>Género</span>
-                <span>Grado</span>
-                <span>Precio</span>
-                <span />
-              </div>
-              {used.map((product) => (
-                <div
-                  key={product.id}
-                  className="grid grid-cols-[80px_minmax(200px,3fr)_1fr_90px_110px_110px] items-center gap-4 border-b border-border px-6 py-4 last:border-b-0"
-                >
-                  <span className="mono-label text-muted-foreground">
-                    {product.id.replace("g33-", "G33-")}
-                  </span>
-                  <Link
-                    href={`/discos/${product.slug}`}
-                    className="text-lg font-extrabold tracking-[-0.02em] hover:underline"
-                  >
-                    {product.artist} — {product.title}
-                  </Link>
-                  <span className="text-sm text-muted-foreground">
-                    {product.genre}
-                  </span>
-                  <span className="mono-label">{product.condition}</span>
-                  <span className="text-sm font-bold">
-                    {formatCLP(product.price)}
-                  </span>
-                  <Link
-                    href={`/discos/${product.slug}`}
-                    className="border border-border px-3 py-2.5 text-center text-sm font-semibold hover:bg-main"
-                  >
-                    Ver disco
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <CategoryIndex categories={categories} />
 
         <section className="grid border-b border-border sm:grid-cols-2 lg:grid-cols-4">
           {grades.map((item) => (

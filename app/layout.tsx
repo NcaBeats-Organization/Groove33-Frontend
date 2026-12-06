@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · Groove33",
   },
   description:
-    "Tienda de vinilos nuevos, usados y reediciones en Santiago. Cada disco revisado, descrito y listo para escuchar dos veces.",
+    "Tienda de vinilos nuevos y usados en Santiago. Cada disco revisado, descrito y listo para escuchar dos veces.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

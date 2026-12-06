@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/categorias",
+        destination: "/#categorias",
+        permanent: false,
+      },
+      {
         source: "/categorias/:slug",
         destination: "/catalogo?genero=:slug",
         permanent: false,
