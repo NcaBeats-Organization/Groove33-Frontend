@@ -48,6 +48,7 @@ export interface Category {
   slug: string;
   name: string;
   color: string;
+  imageUrl: string | null;
   position: number;
   productCount: number;
 }

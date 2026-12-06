@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import type { Category } from "@/lib/api/types";
@@ -34,19 +35,36 @@ export function CategoryIndex({ categories }: { categories: Category[] }) {
 
       <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((category, index) => {
-          const text = readableText(category.color);
+          const hasImage = Boolean(category.imageUrl);
+          const text = hasImage ? "#EFEAE0" : readableText(category.color);
           return (
             <Link
               key={category.id}
               href={`/catalogo?genero=${encodeURIComponent(category.slug)}`}
-              className="flex aspect-[4/3] flex-col justify-between p-5 transition-opacity hover:opacity-90"
+              className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden p-5 transition-opacity hover:opacity-95"
               style={{ backgroundColor: category.color, color: text }}
             >
-              <span className="mono-label">
+              {category.imageUrl ? (
+                <>
+                  <Image
+                    src={category.imageUrl}
+                    alt={`Collage de portadas de ${category.name}`}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5" />
+                  <span
+                    className="absolute inset-x-0 top-0 z-10 h-1.5"
+                    style={{ backgroundColor: category.color }}
+                  />
+                </>
+              ) : null}
+              <span className="relative z-10 mono-label">
                 {String(index + 1).padStart(2, "0")} ·{" "}
                 {formatNumber(category.productCount)} discos
               </span>
-              <div className="flex items-end justify-between gap-2">
+              <div className="relative z-10 flex items-end justify-between gap-2">
                 <strong className="text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[0.92] tracking-[-0.05em]">
                   {category.name}
                 </strong>
