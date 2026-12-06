@@ -241,9 +241,9 @@ function AccountContent({ user }: { user: SessionUser }) {
   const defaultAddress = addresses.find((address) => address.isDefault) ?? addresses[0];
 
   return (
-    <Container className="lg:h-[calc(100svh-113px)] lg:overflow-hidden">
-      <div className="grid lg:h-full lg:grid-cols-[260px_1fr]">
-        <aside id="account-sidebar" className="scrollbar min-w-0 border-b border-border lg:h-full lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <Container>
+      <div className="grid lg:grid-cols-[260px_1fr]">
+        <aside id="account-sidebar" className="min-w-0 border-b border-border lg:sticky lg:top-[75px] lg:self-start lg:border-b-0 lg:border-r">
           <nav aria-label="Cuenta" className="flex overflow-x-auto lg:flex-col">
             {sidebarLinks.map((link, index) => (
               <a
@@ -269,8 +269,8 @@ function AccountContent({ user }: { user: SessionUser }) {
           </nav>
         </aside>
 
-        <div id="account-content" className="scrollbar min-w-0 lg:h-full lg:overflow-y-auto">
-          <section id="resumen" className="flex flex-wrap items-center gap-6 border-b border-border px-6 py-10 md:px-8">
+        <div id="account-content" className="min-w-0">
+          <section id="resumen" className="scroll-mt-[110px] flex flex-wrap items-center gap-6 border-b border-border px-6 py-10 md:px-8">
             <UserAvatar user={user} size={96} className="shadow-[4px_4px_0_#FF4A1C]" />
             <div className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto">
               <span className="mono-label text-muted-foreground">Mi cuenta</span>
@@ -289,7 +289,7 @@ function AccountContent({ user }: { user: SessionUser }) {
             <Stat label="Favoritos" value={wishlist.length} />
           </section>
 
-          <section id="pedidos" className="border-b border-border px-6 py-8 md:px-8">
+          <section id="pedidos" className="scroll-mt-[110px] border-b border-border px-6 py-8 md:px-8">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <h2 className="text-[1.75rem] font-extrabold tracking-[-0.04em]">Pedidos recientes</h2>
               <span className="mono-label text-muted-foreground">Últimos {orders.length}</span>
@@ -317,7 +317,7 @@ function AccountContent({ user }: { user: SessionUser }) {
             </div>
           </section>
 
-          <section id="deseos" className="border-b border-border px-6 py-8 md:px-8">
+          <section id="deseos" className="scroll-mt-[110px] border-b border-border px-6 py-8 md:px-8">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <h2 className="text-[1.75rem] font-extrabold tracking-[-0.04em]">Lista de deseos</h2>
               <span className="mono-label text-muted-foreground">{wishlist.length} discos</span>
@@ -345,7 +345,7 @@ function AccountContent({ user }: { user: SessionUser }) {
             </div>
           </section>
 
-          <section id="datos" className="border-b border-border px-6 py-8 md:px-8">
+          <section id="datos" className="scroll-mt-[110px] border-b border-border px-6 py-8 md:px-8">
             <h2 className="text-[1.75rem] font-extrabold tracking-[-0.04em]">Datos personales</h2>
             <Form {...form}>
               <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(saveProfile)} noValidate>
@@ -403,7 +403,7 @@ function AccountContent({ user }: { user: SessionUser }) {
             ) : null}
           </section>
 
-          <section id="cuenta" className="border-b border-border px-6 py-8 md:px-8">
+          <section id="cuenta" className="scroll-mt-[110px] border-b border-border px-6 py-8 md:px-8">
             <h2 className="text-[1.75rem] font-extrabold tracking-[-0.04em]">Cuenta y preferencias</h2>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border border-border bg-[#fff] p-4">
               <div>
