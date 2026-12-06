@@ -10,8 +10,6 @@ export type Genre =
 
 export type Format = 'LP 12"' | '7"' | "Doble LP" | "Box Set";
 
-export type ArticleCategory = "Entrevistas" | "Reseñas" | "Guías" | "Cultura";
-
 export interface Track {
   side: "A" | "B" | "C" | "D" | "E" | "F";
   position?: number;
@@ -52,15 +50,14 @@ export interface Article {
   slug: string;
   title: string;
   excerpt: string;
-  category: ArticleCategory;
   date: string;
   author: string;
   readTime: number;
   coverColor: string;
   coverTextColor: string;
+  imageUrl?: string;
   quote: string;
   content: string[];
-  relatedProductId?: string;
 }
 
 export interface SessionUser {

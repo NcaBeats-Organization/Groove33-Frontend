@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Control, type FieldPath } from "react-hook-form";
 
+import { ImageUploadField } from "@/components/dashboard/image-upload-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,20 +32,18 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { adminApi, type BlogPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
-import type { Blog, BlogSummary, ProductSummary } from "@/lib/api/types";
+import type { Blog, BlogSummary } from "@/lib/api/types";
 import { blogFormSchema, type BlogFormValues } from "@/lib/validation/dashboard";
 
 export function BlogDialog({
   open,
   onOpenChange,
   blog,
-  products,
   onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   blog?: BlogSummary | null;
-  products: ProductSummary[];
   onSaved: () => void;
 }) {
   const [formError, setFormError] = useState("");
@@ -79,8 +78,8 @@ export function BlogDialog({
     setFormError("");
     const payload: BlogPayload = {
       ...values,
+      imageUrl: values.imageUrl || undefined,
       quote: values.quote || undefined,
-      relatedProductId: values.relatedProductId || undefined,
       paragraphs: values.paragraphs
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.trim())
@@ -125,18 +124,16 @@ export function BlogDialog({
             <FormField control={form.control} name="excerpt" render={({ field }) => (
               <FormItem><FormLabel>Extracto</FormLabel><FormControl><Textarea rows={2} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
+            <FormField control={form.control} name="imageUrl" render={({ field }) => (
+              <ImageUploadField
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                scope="BLOG_COVER"
+                label="Imagen de portada"
+                previewClassName="aspect-[16/9] w-40"
+              />
+            )} />
             <div className="grid gap-2 sm:grid-cols-2">
-              <FormField control={form.control} name="category" render={({ field }) => (
-                <FormItem><FormLabel>Categoría</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange} items={[
-                    { value: "Entrevistas", label: "Entrevistas" }, { value: "Reseñas", label: "Reseñas" },
-                    { value: "Guías", label: "Guías" }, { value: "Cultura", label: "Cultura" },
-                  ]}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue /></SelectTrigger></FormControl>
-                    <SelectContent>{["Entrevistas", "Reseñas", "Guías", "Cultura"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
-                  </Select><FormMessage />
-                </FormItem>
-              )} />
               <FormField control={form.control} name="status" render={({ field }) => (
                 <FormItem><FormLabel>Estado</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange} items={[
@@ -152,17 +149,6 @@ export function BlogDialog({
               <SimpleField control={form.control} name="readTime" label="Tiempo de lectura" type="number" />
               <SimpleField control={form.control} name="coverColor" label="Color portada" />
               <SimpleField control={form.control} name="coverTextColor" label="Color texto" />
-              <FormField control={form.control} name="relatedProductId" render={({ field }) => (
-                <FormItem><FormLabel>Producto relacionado</FormLabel>
-                  <Select value={field.value ? String(field.value) : "none"} onValueChange={(value) => field.onChange(value === "none" ? undefined : Number(value))} items={[{ value: "none", label: "Sin producto" }, ...products.map((product) => ({ value: String(product.id), label: product.title }))]}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue /></SelectTrigger></FormControl>
-                    <SelectContent>
-                      <SelectItem value="none">Sin producto</SelectItem>
-                      {products.map((product) => <SelectItem key={product.id} value={String(product.id)}>{product.title}</SelectItem>)}
-                    </SelectContent>
-                  </Select><FormMessage />
-                </FormItem>
-              )} />
             </div>
             <FormField control={form.control} name="quote" render={({ field }) => (
               <FormItem><FormLabel>Cita</FormLabel><FormControl><Input {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
@@ -191,14 +177,13 @@ function defaults(blog: Blog | null): BlogFormValues {
     slug: blog?.slug ?? "",
     title: blog?.title ?? "",
     excerpt: blog?.excerpt ?? "",
-    category: (blog?.category as BlogFormValues["category"]) ?? "Guías",
     status: blog?.status ?? "DRAFT",
     authorName: blog?.author ?? "",
     readTime: blog?.readTime ?? 5,
     coverColor: blog?.coverColor ?? "#FF4A1C",
     coverTextColor: blog?.coverTextColor ?? "#111111",
+    imageUrl: blog?.imageUrl ?? "",
     quote: blog?.quote ?? "",
-    relatedProductId: blog?.relatedProductId ?? undefined,
     paragraphs: blog?.content?.join("\n\n") ?? "",
   };
 }

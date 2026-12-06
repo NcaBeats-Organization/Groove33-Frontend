@@ -67,14 +67,13 @@ export function toArticle(source: BlogSummary | Blog): Article {
     slug: source.slug,
     title: source.title,
     excerpt: source.excerpt,
-    category: source.category as Article["category"],
     date,
     author: source.author,
     readTime: source.readTime,
     coverColor: source.coverColor,
     coverTextColor: source.coverTextColor,
+    imageUrl: source.imageUrl ?? undefined,
     quote: source.quote ?? "",
     content,
-    relatedProductId: undefined,
   };
 }

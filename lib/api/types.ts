@@ -207,16 +207,14 @@ export interface BlogSummary {
   slug: string;
   title: string;
   excerpt: string;
-  category: string;
   status: BlogStatus;
   author: string;
   publishedAt: string | null;
   readTime: number;
   coverColor: string;
   coverTextColor: string;
+  imageUrl: string | null;
   quote: string | null;
-  relatedProductId: number | null;
-  relatedProductSlug: string | null;
 }
 
 export interface Blog extends BlogSummary {

@@ -37,7 +37,7 @@ export const catalogApi = {
     apiFetch<ProductDetail>(`/api/v1/products/${encodeURIComponent(slug)}`),
   featured: () => apiFetch<ProductSummary[]>("/api/v1/products/featured"),
   categories: () => apiFetch<Category[]>("/api/v1/categories"),
-  blogs: (query: { q?: string; category?: string; page?: number; size?: number } = {}) =>
+  blogs: (query: { q?: string; page?: number; size?: number } = {}) =>
     apiFetch<PageResponse<BlogSummary>>(
       `/api/v1/blogs${queryString({ ...query })}`,
     ),

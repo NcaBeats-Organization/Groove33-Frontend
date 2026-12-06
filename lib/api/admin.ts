@@ -42,14 +42,13 @@ export interface BlogPayload {
   slug: string;
   title: string;
   excerpt: string;
-  category: string;
   status: BlogStatus;
   authorName: string;
   readTime: number;
   coverColor: string;
   coverTextColor: string;
+  imageUrl?: string;
   quote?: string;
-  relatedProductId?: number;
   paragraphs: string[];
 }
 

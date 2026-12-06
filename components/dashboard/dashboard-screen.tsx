@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -450,7 +451,6 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           <BlogDialog
             open={blogDialog.open}
             blog={blogDialog.blog}
-            products={products}
             onOpenChange={(open) => setBlogDialog({ open, blog: open ? blogDialog.blog : null })}
             onSaved={() => {
               toast({
@@ -690,8 +690,8 @@ function BlogsTable({
         <table className="w-full min-w-[700px] border-2 border-border text-sm">
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
+              <th className="p-2">Portada</th>
               <th className="p-2">Título</th>
-              <th className="p-2">Categoría</th>
               <th className="p-2">Estado</th>
               <th className="p-2">Autor</th>
               <th className="p-2 text-right">Acciones</th>
@@ -700,8 +700,27 @@ function BlogsTable({
           <tbody>
             {blogs.map((blog) => (
               <tr key={blog.id} className="border-b border-border last:border-b-0">
+                <td className="p-2">
+                  <div className="relative aspect-[16/9] w-20 overflow-hidden border border-border bg-secondary-background">
+                    {blog.imageUrl ? (
+                      <Image
+                        src={blog.imageUrl}
+                        alt=""
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="grid h-full w-full place-items-center text-[10px] font-bold"
+                        style={{ backgroundColor: blog.coverColor, color: blog.coverTextColor }}
+                      >
+                        G33
+                      </div>
+                    )}
+                  </div>
+                </td>
                 <td className="p-2 font-bold">{blog.title}</td>
-                <td className="p-2">{blog.category}</td>
                 <td className="p-2">{blog.status}</td>
                 <td className="p-2">{blog.author}</td>
                 <td className="p-2">

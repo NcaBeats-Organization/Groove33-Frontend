@@ -46,14 +46,13 @@ export const blogFormSchema = z.object({
   slug: z.string().trim().min(1, "Slug requerido").max(180),
   title: z.string().trim().min(1, "Título requerido").max(200),
   excerpt: z.string().trim().min(1, "Extracto requerido").max(500),
-  category: z.enum(["Entrevistas", "Reseñas", "Guías", "Cultura"]),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
   authorName: z.string().trim().min(1, "Autor requerido").max(120),
   readTime: z.number().int().min(1).max(120),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
+  imageUrl: z.string().trim().max(500).optional(),
   quote: z.string().trim().max(500).optional(),
-  relatedProductId: z.number().int().positive().optional(),
   paragraphs: z.string().trim().min(1, "Agrega al menos un párrafo"),
 });
 

@@ -7,17 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { UploadScope } from "@/lib/api/uploads";
 import { uploadImage } from "@/lib/upload-image";
+import { cn } from "@/lib/utils";
 
 export function ImageUploadField({
   value,
   onChange,
   scope,
   label = "Imagen",
+  previewClassName = "size-24",
 }: {
   value?: string;
   onChange: (value: string) => void;
   scope: UploadScope;
   label?: string;
+  previewClassName?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -43,7 +46,10 @@ export function ImageUploadField({
       <Label>{label}</Label>
       <div className="flex flex-wrap items-start gap-3">
         <div
-          className="size-24 shrink-0 border border-border bg-secondary-background bg-cover bg-center"
+          className={cn(
+            "shrink-0 border border-border bg-secondary-background bg-cover bg-center",
+            previewClassName,
+          )}
           style={value ? { backgroundImage: `url("${value}")` } : undefined}
         />
         <div className="grid min-w-[200px] flex-1 gap-2">
