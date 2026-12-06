@@ -383,7 +383,7 @@ export function CatalogClient() {
 
   return (
     <div className="grid lg:h-full lg:min-h-0 lg:grid-cols-[260px_1fr]">
-      <aside id="catalog-filters" className="scrollbar hidden border-r border-border p-6 md:p-8 lg:block lg:h-full lg:overflow-y-auto">
+      <aside id="catalog-filters" className="hidden border-r border-border p-6 md:p-8 lg:block lg:h-full">
         <div className="mb-6 flex items-center gap-2">
           <SlidersHorizontal className="size-4" />
           <p className="font-heading">Filtros</p>

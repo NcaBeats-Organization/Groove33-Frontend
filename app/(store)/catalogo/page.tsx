@@ -30,7 +30,7 @@ export default async function CatalogPage() {
     count = null;
   }
   return (
-    <Container className="lg:flex lg:h-[calc(100svh-113px)] lg:flex-col lg:overflow-hidden">
+    <Container className="lg:flex lg:h-[calc(100svh-113px)] lg:flex-col">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 pb-6 pt-12 md:px-8 lg:shrink-0">
         <div>
           <p className="mono-label text-muted-foreground">Bodega completa</p>
