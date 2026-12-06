@@ -23,6 +23,7 @@ type NewsletterValues = z.infer<typeof newsletterSchema>;
 
 export function NewsletterForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
   const [formError, setFormError] = useState("");
   const form = useForm<NewsletterValues>({
     resolver: zodResolver(newsletterSchema),
@@ -32,7 +33,8 @@ export function NewsletterForm() {
   async function onSubmit(values: NewsletterValues) {
     setFormError("");
     try {
-      await formsApi.newsletter(values.email);
+      const result = await formsApi.newsletter(values.email);
+      setEmailSent(result?.emailSent ?? false);
       setSubmitted(true);
       form.reset();
     } catch (error) {
@@ -60,7 +62,11 @@ export function NewsletterForm() {
 
         {submitted ? (
           <div className="border border-border bg-background p-4">
-            <p className="text-sm font-bold">Listo. Te sumamos a la lista.</p>
+            <p className="text-sm font-bold">
+              {emailSent
+                ? "Listo. Revisa tu correo."
+                : "Listo. Te sumamos a la lista."}
+            </p>
           </div>
         ) : (
           <Form {...form}>

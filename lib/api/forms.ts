@@ -12,7 +12,7 @@ export const formsApi = {
       body: jsonBody(payload),
     }),
   newsletter: (email: string) =>
-    apiFetch<void>("/api/v1/newsletter", {
+    apiFetch<{ emailSent: boolean }>("/api/v1/newsletter", {
       method: "POST",
       body: jsonBody({ email }),
     }),
