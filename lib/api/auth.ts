@@ -1,0 +1,66 @@
+import { apiFetch, jsonBody } from "@/lib/api/client";
+import type { ApiUser } from "@/lib/api/types";
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  email: string;
+  password: string;
+  run: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  birthDate?: string;
+  regionId: number;
+  comunaId: number;
+  address: string;
+  newsletterOptIn: boolean;
+  priceAlertsOptIn: boolean;
+}
+
+export interface CompleteProfilePayload {
+  run: string;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  birthDate?: string;
+  regionId: number;
+  comunaId: number;
+  address: string;
+  newsletterOptIn: boolean;
+  priceAlertsOptIn: boolean;
+}
+
+export const authApi = {
+  login: (payload: LoginPayload) =>
+    apiFetch<{ user: ApiUser }>("/api/v1/auth/login", {
+      method: "POST",
+      body: jsonBody(payload),
+    }),
+  register: (payload: RegisterPayload) =>
+    apiFetch<{ user: ApiUser }>("/api/v1/auth/register", {
+      method: "POST",
+      body: jsonBody(payload),
+    }),
+  me: () => apiFetch<ApiUser>("/api/v1/auth/me"),
+  completeProfile: (payload: CompleteProfilePayload) =>
+    apiFetch<ApiUser>("/api/v1/auth/profile", {
+      method: "PUT",
+      body: jsonBody(payload),
+    }),
+  logout: () =>
+    apiFetch<void>("/api/v1/auth/logout", {
+      method: "POST",
+    }),
+  deleteAccount: () =>
+    apiFetch<void>("/api/v1/auth/account", {
+      method: "DELETE",
+    }),
+};
+
+export function googleOAuthUrl() {
+  return `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/oauth2/authorization/google`;
+}

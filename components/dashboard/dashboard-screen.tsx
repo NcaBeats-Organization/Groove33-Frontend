@@ -1,0 +1,754 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import {
+  LayoutDashboard,
+  LogOut,
+  Newspaper,
+  Package,
+  Pencil,
+  Plus,
+  RefreshCw,
+  ShoppingCart,
+  Store,
+  Trash2,
+  Users,
+} from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import { UserAvatar } from "@/components/auth/user-avatar";
+import { BlogDialog } from "@/components/dashboard/blog-dialog";
+import { ProductDialog } from "@/components/dashboard/product-dialog";
+import { UserDialog } from "@/components/dashboard/user-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { adminApi, vendorApi } from "@/lib/api/admin";
+import { catalogApi } from "@/lib/api/catalog";
+import type {
+  AdminUser,
+  BlogSummary,
+  Category,
+  Dashboard,
+  Order,
+  ProductDetail,
+  ProductSummary,
+} from "@/lib/api/types";
+import { formatCLP, formatNumber } from "@/lib/format";
+import { useSessionStore } from "@/lib/stores/session-store";
+import { useToastStore } from "@/lib/stores/toast-store";
+import { cn } from "@/lib/utils";
+
+type Page = "overview" | "orders" | "products" | "users" | "blogs";
+
+const statusLabels: Record<string, string> = {
+  PENDING_PAYMENT: "Pendiente",
+  PAID: "Pagado",
+  PREPARING: "Preparando",
+  SHIPPED: "En camino",
+  DELIVERED: "Entregado",
+  PAYMENT_FAILED: "Pago fallido",
+  CANCELLED: "Cancelado",
+  REFUNDED: "Reembolsado",
+};
+
+const pageTitles: Record<Page, string> = {
+  overview: "Resumen",
+  orders: "Pedidos",
+  products: "Productos",
+  users: "Usuarios",
+  blogs: "Blogs",
+};
+
+export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
+  const router = useRouter();
+  const user = useSessionStore((state) => state.user);
+  const status = useSessionStore((state) => state.status);
+  const signOut = useSessionStore((state) => state.signOut);
+  const toast = useToastStore((state) => state.push);
+  const [page, setPage] = useState<Page>("overview");
+  const [days, setDays] = useState("28");
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [products, setProducts] = useState<ProductSummary[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [blogs, setBlogs] = useState<BlogSummary[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [productDialog, setProductDialog] = useState<{ open: boolean; product: ProductDetail | null }>({ open: false, product: null });
+  const [userDialog, setUserDialog] = useState<{ open: boolean; user: AdminUser | null }>({ open: false, user: null });
+  const [blogDialog, setBlogDialog] = useState<{ open: boolean; blog: BlogSummary | null }>({ open: false, blog: null });
+
+  const refresh = () => setRefreshKey((value) => value + 1);
+
+  useEffect(() => {
+    if (status !== "authenticated" || !user) return;
+    let active = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true);
+    const tasks: Promise<unknown>[] = [catalogApi.categories()];
+    if (role === "ADMIN") {
+      tasks.push(
+        adminApi.dashboard(Number(days)),
+        adminApi.orders(0, 50),
+        adminApi.products(0, 50),
+        adminApi.users("", 0, 50),
+        adminApi.blogs("", "", 0, 50),
+      );
+    } else {
+      tasks.push(
+        vendorApi.dashboard(Number(days)),
+        vendorApi.orders(0, 50),
+        vendorApi.products("", 0, 50),
+      );
+    }
+    void Promise.all(tasks)
+      .then((result) => {
+        if (!active) return;
+        setCategories(result[0] as Category[]);
+        setDashboard(result[1] as Dashboard);
+        setOrders((result[2] as { content: Order[] }).content);
+        setProducts((result[3] as { content: ProductSummary[] }).content);
+        if (role === "ADMIN") {
+          setUsers((result[4] as { content: AdminUser[] }).content);
+          setBlogs((result[5] as { content: BlogSummary[] }).content);
+        }
+      })
+      .catch(() =>
+        toast({
+          title: "No se pudo cargar el dashboard",
+          message: "No pudimos cargar el dashboard.",
+          variant: "destructive",
+        }),
+      )
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [role, status, user, days, refreshKey, toast]);
+
+  const nav = useMemo(() => {
+    const base = [
+      { id: "overview" as Page, label: "Resumen", icon: LayoutDashboard },
+      { id: "orders" as Page, label: "Pedidos", icon: ShoppingCart },
+      { id: "products" as Page, label: "Productos", icon: Package },
+    ];
+    if (role === "ADMIN") {
+      base.push(
+        { id: "users" as Page, label: "Usuarios", icon: Users },
+        { id: "blogs" as Page, label: "Blogs", icon: Newspaper },
+      );
+    }
+    return base;
+  }, [role]);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut();
+    } catch {
+      // La sesión local ya se limpia en signOut; igual volvemos a la tienda.
+    } finally {
+      router.replace("/");
+    }
+  }
+
+  if (signingOut) {
+    return <div className="min-h-svh bg-background" />;
+  }
+
+  if (status === "loading") {
+    return <DashboardLoading />;
+  }
+
+  if (!user) {
+    return (
+      <DashboardMessage
+        title="Inicia sesión para entrar al panel."
+        action={<Link href={`/ingresar?next=/${role === "ADMIN" ? "admin" : "vendedor"}`} className="border-2 border-border bg-main px-5 py-3 text-sm font-bold shadow-[4px_4px_0_#111]">Ingresar</Link>}
+      />
+    );
+  }
+
+  if (user.role !== role) {
+    return (
+      <DashboardMessage
+        title="No tienes permisos para este panel."
+        action={<Link href={user.role === "ADMIN" ? "/admin" : user.role === "VENDEDOR" ? "/vendedor" : "/"} className="border-2 border-border bg-main px-5 py-3 text-sm font-bold shadow-[4px_4px_0_#111]">Volver</Link>}
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-svh overflow-hidden bg-background text-foreground">
+      <aside className="hidden h-svh w-[260px] shrink-0 border-r-2 border-border bg-secondary-background lg:flex lg:flex-col">
+        <div className="flex h-16 shrink-0 items-center gap-3 border-b-2 border-border px-5">
+          <span className="grid size-8 place-items-center border-2 border-border bg-main">
+            <Store className="size-4" />
+          </span>
+          <span className="font-heading text-xl">Groove33</span>
+        </div>
+        <nav className="scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
+          {nav.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setPage(item.id)}
+              className={cn(
+                "flex items-center gap-2 border-2 border-transparent px-3 py-2.5 text-left text-sm font-semibold hover:border-border hover:bg-main",
+                page === item.id && "border-border bg-main",
+              )}
+            >
+              <item.icon className="size-4" />
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <div className="shrink-0 border-t-2 border-border p-3">
+          <div className="flex items-center gap-2 border-2 border-border bg-background p-2">
+            <UserAvatar user={user} size={32} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold">{user.name}</p>
+              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+            </div>
+          </div>
+          <button type="button" onClick={handleSignOut} className="mt-2 flex w-full items-center gap-2 px-2 py-2 text-sm font-semibold hover:text-main">
+            <LogOut className="size-4" /> Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="z-10 flex h-16 shrink-0 items-center gap-3 border-b-2 border-border bg-secondary-background px-4 sm:px-6">
+          <span className="grid size-9 place-items-center border-2 border-border bg-main lg:hidden">
+            <Store className="size-4" />
+          </span>
+          <h1 className="truncate font-heading text-lg sm:text-xl">
+            {role === "ADMIN" ? "Admin" : "Vendedor"} · {pageTitles[page]}
+          </h1>
+          <div className="ml-auto flex items-center gap-2">
+            <Select
+              items={[
+                { value: "7", label: "Últimos 7 días" },
+                { value: "28", label: "Últimos 28 días" },
+                { value: "90", label: "Últimos 90 días" },
+              ]}
+              value={days}
+              onValueChange={(value) => setDays(value ?? "28")}
+            >
+              <SelectTrigger className="h-9 w-[170px] border-2 border-border bg-background text-foreground">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7">Últimos 7 días</SelectItem>
+                <SelectItem value="28">Últimos 28 días</SelectItem>
+                <SelectItem value="90">Últimos 90 días</SelectItem>
+              </SelectContent>
+            </Select>
+            <button type="button" onClick={refresh} className="grid size-9 place-items-center border-2 border-border bg-background hover:bg-main" aria-label="Actualizar">
+              <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+            </button>
+          </div>
+        </header>
+
+        <div className="flex shrink-0 gap-1 overflow-x-auto border-b-2 border-border p-2 lg:hidden">
+          {nav.map((item) => (
+            <button key={item.id} type="button" onClick={() => setPage(item.id)} className={cn("shrink-0 border-2 border-border px-3 py-2 text-sm font-semibold", page === item.id && "bg-main")}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
+          {loading && !dashboard ? (
+            <p className="mono-label text-muted-foreground">Cargando dashboard…</p>
+          ) : null}
+
+          {page === "overview" && dashboard ? (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <Metric label="Ingresos" value={formatCLP(dashboard.revenue)} />
+                <Metric label="Pedidos pagados" value={formatNumber(dashboard.orders)} />
+                <Metric label="Ticket promedio" value={formatCLP(dashboard.averageOrder)} />
+                <Metric
+                  label={role === "ADMIN" ? "Clientes" : "Stock crítico"}
+                  value={formatNumber(role === "ADMIN" ? dashboard.customers : dashboard.lowStock)}
+                  alert={role === "VENDEDOR" && dashboard.lowStock > 0}
+                />
+              </div>
+
+              <div className="grid gap-4 xl:grid-cols-3">
+                <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111] xl:col-span-2">
+                  <div className="flex items-end justify-between gap-2">
+                    <div>
+                      <p className="font-heading text-lg">Tendencia de ingresos</p>
+                      <p className="text-sm text-muted-foreground">Últimos {days} días</p>
+                    </div>
+                  </div>
+                  <div className="mt-4 h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={dashboard.revenueSeries}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#d9d2c0" />
+                        <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(value) => String(value).slice(5)} />
+                        <YAxis hide />
+                        <Tooltip formatter={(value) => formatCLP(Number(value))} labelFormatter={(value) => String(value)} />
+                        <Area type="monotone" dataKey="revenue" stroke="#111111" strokeWidth={2} fill="#FF4A1C" fillOpacity={0.85} />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+                  <p className="font-heading text-lg">Top productos</p>
+                  <div className="mt-3 grid gap-2">
+                    {dashboard.topProducts.map((product) => (
+                      <div key={product.productId} className="flex items-center justify-between gap-3 border-b border-border pb-2 text-sm last:border-b-0">
+                        <div className="min-w-0">
+                          <p className="truncate font-bold">{product.title}</p>
+                          <p className="truncate text-xs text-muted-foreground">{product.artist} · {product.quantity} uds.</p>
+                        </div>
+                        <span className="shrink-0 font-semibold">{formatCLP(product.revenue)}</span>
+                      </div>
+                    ))}
+                    {dashboard.topProducts.length === 0 ? <p className="text-sm text-muted-foreground">Sin ventas aún.</p> : null}
+                  </div>
+                </div>
+              </div>
+
+              <RecentOrders orders={dashboard.recentOrders} role={role} />
+            </>
+          ) : null}
+
+          {page === "orders" ? <OrdersTable orders={orders} /> : null}
+
+          {page === "products" ? (
+            <ProductsTable
+              products={products}
+              onNew={() => setProductDialog({ open: true, product: null })}
+              onEdit={async (product) => {
+                try {
+                  const detail = await catalogApi.product(product.slug);
+                  setProductDialog({ open: true, product: detail });
+                } catch {
+                  toast({
+                    title: "No se pudo cargar el producto",
+                    message: "No pudimos cargar el producto.",
+                    variant: "destructive",
+                  });
+                }
+              }}
+              onDelete={async (product) => {
+                if (!window.confirm(`¿Eliminar ${product.title}?`)) return;
+                try {
+                  if (role === "ADMIN") await adminApi.deleteProduct(product.id);
+                  else await vendorApi.deleteProduct(product.id);
+                  toast({
+                    title: "Producto eliminado",
+                    message: `${product.title} se eliminó del catálogo.`,
+                  });
+                  refresh();
+                } catch {
+                  toast({
+                    title: "No se pudo eliminar",
+                    message: "No pudimos eliminar el producto.",
+                    variant: "destructive",
+                  });
+                }
+              }}
+            />
+          ) : null}
+
+          {page === "users" && role === "ADMIN" ? (
+            <UsersTable
+              users={users}
+              onNew={() => setUserDialog({ open: true, user: null })}
+              onEdit={(item) => setUserDialog({ open: true, user: item })}
+              onDelete={async (item) => {
+                if (!window.confirm(`¿Desactivar a ${item.email}?`)) return;
+                try {
+                  await adminApi.deleteUser(item.id);
+                  toast({
+                    title: "Usuario desactivado",
+                    message: `${item.email} fue desactivado.`,
+                  });
+                  refresh();
+                } catch {
+                  toast({
+                    title: "No se pudo desactivar",
+                    message: "No pudimos desactivar el usuario.",
+                    variant: "destructive",
+                  });
+                }
+              }}
+            />
+          ) : null}
+
+          {page === "blogs" && role === "ADMIN" ? (
+            <BlogsTable
+              blogs={blogs}
+              onNew={() => setBlogDialog({ open: true, blog: null })}
+              onEdit={(blog) => setBlogDialog({ open: true, blog })}
+              onDelete={async (blog) => {
+                if (!window.confirm(`¿Archivar ${blog.title}?`)) return;
+                try {
+                  await adminApi.deleteBlog(blog.id);
+                  toast({
+                    title: "Blog archivado",
+                    message: `${blog.title} se archivó.`,
+                  });
+                  refresh();
+                } catch {
+                  toast({
+                    title: "No se pudo archivar",
+                    message: "No pudimos archivar el blog.",
+                    variant: "destructive",
+                  });
+                }
+              }}
+            />
+          ) : null}
+        </div>
+      </main>
+
+      <ProductDialog
+        role={role}
+        open={productDialog.open}
+        product={productDialog.product}
+        categories={categories}
+        onOpenChange={(open) => setProductDialog({ open, product: open ? productDialog.product : null })}
+        onSaved={() => {
+          toast({
+            title: "Producto guardado",
+            message: "Los cambios se guardaron correctamente.",
+          });
+          refresh();
+        }}
+      />
+      {role === "ADMIN" ? (
+        <>
+          <UserDialog
+            open={userDialog.open}
+            user={userDialog.user}
+            onOpenChange={(open) => setUserDialog({ open, user: open ? userDialog.user : null })}
+            onSaved={() => {
+              toast({
+                title: "Usuario guardado",
+                message: "Los datos del usuario se guardaron.",
+              });
+              refresh();
+            }}
+          />
+          <BlogDialog
+            open={blogDialog.open}
+            blog={blogDialog.blog}
+            products={products}
+            onOpenChange={(open) => setBlogDialog({ open, blog: open ? blogDialog.blog : null })}
+            onSaved={() => {
+              toast({
+                title: "Blog guardado",
+                message: "Los cambios del blog se guardaron.",
+              });
+              refresh();
+            }}
+          />
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function Metric({ label, value, alert = false }: { label: string; value: string; alert?: boolean }) {
+  return (
+    <div className={cn("border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]", alert && "bg-main")}>
+      <p className="text-sm">{label}</p>
+      <p className="mt-2 font-heading text-3xl tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+function RecentOrders({ orders, role }: { orders: Order[]; role: "VENDEDOR" | "ADMIN" }) {
+  return (
+    <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-heading text-lg">Pedidos recientes</p>
+        <Link href={role === "ADMIN" ? "/admin" : "/vendedor"} className="text-sm font-semibold underline">Ver todos</Link>
+      </div>
+      <div className="mt-4 overflow-x-auto">
+        <table className="min-w-[600px] w-full border-2 border-border text-sm">
+          <thead className="bg-background">
+            <tr className="border-b-2 border-border text-left">
+              <th className="p-2">Pedido</th>
+              <th className="p-2">Cliente</th>
+              <th className="p-2">Fecha</th>
+              <th className="p-2">Estado</th>
+              <th className="p-2 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((order) => (
+              <tr key={order.id} className="border-b border-border last:border-b-0">
+                <td className="p-2 font-bold">#{order.orderNumber}</td>
+                <td className="p-2">{order.shippingRecipient}</td>
+                <td className="p-2 text-muted-foreground">{new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}</td>
+                <td className="p-2">{statusLabels[order.status] ?? order.status}</td>
+                <td className="p-2 text-right font-semibold">{formatCLP(order.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function OrdersTable({ orders }: { orders: Order[] }) {
+  return (
+    <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+      <p className="font-heading text-lg">Pedidos</p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[760px] border-2 border-border text-sm">
+          <thead className="bg-background">
+            <tr className="border-b-2 border-border text-left">
+              <th className="p-2">Pedido</th>
+              <th className="p-2">Cliente</th>
+              <th className="p-2">Artículos</th>
+              <th className="p-2">Fecha</th>
+              <th className="p-2">Estado</th>
+              <th className="p-2 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((order) => (
+              <tr key={order.id} className="border-b border-border last:border-b-0">
+                <td className="p-2 font-bold">#{order.orderNumber}</td>
+                <td className="p-2">{order.shippingRecipient}</td>
+                <td className="p-2">{order.items.reduce((sum, item) => sum + item.quantity, 0)}</td>
+                <td className="p-2 text-muted-foreground">{new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}</td>
+                <td className="p-2">{statusLabels[order.status] ?? order.status}</td>
+                <td className="p-2 text-right font-semibold">{formatCLP(order.total)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function ProductsTable({
+  products,
+  onNew,
+  onEdit,
+  onDelete,
+}: {
+  products: ProductSummary[];
+  onNew: () => void;
+  onEdit: (product: ProductSummary) => void;
+  onDelete: (product: ProductSummary) => void;
+}) {
+  return (
+    <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-heading text-lg">Productos</p>
+          <p className="text-sm text-muted-foreground">{products.length} discos en el catálogo</p>
+        </div>
+        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold">
+          <Plus className="size-4" /> Nuevo producto
+        </Button>
+      </div>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[760px] border-2 border-border text-sm">
+          <thead className="bg-background">
+            <tr className="border-b-2 border-border text-left">
+              <th className="p-2">Código</th>
+              <th className="p-2">Producto</th>
+              <th className="p-2">Categoría</th>
+              <th className="p-2">Precio</th>
+              <th className="p-2">Stock</th>
+              <th className="p-2 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((product) => (
+              <tr key={product.id} className="border-b border-border last:border-b-0">
+                <td className="p-2 font-mono text-xs">{product.sku}</td>
+                <td className="p-2">
+                  <p className="font-bold">{product.title}</p>
+                  <p className="text-xs text-muted-foreground">{product.artist}</p>
+                </td>
+                <td className="p-2">{product.categoryName}</td>
+                <td className="p-2">{formatCLP(product.finalPrice)}</td>
+                <td className={cn("p-2 font-bold", product.stock <= product.criticalStock && "text-main")}>{product.stock}</td>
+                <td className="p-2">
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => onEdit(product)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Editar">
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button type="button" onClick={() => onDelete(product)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Eliminar">
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function UsersTable({
+  users,
+  onNew,
+  onEdit,
+  onDelete,
+}: {
+  users: AdminUser[];
+  onNew: () => void;
+  onEdit: (user: AdminUser) => void;
+  onDelete: (user: AdminUser) => void;
+}) {
+  return (
+    <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-heading text-lg">Usuarios</p>
+        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold">
+          <Plus className="size-4" /> Nuevo usuario
+        </Button>
+      </div>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[700px] border-2 border-border text-sm">
+          <thead className="bg-background">
+            <tr className="border-b-2 border-border text-left">
+              <th className="p-2">Usuario</th>
+              <th className="p-2">RUN</th>
+              <th className="p-2">Rol</th>
+              <th className="p-2">Estado</th>
+              <th className="p-2 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((item) => (
+              <tr key={item.id} className="border-b border-border last:border-b-0">
+                <td className="p-2">
+                  <p className="font-bold">{item.firstName} {item.lastName}</p>
+                  <p className="text-xs text-muted-foreground">{item.email}</p>
+                </td>
+                <td className="p-2 font-mono text-xs">{item.run}</td>
+                <td className="p-2">{item.role}</td>
+                <td className="p-2">{item.active ? "Activo" : "Inactivo"}</td>
+                <td className="p-2">
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => onEdit(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Editar">
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button type="button" onClick={() => onDelete(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Desactivar">
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function BlogsTable({
+  blogs,
+  onNew,
+  onEdit,
+  onDelete,
+}: {
+  blogs: BlogSummary[];
+  onNew: () => void;
+  onEdit: (blog: BlogSummary) => void;
+  onDelete: (blog: BlogSummary) => void;
+}) {
+  return (
+    <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-heading text-lg">Blogs</p>
+        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold">
+          <Plus className="size-4" /> Nuevo blog
+        </Button>
+      </div>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[700px] border-2 border-border text-sm">
+          <thead className="bg-background">
+            <tr className="border-b-2 border-border text-left">
+              <th className="p-2">Título</th>
+              <th className="p-2">Categoría</th>
+              <th className="p-2">Estado</th>
+              <th className="p-2">Autor</th>
+              <th className="p-2 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {blogs.map((blog) => (
+              <tr key={blog.id} className="border-b border-border last:border-b-0">
+                <td className="p-2 font-bold">{blog.title}</td>
+                <td className="p-2">{blog.category}</td>
+                <td className="p-2">{blog.status}</td>
+                <td className="p-2">{blog.author}</td>
+                <td className="p-2">
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => onEdit(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Editar">
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button type="button" onClick={() => onDelete(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Archivar">
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function DashboardLoading() {
+  return (
+    <div className="grid min-h-svh place-items-center bg-background text-muted-foreground">
+      <p className="mono-label">Cargando dashboard…</p>
+    </div>
+  );
+}
+
+function DashboardMessage({ title, action }: { title: string; action: React.ReactNode }) {
+  return (
+    <div className="grid min-h-svh place-items-center bg-background px-6 text-center">
+      <div>
+        <p className="mono-label text-muted-foreground">Dashboard</p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.05em]">{title}</h1>
+        <div className="mt-6 flex justify-center">{action}</div>
+      </div>
+    </div>
+  );
+}

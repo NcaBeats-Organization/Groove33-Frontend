@@ -2,6 +2,22 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  async redirects() {
+    return [
+      {
+        source: "/categorias/:slug",
+        destination: "/catalogo?genero=:slug",
+        permanent: false,
+      },
+    ];
+  },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "**.googleusercontent.com" },
+      { protocol: "https", hostname: "lh3.google.com" },
+      { protocol: "https", hostname: "**.r2.dev" },
+    ],
+  },
   experimental: {
     agentFeedback: true,
   },

@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Groove33 Frontend
 
-## Getting Started
+Tienda de vinilos Groove33 construida con Next.js 16, React 19, Tailwind 4 y
+componentes neobrutalist.
 
-First, run the development server:
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+El frontend consume el backend Spring Boot en `http://localhost:8080`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8080
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+El backend debe estar levantado (Docker Compose o perfil local) y tener
+configurado Google OAuth y Fintoc si se quieren probar esos flujos reales.
 
-## Learn More
+## Integración
 
-To learn more about Next.js, take a look at the following resources:
+- Sesión y roles desde el backend, con cookies HttpOnly.
+- Login/registro con React Hook Form + Zod.
+- Google OAuth redirige al backend (`/oauth2/authorization/google`); el frontend
+  solo recibe la sesión y hace peticiones simples con `credentials: "include"`.
+- Carrito persistido en el backend; requiere sesión.
+- Modal neobrutalist de acceso requerido al intentar agregar sin sesión.
+- Si el usuario inicia sesión, el disco pendiente se agrega automáticamente.
+- Checkout crea el pedido en el backend y redirige a Fintoc; sin API key de Fintoc
+  se usa el modo demo simulado.
+- `/mi-cuenta` muestra pedidos, wallet, wishlist, direcciones y preferencias.
+- `/categorias` y `/ofertas` consumen catálogo real.
+- `/admin` y `/vendedor` usan el dashboard neobrutalist con datos del backend.
+- `/admin` → Blogs permite CRUD de blogs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Usuarios demo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Rol | Email | Contraseña |
+|---|---|---|
+| Admin | admin@duoc.cl | Admin123 |
+| Vendedor | vendedor1@duoc.cl | Vende123 |
+| Cliente | cliente@gmail.com | Cliente1 |
 
-## Deploy on Vercel
+## Verificación
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm lint
+pnpm build
+```

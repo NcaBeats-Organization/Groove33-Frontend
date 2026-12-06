@@ -1,0 +1,264 @@
+export type Role = "CLIENTE" | "VENDEDOR" | "ADMIN";
+export type OrderStatus =
+  | "PENDING_PAYMENT"
+  | "PAID"
+  | "PREPARING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "PAYMENT_FAILED"
+  | "CANCELLED"
+  | "REFUNDED";
+export type PaymentStatus =
+  | "PENDING"
+  | "SUCCEEDED"
+  | "FAILED"
+  | "CANCELLED"
+  | "REFUNDED";
+export type BlogStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+
+export interface ApiUser {
+  id: number;
+  email: string;
+  role: Role;
+  firstName: string | null;
+  lastName: string | null;
+  name: string;
+  run: string | null;
+  picture: string | null;
+  authProvider: "LOCAL" | "GOOGLE";
+  profileCompleted: boolean;
+  walletBalance: number;
+  newsletterOptIn: boolean;
+  priceAlertsOptIn: boolean;
+  createdAt: string;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+}
+
+export interface Category {
+  id: number;
+  slug: string;
+  name: string;
+  color: string;
+  position: number;
+  productCount: number;
+}
+
+export interface Track {
+  side: string;
+  position: number;
+  title: string;
+  duration: string;
+}
+
+export interface ProductSummary {
+  id: number;
+  sku: string;
+  slug: string;
+  title: string;
+  artist: string;
+  price: number;
+  salePrice: number | null;
+  finalPrice: number;
+  discountPercent: number;
+  categoryId: number;
+  categoryName: string;
+  categorySlug: string;
+  condition: string;
+  format: string;
+  weight: string | null;
+  rpm: string | null;
+  releaseYear: number | null;
+  label: string | null;
+  country: string | null;
+  coverColor: string;
+  coverTextColor: string;
+  imageUrl: string | null;
+  used: boolean;
+  featured: boolean;
+  stock: number;
+  criticalStock: number;
+  sellerId: number | null;
+}
+
+export interface ProductDetail extends ProductSummary {
+  description: string | null;
+  active: boolean;
+  tracks: Track[];
+}
+
+export interface CartItem {
+  id: number;
+  productId: number;
+  slug: string;
+  title: string;
+  artist: string;
+  condition: string;
+  coverColor: string;
+  coverTextColor: string;
+  imageUrl: string | null;
+  price: number;
+  finalPrice: number;
+  quantity: number;
+  stock: number;
+  subtotal: number;
+}
+
+export interface Cart {
+  items: CartItem[];
+  totalItems: number;
+  subtotal: number;
+}
+
+export interface OrderItem {
+  productId: number;
+  slug: string;
+  sku: string;
+  title: string;
+  artist: string;
+  condition: string;
+  unitPrice: number;
+  quantity: number;
+  subtotal: number;
+}
+
+export interface Order {
+  id: number;
+  orderNumber: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  subtotal: number;
+  shippingCost: number;
+  walletAmount: number;
+  gatewayAmount: number;
+  total: number;
+  shippingRecipient: string;
+  shippingPhone: string | null;
+  shippingAddress: string;
+  shippingCity: string;
+  shippingRegion: string | null;
+  shippingComuna: string | null;
+  createdAt: string;
+  items: OrderItem[];
+  paymentRedirectUrl: string | null;
+}
+
+export interface PaymentStart {
+  orderId: number;
+  orderNumber: string;
+  paymentStatus: PaymentStatus;
+  redirectUrl: string | null;
+  walletCovered: boolean;
+}
+
+export interface WalletTransaction {
+  id: number;
+  type: "TOPUP" | "PURCHASE" | "REFUND" | "ADJUSTMENT";
+  amount: number;
+  balanceAfter: number;
+  description: string | null;
+  orderId: number | null;
+  createdAt: string;
+}
+
+export interface Wallet {
+  balance: number;
+  transactions: WalletTransaction[];
+}
+
+export interface Region {
+  id: number;
+  name: string;
+  code: string | null;
+}
+
+export interface Comuna {
+  id: number;
+  regionId: number;
+  name: string;
+}
+
+export interface Address {
+  id: number;
+  label: string | null;
+  recipient: string | null;
+  phone: string | null;
+  street: string;
+  regionId: number;
+  regionName: string;
+  comunaId: number;
+  comunaName: string;
+  isDefault: boolean;
+}
+
+export interface BlogSummary {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  status: BlogStatus;
+  author: string;
+  publishedAt: string | null;
+  readTime: number;
+  coverColor: string;
+  coverTextColor: string;
+  quote: string | null;
+  relatedProductId: number | null;
+  relatedProductSlug: string | null;
+}
+
+export interface Blog extends BlogSummary {
+  content: string[];
+}
+
+export interface DashboardRevenuePoint {
+  date: string;
+  revenue: number;
+  orders: number;
+}
+
+export interface DashboardTopProduct {
+  productId: number;
+  title: string;
+  artist: string;
+  quantity: number;
+  revenue: number;
+}
+
+export interface Dashboard {
+  revenue: number;
+  orders: number;
+  averageOrder: number;
+  customers: number;
+  lowStock: number;
+  revenueSeries: DashboardRevenuePoint[];
+  topProducts: DashboardTopProduct[];
+  recentOrders: Order[];
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  role: Role;
+  active: boolean;
+  run: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  address: string | null;
+  regionId: number | null;
+  regionName: string | null;
+  comunaId: number | null;
+  comunaName: string | null;
+  profileCompleted: boolean;
+  createdAt: string;
+}

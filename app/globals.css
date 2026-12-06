@@ -1,26 +1,192 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-main: var(--main);
+  --color-secondary-background: var(--secondary-background);
+  --color-main-foreground: var(--main-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-sand: var(--accent-sand);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --spacing-boxShadowX: 4px;
+  --spacing-boxShadowY: 4px;
+  --spacing-reverseBoxShadowX: -4px;
+  --spacing-reverseBoxShadowY: -4px;
+  --radius-base: 0px;
+  --font-weight-base: 500;
+  --font-weight-heading: 800;
+  --shadow-shadow: var(--shadow);
+  --animate-marquee: marquee 5s linear infinite;
+  --animate-marquee2: marquee2 5s linear infinite;
+  --color-chart-active-dot: var(--chart-active-dot);
+  --shadow: var(--shadow);
+  @keyframes marquee {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes marquee2 {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(0%);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:root {
+  --background: #efeae0;
+  --secondary-background: #f7f4ec;
+  --main: #ff4a1c;
+  --main-foreground: #111111;
+  --foreground: #111111;
+  --border: #111111;
+  --ring: #111111;
+  --overlay: rgb(17 17 17 / 0.72);
+  --muted-foreground: #55524b;
+  --accent-blue: #2b3fbf;
+  --accent-sand: #d9d2c0;
+  --shadow: 4px 4px 0px 0px var(--border);
+  --chart-1: #ff4a1c;
+  --chart-2: #2b3fbf;
+  --chart-3: #d9d2c0;
+  --chart-4: #111111;
+  --chart-5: #efeae0;
+  --chart-active-dot: #000;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-weight: var(--font-weight-base);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: var(--font-weight-heading);
+  }
+
+  ::selection {
+    background: var(--main);
+    color: var(--main-foreground);
+  }
+}
+
+@layer components {
+  .container-g33 {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1280px;
+    border-inline: 1px solid var(--border);
+  }
+
+  .mono-label {
+    font-family: var(--font-geist-mono), monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .display-title {
+    font-size: clamp(2.75rem, 8vw, 7rem);
+    line-height: 0.88;
+    letter-spacing: -0.06em;
+    font-weight: 800;
+  }
+
+  .display-section {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-weight: 800;
+  }
+
+  .prose-g33 p {
+    margin-bottom: 1.5rem;
+    font-size: 1.1875rem;
+    line-height: 1.75;
+  }
+
+  .prose-g33 p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+html {
+  /* Reserva el espacio del scrollbar para que el layout no se reescale
+     cuando un popup bloquea el scroll de la página. */
+  scrollbar-gutter: stable;
+}
+
+:root,
+.scrollbar {
+  --sb-track-color: var(--background);
+  --sb-thumb-color: var(--foreground);
+}
+
+@supports selector(::-webkit-scrollbar) {
+  html::-webkit-scrollbar,
+  .scrollbar::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  html::-webkit-scrollbar-track,
+  .scrollbar::-webkit-scrollbar-track {
+    background: var(--sb-track-color);
+    border-left: 1px solid var(--border);
+  }
+
+  html::-webkit-scrollbar-thumb,
+  .scrollbar::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb-color);
+    border: 3px solid var(--sb-track-color);
+  }
+
+  html::-webkit-scrollbar-thumb:hover,
+  .scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--main);
+  }
+
+  html::-webkit-scrollbar-corner,
+  .scrollbar::-webkit-scrollbar-corner {
+    background: var(--sb-track-color);
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  .scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
+  }
 }

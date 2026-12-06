@@ -1,0 +1,410 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { SignedInPanel } from "@/components/auth/signed-in-panel";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormError,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { accountApi } from "@/lib/api/account";
+import { authApi, googleOAuthUrl } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/client";
+import type { Comuna, Region } from "@/lib/api/types";
+import { mapUser, useSessionStore } from "@/lib/stores/session-store";
+import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
+import { cn } from "@/lib/utils";
+
+export function RegisterForm() {
+  const router = useRouter();
+  const user = useSessionStore((state) => state.user);
+  const setUser = useSessionStore((state) => state.setUser);
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [comunas, setComunas] = useState<Comuna[]>([]);
+  const [formError, setFormError] = useState("");
+
+  const form = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      run: "",
+      firstName: "",
+      lastName: "",
+      phone: "",
+      birthDate: "",
+      regionId: 0,
+      comunaId: 0,
+      address: "",
+      newsletterOptIn: true,
+      priceAlertsOptIn: false,
+      terms: false,
+    },
+  });
+
+  const regionId = useWatch({ control: form.control, name: "regionId" });
+
+  useEffect(() => {
+    void accountApi.regions().then(setRegions).catch(() => setRegions([]));
+  }, []);
+
+  useEffect(() => {
+    if (!regionId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setComunas([]);
+      return;
+    }
+    let active = true;
+    void accountApi
+      .comunas(regionId)
+      .then((items) => {
+        if (active) setComunas(items);
+      })
+      .catch(() => {
+        if (active) setComunas([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [regionId]);
+
+  async function onSubmit(values: RegisterValues) {
+    setFormError("");
+    try {
+      const result = await authApi.register({
+        ...values,
+        birthDate: values.birthDate || undefined,
+        phone: values.phone || undefined,
+      });
+      setUser(mapUser(result.user));
+      router.push("/mi-cuenta");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        for (const [field, message] of Object.entries(error.errors)) {
+          if (field in values) {
+            form.setError(field as keyof RegisterValues, { message });
+          }
+        }
+        if (Object.keys(error.errors).length === 0) setFormError(error.message);
+      } else {
+        setFormError("No pudimos crear tu cuenta. Intenta nuevamente.");
+      }
+    }
+  }
+
+  if (user) return <SignedInPanel user={user} />;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em]">
+          Crear cuenta
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Guarda tus favoritos y sigue tus pedidos.
+        </p>
+      </div>
+
+      <Button
+        render={<a href={googleOAuthUrl()} />}
+        variant="noShadow"
+        nativeButton={false}
+        className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-3.5 font-semibold hover:bg-secondary-background"
+      >
+        <span className="grid size-5 place-items-center border border-border bg-main text-[11px] font-extrabold">
+          G
+        </span>
+        Registrarme con Google
+      </Button>
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="mono-label text-muted-foreground">o con email</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <Form {...form}>
+        <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre</FormLabel>
+                  <FormControl>
+                    <Input autoComplete="given-name" placeholder="Tu nombre" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Apellidos</FormLabel>
+                  <FormControl>
+                    <Input autoComplete="family-name" placeholder="Tus apellidos" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormField
+            control={form.control}
+            name="run"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>RUN</FormLabel>
+                <FormControl>
+                  <Input placeholder="190110222" maxLength={9} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Contraseña</FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder="4 a 10 caracteres"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Teléfono (opcional)</FormLabel>
+                  <FormControl>
+                    <Input type="tel" placeholder="+56 9 1234 5678" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="birthDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nacimiento (opcional)</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="regionId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Región</FormLabel>
+                  <Select
+                    key={`region-${field.value}-${regions.length}`}
+                    items={regions.map((region) => ({
+                      value: String(region.id),
+                      label: region.name,
+                    }))}
+                    value={field.value ? String(field.value) : undefined}
+                    onValueChange={(value) => {
+                      field.onChange(Number(value));
+                      form.setValue("comunaId", 0);
+                      setComunas([]);
+                    }}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                        <SelectValue placeholder="Selecciona una región" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {regions.map((region) => (
+                        <SelectItem key={region.id} value={String(region.id)}>
+                          {region.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="comunaId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Comuna</FormLabel>
+                  <Select
+                    key={`comuna-${field.value}-${comunas.length}`}
+                    items={comunas.map((comuna) => ({
+                      value: String(comuna.id),
+                      label: comuna.name,
+                    }))}
+                    value={field.value ? String(field.value) : undefined}
+                    onValueChange={(value) => field.onChange(Number(value))}
+                    disabled={!regionId}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                        <SelectValue placeholder="Selecciona una comuna" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {comunas.map((comuna) => (
+                        <SelectItem key={comuna.id} value={String(comuna.id)}>
+                          {comuna.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormField
+            control={form.control}
+            name="address"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Dirección</FormLabel>
+                <FormControl>
+                  <Input autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="terms"
+            render={({ field }) => (
+              <FormItem className="gap-1">
+                <div className="flex items-start gap-2.5">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                      className="mt-0.5"
+                    />
+                  </FormControl>
+                  <FormLabel className="text-sm font-medium leading-snug">
+                    Acepto los términos y la política de privacidad
+                  </FormLabel>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="newsletterOptIn"
+            render={({ field }) => (
+              <FormItem className="gap-1">
+                <div className="flex items-start gap-2.5">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                      className="mt-0.5"
+                    />
+                  </FormControl>
+                  <Label className="text-sm font-medium leading-snug">
+                    Quiero recibir novedades del blog
+                  </Label>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormError message={formError} />
+
+          <Button
+            type="submit"
+            variant="noShadow"
+            disabled={form.formState.isSubmitting}
+            className={cn(
+              "h-auto w-full justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+              form.formState.isSubmitting && "opacity-70",
+            )}
+          >
+            {form.formState.isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
+          </Button>
+        </form>
+      </Form>
+
+      <p className="text-sm text-muted-foreground">
+        ¿Ya tienes cuenta?{" "}
+        <Link
+          href="/ingresar"
+          className="font-bold text-foreground underline underline-offset-4"
+        >
+          Ingresa
+        </Link>
+      </p>
+    </div>
+  );
+}
