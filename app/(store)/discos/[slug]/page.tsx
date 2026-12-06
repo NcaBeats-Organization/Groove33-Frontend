@@ -177,10 +177,10 @@ export default async function ProductPage({
             <h2 className="display-section mt-2">Mismo género</h2>
           </div>
           <Link
-            href="/catalogo"
+            href={`/catalogo?genero=${encodeURIComponent(detail.categorySlug)}`}
             className="mono-label border-b border-foreground pb-0.5 font-bold hover:text-main"
           >
-            Ver catálogo →
+            Ver todos →
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
