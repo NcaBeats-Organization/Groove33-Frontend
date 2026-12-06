@@ -6,6 +6,7 @@ import { useForm, type Control, type FieldPath } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ImageUploadField } from "@/components/dashboard/image-upload-field";
 import {
   Dialog,
   DialogContent,
@@ -211,7 +212,17 @@ export function ProductDialog({
               <Field control={form.control} name="country" label="País" />
               <Field control={form.control} name="coverColor" label="Color portada" />
               <Field control={form.control} name="coverTextColor" label="Color texto" />
-              <Field control={form.control} name="imageUrl" label="Imagen (URL opcional)" />
+              <FormField
+                control={form.control}
+                name="imageUrl"
+                render={({ field }) => (
+                  <ImageUploadField
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    scope="PRODUCT_COVER"
+                  />
+                )}
+              />
             </div>
             <p className="text-xs text-muted-foreground">
               Los precios deben terminar en 990. Si defines un precio de oferta,
