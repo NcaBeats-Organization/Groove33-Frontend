@@ -34,6 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { adminApi, vendorApi, type ProductPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
 import type { Category, ProductDetail } from "@/lib/api/types";
+import { CONDITION_INFO, CONDITIONS } from "@/lib/product-condition";
 import { productFormSchema, type ProductFormValues } from "@/lib/validation/dashboard";
 
 export function ProductDialog({
@@ -174,13 +175,21 @@ export function ProductDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Condición</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange} items={[
-                      { value: "M", label: "M" }, { value: "NM", label: "NM" },
-                      { value: "VG+", label: "VG+" }, { value: "VG", label: "VG" },
-                    ]}>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      items={CONDITIONS.map((item) => ({
+                        value: item,
+                        label: `${item} — ${CONDITION_INFO[item].label}`,
+                      }))}
+                    >
                       <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue /></SelectTrigger></FormControl>
                       <SelectContent>
-                        {["M", "NM", "VG+", "VG"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
+                        {CONDITIONS.map((item) => (
+                          <SelectItem key={item} value={item}>
+                            {item} — {CONDITION_INFO[item].label}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />

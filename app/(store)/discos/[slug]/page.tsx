@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { catalogApi } from "@/lib/api/catalog";
 import { toProduct } from "@/lib/api/mappers";
 import { formatCLP } from "@/lib/format";
+import { conditionWithLabel } from "@/lib/product-condition";
 
 export const instant = false;
 
@@ -112,8 +113,8 @@ export default async function ProductPage({
             ["Año", String(product.year)],
             ["Formato", `${product.format} · ${product.rpm}`],
             ["Peso", product.weight],
-            ["Carátula", product.condition],
-            ["Vinilo", product.condition],
+            ["Carátula", conditionWithLabel(product.condition)],
+            ["Vinilo", conditionWithLabel(product.condition)],
             ["Género", product.genre],
           ].map(([label, value]) => (
             <div

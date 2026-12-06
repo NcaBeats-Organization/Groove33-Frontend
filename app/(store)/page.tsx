@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { catalogApi } from "@/lib/api/catalog";
 import { toProduct } from "@/lib/api/mappers";
 import type { Category } from "@/lib/api/types";
+import { CONDITION_INFO, CONDITIONS, conditionLabel } from "@/lib/product-condition";
 import type { Product } from "@/lib/types";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -19,13 +20,6 @@ export const metadata = {
   description:
     "Discos para escuchar dos veces. Vinilos nuevos y usados revisados copia por copia, con despacho a todo Chile.",
 };
-
-const grades = [
-  { grade: "M", description: "Sin abrir. Sellado de fábrica." },
-  { grade: "NM", description: "Casi nuevo. Sin marcas audibles." },
-  { grade: "VG+", description: "Uso ligero. Suena limpio." },
-  { grade: "VG", description: "Marcas visibles. Escucha con carácter." },
-];
 
 export default async function HomePage() {
   let products: Product[] = [];
@@ -131,7 +125,8 @@ export default async function HomePage() {
                   {featured.sku ?? featured.id.toUpperCase()} · Portada
                 </span>
                 <span className="mono-label">
-                  {featured.condition} / {featured.used ? "Usado" : "Nuevo"}
+                  {featured.condition} · {conditionLabel(featured.condition)} /{" "}
+                  {featured.used ? "Usado" : "Nuevo"}
                 </span>
               </div>
               <Link href={`/discos/${featured.slug}`} className="block">
@@ -185,20 +180,33 @@ export default async function HomePage() {
         <CategoryIndex categories={categories} />
 
         <section className="grid border-b border-border sm:grid-cols-2 lg:grid-cols-4">
-          {grades.map((item) => (
-            <div
-              key={item.grade}
-              className="flex flex-col gap-2 border-b border-border p-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0"
-            >
-              <span className="mono-label text-muted-foreground">Grado</span>
-              <strong className="text-5xl font-extrabold leading-none tracking-[-0.05em]">
-                {item.grade}
-              </strong>
-              <span className="text-sm leading-relaxed text-muted-foreground">
-                {item.description}
-              </span>
-            </div>
-          ))}
+          {CONDITIONS.map((grade) => {
+            const info = CONDITION_INFO[grade];
+            return (
+              <div
+                key={grade}
+                className="flex flex-col gap-2 border-b border-border p-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0"
+              >
+                <span className="mono-label text-muted-foreground">Grado</span>
+                <strong className="text-5xl font-extrabold leading-none tracking-[-0.05em]">
+                  {grade}
+                </strong>
+                <span className="text-sm font-bold">{info.label}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">
+                  {info.description}
+                </span>
+              </div>
+            );
+          })}
+        </section>
+
+        <section className="border-b border-border px-6 py-4 md:px-8">
+          <Link
+            href="/blogs/como-leer-grados-vinilo"
+            className="mono-label border-b border-foreground pb-0.5 font-bold hover:text-main"
+          >
+            ¿Qué significan los grados? Leer guía completa →
+          </Link>
         </section>
       </Container>
     </>

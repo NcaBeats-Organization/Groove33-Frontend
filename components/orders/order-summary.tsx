@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { formatCLP } from "@/lib/format";
+import { conditionLabel } from "@/lib/product-condition";
 import type { Order, OrderItem } from "@/lib/api/types";
 
 function ItemCover({ item }: { item: OrderItem }) {
@@ -42,7 +43,8 @@ export function OrderSummary({ order }: { order: Order }) {
                 {item.artist} — {item.title}
               </p>
               <p className="mono-label mt-1 text-muted-foreground">
-                {item.condition} · {item.quantity} u.
+                {item.condition} — {conditionLabel(item.condition)} ·{" "}
+                {item.quantity} u.
               </p>
             </div>
             <strong className="text-sm">{formatCLP(item.subtotal)}</strong>

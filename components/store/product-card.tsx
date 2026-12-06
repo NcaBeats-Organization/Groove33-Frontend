@@ -4,6 +4,7 @@ import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { CoverArt } from "@/components/store/cover-art";
 import { Card } from "@/components/ui/card";
 import { formatCLP } from "@/lib/format";
+import { conditionLabel } from "@/lib/product-condition";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +36,7 @@ export function ProductCard({
         <div className="flex items-start justify-between gap-3">
           <span className="mono-label text-muted-foreground">{product.id}</span>
           <span className="mono-label text-muted-foreground">
-            {product.condition}
+            {product.condition} · {conditionLabel(product.condition)}
           </span>
         </div>
         <div className="flex-1">

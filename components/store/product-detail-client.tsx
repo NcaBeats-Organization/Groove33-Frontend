@@ -7,19 +7,14 @@ import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { CoverArt } from "@/components/store/cover-art";
 import { VinylModelViewer } from "@/components/store/vinyl-model-viewer";
 import { formatCLP } from "@/lib/format";
-import type { Condition, Product } from "@/lib/types";
-
-const conditionDescriptions: Record<Condition, string> = {
-  M: "Sin abrir, sellado de fábrica. Nunca reproducido.",
-  NM: "Casi nuevo. Sin marcas audibles ni desgaste visible.",
-  "VG+": "Uso ligero. Puede tener marcas mínimas que no afectan la escucha.",
-  VG: "Marcas visibles y algo de ruido de superficie. Escucha con carácter.",
-};
+import { conditionInfo } from "@/lib/product-condition";
+import type { Product } from "@/lib/types";
 
 export function ProductDetailClient({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const discount = product.discountPercent ?? 0;
   const originalPrice = product.originalPrice ?? product.price;
+  const condition = conditionInfo(product.condition);
 
   return (
     <div className="grid lg:grid-cols-[1.05fr_1fr]">
@@ -76,9 +71,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
             IVA incluido · {product.stock} unidades disponibles
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            {conditionDescriptions[product.condition]} La copia disponible está
-            en estado{" "}
-            <strong className="text-foreground">{product.condition}</strong>.
+            {condition.description} La copia disponible está en estado{" "}
+            <strong className="text-foreground">
+              {product.condition} — {condition.label}
+            </strong>
+            .
           </p>
         </div>
 

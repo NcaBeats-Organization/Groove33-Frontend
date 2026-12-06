@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { conditionLabel } from "@/lib/product-condition";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/lib/types";
 
@@ -177,7 +178,11 @@ export function CoverArt({
             {compact ? product.genre : `${product.genre} · ${product.format}`}
           </p>
         </div>
-        <span className="mono-label shrink-0 opacity-70">
+        <span
+          className="mono-label shrink-0 opacity-70"
+          title={`${product.condition} — ${conditionLabel(product.condition)}`}
+          aria-label={`Estado ${product.condition}: ${conditionLabel(product.condition)}`}
+        >
           {product.condition}
         </span>
       </div>

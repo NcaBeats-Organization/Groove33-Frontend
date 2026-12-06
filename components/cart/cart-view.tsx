@@ -7,6 +7,7 @@ import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { buttonVariants } from "@/components/ui/button";
 import { formatCLP } from "@/lib/format";
 import { useShippingQuote } from "@/lib/hooks/use-shipping-quote";
+import { conditionLabel } from "@/lib/product-condition";
 import {
   selectSubtotal,
   selectTotalItems,
@@ -143,7 +144,8 @@ export function CartView() {
                 {item.artist} — {item.title}
               </Link>
               <p className="mono-label mt-1 text-muted-foreground">
-                Estado {item.condition} · Stock {item.stock}
+                Estado {item.condition} — {conditionLabel(item.condition)} · Stock{" "}
+                {item.stock}
               </p>
               <button
                 type="button"
