@@ -77,7 +77,6 @@ export interface SessionUser {
   profileCompleted: boolean;
   newsletterOptIn: boolean;
   priceAlertsOptIn: boolean;
-  walletBalance: number;
   createdAt?: string;
 }
 
@@ -86,15 +85,3 @@ export interface CartItem {
   quantity: number;
 }
 
-export interface ShippingOption {
-  id: string;
-  label: string;
-  detail: string;
-  price: number;
-}
-
-export interface PaymentOption {
-  id: string;
-  label: string;
-  detail: string;
-}

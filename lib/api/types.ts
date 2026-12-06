@@ -27,7 +27,6 @@ export interface ApiUser {
   picture: string | null;
   authProvider: "LOCAL" | "GOOGLE";
   profileCompleted: boolean;
-  walletBalance: number;
   newsletterOptIn: boolean;
   priceAlertsOptIn: boolean;
   createdAt: string;
@@ -137,8 +136,6 @@ export interface Order {
   paymentStatus: PaymentStatus;
   subtotal: number;
   shippingCost: number;
-  walletAmount: number;
-  gatewayAmount: number;
   total: number;
   shippingRecipient: string;
   shippingPhone: string | null;
@@ -156,22 +153,6 @@ export interface PaymentStart {
   orderNumber: string;
   paymentStatus: PaymentStatus;
   redirectUrl: string | null;
-  walletCovered: boolean;
-}
-
-export interface WalletTransaction {
-  id: number;
-  type: "TOPUP" | "PURCHASE" | "REFUND" | "ADJUSTMENT";
-  amount: number;
-  balanceAfter: number;
-  description: string | null;
-  orderId: number | null;
-  createdAt: string;
-}
-
-export interface Wallet {
-  balance: number;
-  transactions: WalletTransaction[];
 }
 
 export interface Region {

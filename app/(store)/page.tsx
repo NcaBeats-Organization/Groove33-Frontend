@@ -29,6 +29,8 @@ const grades = [
 
 export default async function HomePage() {
   let products: Product[] = [];
+  let featuredProduct: Product | undefined;
+
   try {
     const page = await catalogApi.products({ size: 48 });
     products = page.content.map((product) => toProduct(product));
@@ -36,7 +38,17 @@ export default async function HomePage() {
     products = fallbackProducts;
   }
 
-  const featured = products.find((product) => product.featured) ?? products[0];
+  try {
+    const bestSellers = await catalogApi.featured();
+    if (bestSellers[0]) {
+      featuredProduct = toProduct(bestSellers[0]);
+    }
+  } catch {
+    featuredProduct = undefined;
+  }
+
+  const featured =
+    featuredProduct ?? products.find((product) => product.featured) ?? products[0];
   const latest = products.filter((product) => !product.used).slice(0, 4);
   const used = products.filter((product) => product.used).slice(0, 5);
 
@@ -86,7 +98,6 @@ export default async function HomePage() {
             <div className="flex flex-wrap gap-x-10 gap-y-2 border-t border-border pt-6">
               <span className="mono-label">Santiago, Chile</span>
               <span className="mono-label">Despacho a todo el país</span>
-              <span className="mono-label">Retiro en tienda</span>
             </div>
           </div>
 
@@ -94,9 +105,11 @@ export default async function HomePage() {
             <div className="w-full max-w-[560px]">
               <div className="mb-4 flex items-center justify-between gap-4">
                 <span className="mono-label">
-                  G33-000 · Portada
+                  {featured.sku ?? featured.id.toUpperCase()} · Portada
                 </span>
-                <span className="mono-label">{featured.condition} / Nuevo</span>
+                <span className="mono-label">
+                  {featured.condition} / {featured.used ? "Usado" : "Nuevo"}
+                </span>
               </div>
               <Link href={`/discos/${featured.slug}`} className="block">
                 <CoverArt product={featured} shadow />

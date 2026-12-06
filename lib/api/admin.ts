@@ -105,11 +105,6 @@ export const adminApi = {
     }),
   deleteUser: (id: number) =>
     apiFetch<void>(`/api/v1/admin/users/${id}`, { method: "DELETE" }),
-  adjustWallet: (id: number, amount: number, description: string) =>
-    apiFetch(`/api/v1/admin/users/${id}/wallet`, {
-      method: "POST",
-      body: jsonBody({ amount, description }),
-    }),
   blogs: (status = "", q = "", page = 0, size = 20) =>
     apiFetch<PageResponse<BlogSummary>>(
       `/api/v1/admin/blogs?status=${status}&q=${encodeURIComponent(q)}&page=${page}&size=${size}`,

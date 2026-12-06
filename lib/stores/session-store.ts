@@ -29,7 +29,6 @@ export function mapUser(user: ApiUser): SessionUser {
     profileCompleted: user.profileCompleted,
     newsletterOptIn: user.newsletterOptIn,
     priceAlertsOptIn: user.priceAlertsOptIn,
-    walletBalance: user.walletBalance,
     createdAt: user.createdAt,
   };
 }

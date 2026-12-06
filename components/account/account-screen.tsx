@@ -36,7 +36,6 @@ import type {
   Order,
   ProductSummary,
   Region,
-  Wallet,
 } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
@@ -58,7 +57,6 @@ const statusLabels: Record<string, string> = {
 
 const sidebarLinks = [
   { href: "#resumen", label: "Resumen" },
-  { href: "#wallet", label: "Mi wallet" },
   { href: "#pedidos", label: "Pedidos" },
   { href: "#deseos", label: "Lista de deseos" },
   { href: "#datos", label: "Datos personales" },
@@ -115,7 +113,6 @@ function AccountContent({ user }: { user: SessionUser }) {
   const setUser = useSessionStore((state) => state.setUser);
   const toast = useToastStore((state) => state.push);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [wallet, setWallet] = useState<Wallet | null>(null);
   const [wishlist, setWishlist] = useState<ProductSummary[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
@@ -144,15 +141,13 @@ function AccountContent({ user }: { user: SessionUser }) {
     let active = true;
     void Promise.all([
       ordersApi.mine(0, 20),
-      accountApi.wallet(),
       accountApi.wishlist(),
       accountApi.addresses(),
       accountApi.regions(),
     ])
-      .then(([ordersPage, walletData, wishlistData, addressesData, regionsData]) => {
+      .then(([ordersPage, wishlistData, addressesData, regionsData]) => {
         if (!active) return;
         setOrders(ordersPage.content);
-        setWallet(walletData);
         setWishlist(wishlistData);
         setAddresses(addressesData);
         setRegions(regionsData);
@@ -302,52 +297,6 @@ function AccountContent({ user }: { user: SessionUser }) {
             <Stat label="Pedidos" value={orders.length} />
             <Stat label="Pagos pendientes" value={pendingPayments} />
             <Stat label="Favoritos" value={wishlist.length} />
-          </section>
-
-          <section id="wallet" className="border-b border-border px-6 py-8 md:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <p className="mono-label text-muted-foreground">Mi wallet</p>
-                <h2 className="mt-1 text-[1.75rem] font-extrabold tracking-[-0.04em]">Saldo Groove33</h2>
-              </div>
-              <span className="text-3xl font-extrabold tracking-[-0.05em]">
-                {formatCLP(wallet?.balance ?? user.walletBalance)}
-              </span>
-            </div>
-            <div className="mt-5 overflow-x-auto border border-border">
-              <table className="w-full min-w-[560px] border-collapse text-sm">
-                <thead className="bg-secondary-background">
-                  <tr className="border-b border-border text-left">
-                    <th className="p-3 mono-label text-muted-foreground">Fecha</th>
-                    <th className="p-3 mono-label text-muted-foreground">Movimiento</th>
-                    <th className="p-3 mono-label text-muted-foreground">Monto</th>
-                    <th className="p-3 mono-label text-muted-foreground">Saldo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(wallet?.transactions ?? []).map((transaction) => (
-                    <tr key={transaction.id} className="border-b border-border last:border-b-0">
-                      <td className="p-3 text-muted-foreground">
-                        {new Intl.DateTimeFormat("es-CL").format(new Date(transaction.createdAt))}
-                      </td>
-                      <td className="p-3">{transaction.description ?? transaction.type}</td>
-                      <td className={cn("p-3 font-bold", transaction.amount < 0 ? "text-main" : "")}>
-                        {transaction.amount > 0 ? "+" : ""}
-                        {formatCLP(transaction.amount)}
-                      </td>
-                      <td className="p-3">{formatCLP(transaction.balanceAfter)}</td>
-                    </tr>
-                  ))}
-                  {!wallet?.transactions?.length ? (
-                    <tr>
-                      <td colSpan={4} className="p-4 text-muted-foreground">
-                        Todavía no hay movimientos.
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
           </section>
 
           <section id="pedidos" className="border-b border-border px-6 py-8 md:px-8">

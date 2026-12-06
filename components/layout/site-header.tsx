@@ -16,7 +16,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { formatCLP } from "@/lib/format";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useSessionStore } from "@/lib/stores/session-store";
 import { navLinks, site } from "@/lib/site";
@@ -75,14 +74,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          {user?.role === "CLIENTE" ? (
-            <Link
-              href="/mi-cuenta#wallet"
-              className="hidden border border-border bg-secondary-background px-3 py-2 text-xs font-bold hover:bg-main lg:block"
-            >
-              Saldo {formatCLP(user.walletBalance)}
-            </Link>
-          ) : null}
           <Link
             href={accountHref}
             aria-label={user ? (user.role === "ADMIN" ? "Panel admin" : user.role === "VENDEDOR" ? "Panel vendedor" : "Mi cuenta") : "Ingresar"}
@@ -142,16 +133,6 @@ export function SiteHeader() {
                   {user ? <UserAvatar user={user} size={30} /> : null}
                   <span className="truncate">{accountLabel}</span>
                 </Link>
-                {user?.role === "CLIENTE" ? (
-                  <Link
-                    href="/mi-cuenta#wallet"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 text-sm font-semibold"
-                  >
-                    <span>Saldo Groove33</span>
-                    <span>{formatCLP(user.walletBalance)}</span>
-                  </Link>
-                ) : null}
               </nav>
               <div className="mt-auto grid gap-3 p-5">
                 <Link

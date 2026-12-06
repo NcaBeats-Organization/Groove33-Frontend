@@ -107,10 +107,6 @@ export function ProductDetailClient({ product }: { product: Product }) {
             <span className="text-muted-foreground">Embalaje</span>
             <span className="font-semibold">Caja rígida protegida</span>
           </div>
-          <div className="flex justify-between gap-4">
-            <span className="text-muted-foreground">Retiro</span>
-            <span className="font-semibold">Martes a sábado, 11:00–19:00</span>
-          </div>
         </div>
       </div>
     </div>

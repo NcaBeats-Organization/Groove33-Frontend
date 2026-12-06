@@ -172,7 +172,7 @@ export function CompleteProfileForm() {
       <div>
         <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em]">Completa tu perfil</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Necesitamos estos datos para entregar tus pedidos y activar tu wallet.
+          Necesitamos estos datos para entregar tus pedidos.
         </p>
       </div>
 

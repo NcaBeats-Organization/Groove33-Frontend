@@ -9,7 +9,6 @@ export interface CheckoutPayload {
   shippingRegionId: number;
   shippingComunaId: number;
   notes?: string;
-  useWallet: boolean;
 }
 
 export const ordersApi = {

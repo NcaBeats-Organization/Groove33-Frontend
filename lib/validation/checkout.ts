@@ -20,7 +20,6 @@ export const checkoutSchema = z.object({
   shippingRegionId: z.number().int().positive("Región requerida"),
   shippingComunaId: z.number().int().positive("Comuna requerida"),
   notes: z.string().trim().max(500, "Máximo 500 caracteres").optional(),
-  useWallet: z.boolean(),
 });
 
 export type CheckoutValues = z.infer<typeof checkoutSchema>;

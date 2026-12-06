@@ -1,5 +1,3 @@
-import type { PaymentOption, ShippingOption } from "./types";
-
 export const site = {
   name: "Groove33",
   city: "Santiago",
@@ -28,49 +26,3 @@ export const navLinks = [
   { href: "/contacto", label: "Contacto" },
 ];
 
-export const shippingOptions: ShippingOption[] = [
-  {
-    id: "domicilio",
-    label: "Despacho a domicilio",
-    detail: "2 a 4 días hábiles en Región Metropolitana",
-    price: site.standardShipping,
-  },
-  {
-    id: "retiro",
-    label: "Retiro en tienda",
-    detail: site.addressFull,
-    price: 0,
-  },
-];
-
-export const paymentOptions: PaymentOption[] = [
-  {
-    id: "webpay",
-    label: "Webpay / Tarjeta",
-    detail: "Débito y crédito, hasta 3 cuotas sin interés",
-  },
-  {
-    id: "transferencia",
-    label: "Transferencia bancaria",
-    detail: "Te enviamos los datos al confirmar el pedido",
-  },
-];
-
-export const regions = [
-  "Región Metropolitana",
-  "Valparaíso",
-  "Biobío",
-  "La Araucanía",
-  "Los Lagos",
-  "Antofagasta",
-  "Coquimbo",
-  "O'Higgins",
-  "Maule",
-  "Ñuble",
-  "Tarapacá",
-  "Atacama",
-  "Aysén",
-  "Magallanes",
-  "Arica y Parinacota",
-  "Los Ríos",
-];

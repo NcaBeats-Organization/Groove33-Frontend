@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -58,19 +57,15 @@ export function CheckoutForm() {
       shippingRegionId: 0,
       shippingComunaId: 0,
       notes: "",
-      useWallet: false,
     },
   });
 
   const regionId = useWatch({ control: form.control, name: "shippingRegionId" });
-  const useWallet = useWatch({ control: form.control, name: "useWallet" });
   const shippingCost =
     subtotal >= site.freeShippingThreshold || subtotal === 0
       ? 0
       : site.standardShipping;
   const total = subtotal + shippingCost;
-  const walletAmount = useWallet ? Math.min(user?.walletBalance ?? 0, total) : 0;
-  const gatewayAmount = total - walletAmount;
 
   useEffect(() => {
     void accountApi.regions().then(setRegions).catch(() => setRegions([]));
@@ -87,7 +82,6 @@ export function CheckoutForm() {
           shippingRegionId: address.regionId,
           shippingComunaId: address.comunaId,
           notes: "",
-          useWallet: false,
         });
       })
       .catch(() => undefined);
@@ -124,7 +118,6 @@ export function CheckoutForm() {
         shippingRegionId: values.shippingRegionId,
         shippingComunaId: values.shippingComunaId,
         notes: values.notes || undefined,
-        useWallet: values.useWallet,
       });
       if (result.redirectUrl) {
         window.location.assign(result.redirectUrl);
@@ -323,26 +316,6 @@ export function CheckoutForm() {
                 Te redirigiremos a Fintoc para completar el pago de forma segura.
               </p>
             </div>
-            <FormField
-              control={form.control}
-              name="useWallet"
-              render={({ field }) => (
-                <FormItem className="mt-4 gap-1">
-                  <div className="flex items-start gap-2.5">
-                    <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(Boolean(checked))} className="mt-0.5" />
-                    </FormControl>
-                    <div>
-                      <FormLabel className="text-sm font-medium">Usar mi saldo Groove33</FormLabel>
-                      <p className="text-sm text-muted-foreground">
-                        Disponible: {formatCLP(user?.walletBalance ?? 0)}. Se descontará del total.
-                      </p>
-                    </div>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </section>
 
           <section className="p-6 md:p-8">
@@ -356,10 +329,10 @@ export function CheckoutForm() {
                 form.formState.isSubmitting && "opacity-70",
               )}
             >
-              {form.formState.isSubmitting ? "Creando pedido…" : `Pagar ${formatCLP(gatewayAmount)}`}
+              {form.formState.isSubmitting ? "Creando pedido…" : `Pagar ${formatCLP(total)}`}
             </Button>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Pago procesado por Fintoc. Si no está configurado en el backend, se usará el modo demo.
+              Pago procesado por Fintoc. Serás redirigido para completar la transferencia.
             </p>
           </section>
         </div>
@@ -398,12 +371,6 @@ export function CheckoutForm() {
                 <span>Envío</span>
                 <span className="font-semibold">{shippingCost === 0 ? "Gratis" : formatCLP(shippingCost)}</span>
               </div>
-              {walletAmount > 0 ? (
-                <div className="flex items-center justify-between gap-4">
-                  <span>Saldo Groove33</span>
-                  <span className="font-semibold">-{formatCLP(walletAmount)}</span>
-                </div>
-              ) : null}
             </div>
             <div className="flex items-end justify-between gap-4 border-t border-border pt-4">
               <span className="mono-label text-muted-foreground">Total</span>

@@ -22,7 +22,6 @@ export function CartView() {
   const subtotal = useCartStore(selectSubtotal);
   const removeItem = useCartStore((state) => state.removeItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
-  const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
 
   const shipping = shippingForSubtotal(
@@ -198,12 +197,6 @@ export function CartView() {
                 {shipping === 0 ? "Gratis" : formatCLP(shipping)}
               </span>
             </div>
-            {user?.walletBalance ? (
-              <div className="flex items-center justify-between gap-4">
-                <span>Saldo disponible</span>
-                <span className="font-semibold">{formatCLP(user.walletBalance)}</span>
-              </div>
-            ) : null}
           </div>
 
           {missingForFree > 0 ? (

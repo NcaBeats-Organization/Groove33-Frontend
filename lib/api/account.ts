@@ -5,7 +5,6 @@ import type {
   PageResponse,
   ProductSummary,
   Region,
-  Wallet,
 } from "@/lib/api/types";
 
 export interface AddressPayload {
@@ -19,7 +18,6 @@ export interface AddressPayload {
 }
 
 export const accountApi = {
-  wallet: () => apiFetch<Wallet>("/api/v1/wallet"),
   addresses: () => apiFetch<Address[]>("/api/v1/addresses"),
   createAddress: (payload: AddressPayload) =>
     apiFetch<Address>("/api/v1/addresses", {
