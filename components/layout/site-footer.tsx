@@ -31,9 +31,7 @@ export function SiteFooter({ className }: { className?: string }) {
         </div>
 
         <div className="mono-label flex flex-wrap items-center justify-between gap-3 pt-6 text-muted-foreground">
-          <span>
-            {site.address}, {site.city}, {site.country}
-          </span>
+          <span>Atención online · Despacho a todo Chile</span>
           <span className="flex flex-wrap gap-4">
             <a href={`mailto:${site.email}`} className="hover:text-foreground">
               {site.email}

@@ -146,7 +146,7 @@ export function SiteHeader() {
                   Ver carrito ({hydrated ? totalItems : 0})
                 </Link>
                 <p className="mono-label text-muted-foreground">
-                  {site.addressFull}
+                  Despacho a todo Chile
                 </p>
               </div>
             </SheetContent>

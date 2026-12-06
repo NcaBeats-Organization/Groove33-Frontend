@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { ContactForm } from "@/components/forms/contact-form";
 import { Container } from "@/components/layout/container";
 import { site } from "@/lib/site";
@@ -7,7 +5,7 @@ import { site } from "@/lib/site";
 export const metadata = {
   title: "Contacto",
   description:
-    "Escríbenos por consultas sobre discos, pedidos o venta de colecciones. Groove33, Santiago.",
+    "Escríbenos por consultas sobre discos, pedidos o venta de colecciones.",
 };
 
 export default function ContactPage() {
@@ -31,21 +29,13 @@ export default function ContactPage() {
         <aside className="p-6 md:p-8">
           <div className="flex flex-col gap-6">
             <div>
-              <p className="mono-label text-muted-foreground">Tienda</p>
-              <p className="mt-2 text-lg font-semibold">{site.addressFull}</p>
-              <Link
-                href={site.mapsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mono-label mt-2 inline-block border-b border-foreground pb-0.5 font-bold hover:text-main"
-              >
-                Ver en el mapa →
-              </Link>
-            </div>
-
-            <div className="border-t border-border pt-6">
-              <p className="mono-label text-muted-foreground">Horario</p>
-              <p className="mt-2 text-lg font-semibold">{site.schedule}</p>
+              <p className="mono-label text-muted-foreground">Atención online</p>
+              <p className="mt-2 text-lg font-semibold">
+                Compra online y recibe en todo Chile.
+              </p>
+              <p className="mono-label mt-3 text-muted-foreground">
+                Respondemos en {site.responseTime}
+              </p>
             </div>
 
             <div className="border-t border-border pt-6">
@@ -70,13 +60,6 @@ export default function ContactPage() {
               </a>
             </div>
 
-            <div className="border border-border bg-secondary-background p-4">
-              <p className="mono-label text-muted-foreground">Nota</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Este formulario es visual: no envía correos reales porque el
-                proyecto todavía no tiene backend.
-              </p>
-            </div>
           </div>
         </aside>
       </div>

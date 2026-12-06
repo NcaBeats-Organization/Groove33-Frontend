@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export const metadata = {
   title: "Nosotros",
   description:
-    "Groove33 es una tienda de discos hecha de surcos: curaduría, estado real y una puerta abierta para escuchar.",
+    "Groove33 es una tienda online de discos hecha de surcos: curaduría, estado real y despacho a todo Chile.",
 };
 
 const principles = [
@@ -24,8 +24,8 @@ const principles = [
   },
   {
     number: "03",
-    title: "Tienda y calle",
-    text: `Compra online o ven a escuchar a ${site.address}. La puerta está abierta de martes a sábado.`,
+    title: "Online y directo",
+    text: "Compramos, revisamos y despachamos desde nuestra bodega a todo Chile.",
   },
 ];
 
@@ -43,8 +43,8 @@ export default function AboutPage() {
           </h1>
           <div className="grid max-w-xl gap-5 text-base leading-relaxed text-muted-foreground">
             <p>
-              Groove33 nació en Santiago con una idea simple: que comprar un
-              disco usado no debería ser una lotería. Revisamos cada copia,
+              Groove33 nació con una idea simple: que comprar un disco usado no
+              debería ser una lotería. Revisamos cada copia,
               describimos su estado y la guardamos hasta que alguien la elige.
             </p>
             <p>
@@ -54,21 +54,20 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="mono-label flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-6 text-muted-foreground">
-            <span>{site.city}, {site.country}</span>
-            <span>{site.schedule}</span>
+            <span>Tienda online · Despacho a todo Chile</span>
             <span>{site.email}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-px bg-border">
           <div className="flex aspect-[4/5] flex-col justify-between bg-main p-5">
-            <span className="mono-label">FOTO TIENDA</span>
+            <span className="mono-label">BODEGA</span>
             <div className="flex items-end justify-between gap-2">
               <strong className="text-[clamp(2rem,4vw,4rem)] font-extrabold leading-[0.8] tracking-[-0.06em]">
                 G33
               </strong>
               <span className="mono-label rotate-180 [writing-mode:vertical-rl]">
-                Providencia · Santiago
+                Despacho a todo Chile
               </span>
             </div>
           </div>
@@ -107,22 +106,20 @@ export default function AboutPage() {
 
       <section className="flex flex-wrap items-end justify-between gap-6 px-6 py-12 md:px-8">
         <div>
-          <p className="mono-label text-muted-foreground">Visítanos</p>
-          <h2 className="display-section mt-2">Pasa a escuchar.</h2>
+          <p className="mono-label text-muted-foreground">Hablemos</p>
+          <h2 className="display-section mt-2">¿Tienes una consulta?</h2>
           <p className="mt-2 text-muted-foreground">
-            {site.addressFull} · {site.schedule}
+            Escríbenos y te respondemos a la brevedad.
           </p>
         </div>
         <Link
-          href={site.mapsUrl}
-          target="_blank"
-          rel="noreferrer"
+          href="/contacto"
           className={cn(
             buttonVariants({ variant: "noShadow" }),
             "h-auto border border-border bg-main px-6 py-4 font-bold shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
           )}
         >
-          Ver cómo llegar →
+          Ir a contacto →
         </Link>
       </section>
     </Container>

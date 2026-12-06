@@ -45,7 +45,7 @@ export function AuthShell({
         </div>
 
         <p className="mono-label text-center lg:text-left">
-          {site.address} · {site.city}
+          Groove33 · Tienda online
         </p>
       </div>
 

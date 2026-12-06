@@ -21,11 +21,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Groove33 — Discos nuevos y usados en Santiago",
+    default: "Groove33 — Discos nuevos y usados",
     template: "%s · Groove33",
   },
   description:
-    "Tienda de vinilos nuevos y usados en Santiago. Cada disco revisado, descrito y listo para escuchar dos veces.",
+    "Tienda online de vinilos nuevos y usados. Cada disco revisado, descrito y listo para escuchar dos veces.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

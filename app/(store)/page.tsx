@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 export const instant = false;
 
 export const metadata = {
-  title: "Discos nuevos y usados en Santiago",
+  title: "Discos nuevos y usados",
   description:
-    "Discos para escuchar dos veces. Vinilos nuevos y usados revisados copia por copia en Santiago de Chile.",
+    "Discos para escuchar dos veces. Vinilos nuevos y usados revisados copia por copia, con despacho a todo Chile.",
 };
 
 const grades = [
@@ -119,8 +119,8 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-x-10 gap-y-2 border-t border-border pt-6">
-              <span className="mono-label">Santiago, Chile</span>
-              <span className="mono-label">Despacho a todo el país</span>
+              <span className="mono-label">Vinilos nuevos y usados</span>
+              <span className="mono-label">Despacho a todo Chile</span>
             </div>
           </div>
 

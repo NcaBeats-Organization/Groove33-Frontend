@@ -53,7 +53,7 @@ export function CheckoutForm() {
       shippingRecipient: user?.name ?? "",
       shippingPhone: "",
       shippingAddress: "",
-      shippingCity: "Santiago",
+      shippingCity: "",
       shippingRegionId: 0,
       shippingComunaId: 0,
       notes: "",
@@ -75,7 +75,7 @@ export function CheckoutForm() {
           shippingRecipient: address.recipient ?? user?.name ?? "",
           shippingPhone: address.phone ?? "",
           shippingAddress: address.street,
-          shippingCity: "Santiago",
+          shippingCity: address.comunaName,
           shippingRegionId: address.regionId,
           shippingComunaId: address.comunaId,
           notes: "",
@@ -219,7 +219,7 @@ export function CheckoutForm() {
                   <FormItem>
                     <FormLabel>Ciudad</FormLabel>
                     <FormControl>
-                      <Input autoComplete="address-level2" placeholder="Santiago" {...field} />
+                      <Input autoComplete="address-level2" placeholder="Ciudad" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
