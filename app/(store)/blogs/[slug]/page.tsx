@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 
 import { ArticleCard } from "@/components/article/article-card";
 import { NewsletterForm } from "@/components/article/newsletter-form";
-import { ShareButtons } from "@/components/article/share-buttons";
 import { Container } from "@/components/layout/container";
 import {
   Breadcrumb,
@@ -135,8 +134,6 @@ export default async function ArticlePage({
           <blockquote className="border-y border-border py-8 text-[clamp(1.6rem,3vw,2.4rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">
             “{article.quote}”
           </blockquote>
-
-          <ShareButtons title={article.title} />
         </div>
       </article>
 
