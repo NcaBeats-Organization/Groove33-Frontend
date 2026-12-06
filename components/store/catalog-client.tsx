@@ -255,13 +255,24 @@ export function CatalogClient() {
 
   useEffect(() => {
     let active = true;
+
+    const loadAllProducts = async () => {
+      const first = await catalogApi.products({ size: 48 });
+      const content = [...first.content];
+      for (let page = 1; page < first.totalPages; page += 1) {
+        const next = await catalogApi.products({ page, size: 48 });
+        content.push(...next.content);
+      }
+      return content;
+    };
+
     void Promise.all([
-      catalogApi.products({ size: 48 }),
+      loadAllProducts(),
       catalogApi.categories().catch(() => [] as Category[]),
     ])
-      .then(([result, categoryList]) => {
+      .then(([content, categoryList]) => {
         if (!active) return;
-        setItems(result.content.map((product) => toProduct(product)));
+        setItems(content.map((product) => toProduct(product)));
         setCategories(categoryList);
       })
       .catch(() => {
