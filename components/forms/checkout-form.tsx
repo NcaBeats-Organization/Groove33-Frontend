@@ -29,7 +29,7 @@ import { ApiError } from "@/lib/api/client";
 import { ordersApi } from "@/lib/api/orders";
 import type { Comuna, Region } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
-import { site } from "@/lib/site";
+import { useShippingQuote } from "@/lib/hooks/use-shipping-quote";
 import { selectSubtotal, selectTotalItems, useCartStore } from "@/lib/stores/cart-store";
 import { useSessionStore } from "@/lib/stores/session-store";
 import { checkoutSchema, type CheckoutValues } from "@/lib/validation/checkout";
@@ -61,11 +61,8 @@ export function CheckoutForm() {
   });
 
   const regionId = useWatch({ control: form.control, name: "shippingRegionId" });
-  const shippingCost =
-    subtotal >= site.freeShippingThreshold || subtotal === 0
-      ? 0
-      : site.standardShipping;
-  const total = subtotal + shippingCost;
+  const quote = useShippingQuote(subtotal);
+  const total = subtotal + (quote?.cost ?? 0);
 
   useEffect(() => {
     void accountApi.regions().then(setRegions).catch(() => setRegions([]));
@@ -323,7 +320,7 @@ export function CheckoutForm() {
             <Button
               type="submit"
               variant="noShadow"
-              disabled={form.formState.isSubmitting}
+              disabled={form.formState.isSubmitting || !quote}
               className={cn(
                 "h-auto w-full justify-center border border-border bg-main px-6 py-4 text-base font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
                 form.formState.isSubmitting && "opacity-70",
@@ -369,8 +366,13 @@ export function CheckoutForm() {
               </div>
               <div className="flex items-center justify-between gap-4">
                 <span>Envío</span>
-                <span className="font-semibold">{shippingCost === 0 ? "Gratis" : formatCLP(shippingCost)}</span>
+                <span className="font-semibold">
+                  {!quote ? "Calculando…" : quote.cost === 0 ? "Gratis" : formatCLP(quote.cost)}
+                </span>
               </div>
+              <p className="text-xs text-muted-foreground">
+                Despacho a domicilio · entrega estimada {quote ? `${quote.estimatedMinDays}–${quote.estimatedMaxDays}` : "2–4"} días hábiles
+              </p>
             </div>
             <div className="flex items-end justify-between gap-4 border-t border-border pt-4">
               <span className="mono-label text-muted-foreground">Total</span>

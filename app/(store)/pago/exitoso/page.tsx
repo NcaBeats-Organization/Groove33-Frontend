@@ -97,12 +97,21 @@ export default function PaymentSuccessPage() {
                 </div>
               ) : null}
 
+              {order.trackingCode ? (
+                <p className="mono-label text-muted-foreground">
+                  Seguimiento: {order.trackingCode}
+                </p>
+              ) : null}
+
               <div className="flex flex-wrap gap-3">
-                <Link href="/mi-cuenta" className="border border-border bg-main px-5 py-3 text-sm font-bold">
-                  Ver mi cuenta
+                <Link
+                  href={`/mi-cuenta/pedidos/${order.orderNumber}`}
+                  className="border border-border bg-main px-5 py-3 text-sm font-bold"
+                >
+                  Ver seguimiento
                 </Link>
-                <Link href="/catalogo" className="border border-border bg-background px-5 py-3 text-sm font-bold">
-                  Seguir comprando
+                <Link href="/mi-cuenta" className="border border-border bg-background px-5 py-3 text-sm font-bold">
+                  Ver mi cuenta
                 </Link>
               </div>
             </div>

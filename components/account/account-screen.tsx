@@ -38,22 +38,12 @@ import type {
   Region,
 } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
+import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { useToastStore } from "@/lib/stores/toast-store";
 import type { SessionUser } from "@/lib/types";
 import { profileSchema, type ProfileValues } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
-
-const statusLabels: Record<string, string> = {
-  PENDING_PAYMENT: "Pendiente de pago",
-  PAID: "Pagado",
-  PREPARING: "Preparando",
-  SHIPPED: "En camino",
-  DELIVERED: "Entregado",
-  PAYMENT_FAILED: "Pago fallido",
-  CANCELLED: "Cancelado",
-  REFUNDED: "Reembolsado",
-};
 
 const sidebarLinks = [
   { href: "#resumen", label: "Resumen" },
@@ -306,7 +296,11 @@ function AccountContent({ user }: { user: SessionUser }) {
             </div>
             <div className="mt-5 grid gap-3">
               {orders.slice(0, 6).map((order) => (
-                <div key={order.id} className="grid gap-3 border border-border p-4 sm:grid-cols-[130px_1fr_150px_120px] sm:items-center">
+                <Link
+                  key={order.id}
+                  href={`/mi-cuenta/pedidos/${order.orderNumber}`}
+                  className="grid gap-3 border border-border p-4 hover:bg-secondary-background sm:grid-cols-[130px_1fr_150px_120px] sm:items-center"
+                >
                   <span className="mono-label text-muted-foreground">#{order.orderNumber}</span>
                   <span className="font-semibold">
                     {order.items.map((item) => `${item.artist} — ${item.title}`).join(" · ")}
@@ -315,9 +309,9 @@ function AccountContent({ user }: { user: SessionUser }) {
                     {new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}
                   </span>
                   <span className="mono-label border border-border bg-secondary-background px-2.5 py-1.5 text-center">
-                    {statusLabels[order.status] ?? order.status}
+                    {ORDER_STATUS_LABELS[order.status]}
                   </span>
-                </div>
+                </Link>
               ))}
               {orders.length === 0 ? <p className="text-muted-foreground">Aún no tienes pedidos.</p> : null}
             </div>

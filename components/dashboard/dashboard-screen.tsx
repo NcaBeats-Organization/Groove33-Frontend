@@ -52,20 +52,10 @@ import type {
 import { formatCLP, formatNumber } from "@/lib/format";
 import { useSessionStore } from "@/lib/stores/session-store";
 import { useToastStore } from "@/lib/stores/toast-store";
+import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 import { cn } from "@/lib/utils";
 
 type Page = "overview" | "orders" | "products" | "users" | "blogs";
-
-const statusLabels: Record<string, string> = {
-  PENDING_PAYMENT: "Pendiente",
-  PAID: "Pagado",
-  PREPARING: "Preparando",
-  SHIPPED: "En camino",
-  DELIVERED: "Entregado",
-  PAYMENT_FAILED: "Pago fallido",
-  CANCELLED: "Cancelado",
-  REFUNDED: "Reembolsado",
-};
 
 const pageTitles: Record<Page, string> = {
   overview: "Resumen",
@@ -509,7 +499,7 @@ function RecentOrders({ orders, role }: { orders: Order[]; role: "VENDEDOR" | "A
                 <td className="p-2 font-bold">#{order.orderNumber}</td>
                 <td className="p-2">{order.shippingRecipient}</td>
                 <td className="p-2 text-muted-foreground">{new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}</td>
-                <td className="p-2">{statusLabels[order.status] ?? order.status}</td>
+                <td className="p-2">{ORDER_STATUS_LABELS[order.status] ?? order.status}</td>
                 <td className="p-2 text-right font-semibold">{formatCLP(order.total)}</td>
               </tr>
             ))}
@@ -543,7 +533,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
                 <td className="p-2">{order.shippingRecipient}</td>
                 <td className="p-2">{order.items.reduce((sum, item) => sum + item.quantity, 0)}</td>
                 <td className="p-2 text-muted-foreground">{new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}</td>
-                <td className="p-2">{statusLabels[order.status] ?? order.status}</td>
+                <td className="p-2">{ORDER_STATUS_LABELS[order.status] ?? order.status}</td>
                 <td className="p-2 text-right font-semibold">{formatCLP(order.total)}</td>
               </tr>
             ))}

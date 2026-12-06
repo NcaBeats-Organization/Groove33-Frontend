@@ -12,10 +12,15 @@ export function formatNumber(value: number) {
   return new Intl.NumberFormat("es-CL").format(value);
 }
 
-export function shippingForSubtotal(
-  subtotal: number,
-  threshold: number,
-  standardPrice: number,
-) {
-  return subtotal >= threshold || subtotal === 0 ? 0 : standardPrice;
+export function formatDate(value: string) {
+  return new Intl.DateTimeFormat("es-CL", {
+    dateStyle: "long",
+  }).format(new Date(value));
+}
+
+export function formatDateTime(value: string) {
+  return new Intl.DateTimeFormat("es-CL", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
 }

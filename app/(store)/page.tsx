@@ -6,7 +6,6 @@ import { ProductCard } from "@/components/store/product-card";
 import { buttonVariants } from "@/components/ui/button";
 import { catalogApi } from "@/lib/api/catalog";
 import { toProduct } from "@/lib/api/mappers";
-import { products as fallbackProducts } from "@/lib/data";
 import type { Product } from "@/lib/types";
 import { formatCLP } from "@/lib/format";
 import { site } from "@/lib/site";
@@ -35,7 +34,7 @@ export default async function HomePage() {
     const page = await catalogApi.products({ size: 48 });
     products = page.content.map((product) => toProduct(product));
   } catch {
-    products = fallbackProducts;
+    products = [];
   }
 
   try {
@@ -49,6 +48,21 @@ export default async function HomePage() {
 
   const featured =
     featuredProduct ?? products.find((product) => product.featured) ?? products[0];
+
+  if (!featured) {
+    return (
+      <Container>
+        <section className="px-6 py-20 md:px-8">
+          <p className="mono-label text-muted-foreground">Bodega</p>
+          <h1 className="mt-3 display-title">No pudimos cargar el catálogo.</h1>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+            Revisa la conexión con el servidor e intenta nuevamente en unos minutos.
+          </p>
+        </section>
+      </Container>
+    );
+  }
+
   const latest = products.filter((product) => !product.used).slice(0, 4);
   const used = products.filter((product) => product.used).slice(0, 5);
 

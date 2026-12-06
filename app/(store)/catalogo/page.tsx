@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Container } from "@/components/layout/container";
 import { CatalogClient } from "@/components/store/catalog-client";
 import { catalogApi } from "@/lib/api/catalog";
-import { products as fallbackProducts } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
 
 export const metadata = {
@@ -23,12 +22,12 @@ function CatalogFallback() {
 export const instant = false;
 
 export default async function CatalogPage() {
-  let count = fallbackProducts.length;
+  let count: number | null = null;
   try {
     const page = await catalogApi.products({ size: 1 });
     count = page.totalElements;
   } catch {
-    // fallback count
+    count = null;
   }
   return (
     <Container>
@@ -37,9 +36,11 @@ export default async function CatalogPage() {
           <p className="mono-label text-muted-foreground">Bodega completa</p>
           <h1 className="display-title mt-3">Catálogo</h1>
         </div>
-        <p className="mono-label pb-2 text-muted-foreground">
-          {formatNumber(count)} discos disponibles
-        </p>
+        {count !== null ? (
+          <p className="mono-label pb-2 text-muted-foreground">
+            {formatNumber(count)} discos disponibles
+          </p>
+        ) : null}
       </header>
       <Suspense fallback={<CatalogFallback />}>
         <CatalogClient />

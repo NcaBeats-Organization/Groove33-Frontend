@@ -4,6 +4,7 @@ export type OrderStatus =
   | "PAID"
   | "PREPARING"
   | "SHIPPED"
+  | "IN_TRANSIT"
   | "DELIVERED"
   | "PAYMENT_FAILED"
   | "CANCELLED"
@@ -124,6 +125,7 @@ export interface OrderItem {
   title: string;
   artist: string;
   condition: string;
+  imageUrl: string | null;
   unitPrice: number;
   quantity: number;
   subtotal: number;
@@ -134,6 +136,9 @@ export interface Order {
   orderNumber: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  trackingCode: string | null;
+  estimatedDeliveryAt: string | null;
+  statusChangedAt: string;
   subtotal: number;
   shippingCost: number;
   total: number;
@@ -145,7 +150,23 @@ export interface Order {
   shippingComuna: string | null;
   createdAt: string;
   items: OrderItem[];
+  statusHistory: OrderStatusEvent[];
   paymentRedirectUrl: string | null;
+}
+
+export interface OrderStatusEvent {
+  status: OrderStatus;
+  note: string | null;
+  occurredAt: string;
+}
+
+export interface ShippingQuote {
+  method: string;
+  cost: number;
+  freeShippingThreshold: number;
+  missingForFree: number;
+  estimatedMinDays: number;
+  estimatedMaxDays: number;
 }
 
 export interface PaymentStart {

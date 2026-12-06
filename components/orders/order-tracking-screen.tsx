@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { Container } from "@/components/layout/container";
+import { OrderHistory } from "@/components/orders/order-history";
+import { OrderProgress } from "@/components/orders/order-progress";
+import { OrderSummary } from "@/components/orders/order-summary";
+import { ApiError } from "@/lib/api/client";
+import { ordersApi } from "@/lib/api/orders";
+import type { Order } from "@/lib/api/types";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { isPaidOrderStatus, ORDER_STATUS_LABELS } from "@/lib/orders/status";
+import { site } from "@/lib/site";
+
+function statusBadgeClass(status: Order["status"]) {
+  if (status === "DELIVERED") return "bg-foreground text-background";
+  if (status === "PAYMENT_FAILED" || status === "CANCELLED" || status === "REFUNDED") {
+    return "bg-background text-foreground";
+  }
+  return "bg-main text-main-foreground";
+}
+
+export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
+  const router = useRouter();
+  const [order, setOrder] = useState<Order | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const load = async () => {
+      try {
+        const result = await ordersApi.byNumber(orderNumber);
+        if (active) {
+          setOrder(result);
+          setError("");
+        }
+      } catch (cause) {
+        if (!active) return;
+        if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+          router.replace(`/ingresar?next=/mi-cuenta/pedidos/${orderNumber}`);
+          return;
+        }
+        setError("No pudimos cargar este pedido.");
+      }
+    };
+
+    void load();
+    const timer = window.setInterval(load, 10_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [orderNumber, router]);
+
+  if (!order) {
+    return (
+      <Container>
+        <div className="grid min-h-[55vh] place-items-center px-6 py-16 text-center">
+          <div>
+            <p className="mono-label text-muted-foreground">Pedido</p>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">
+              {error || "Cargando pedido…"}
+            </h1>
+            {error ? (
+              <Link href="/mi-cuenta" className="mt-5 inline-block border border-border bg-main px-5 py-3 text-sm font-bold">
+                Volver a mi cuenta
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </Container>
+    );
+  }
+
+  const paid = isPaidOrderStatus(order.status);
+  const deliveredEvent = [...(order.statusHistory ?? [])]
+    .reverse()
+    .find((event) => event.status === "DELIVERED");
+  const estimatedDelivery = deliveredEvent
+    ? formatDateTime(deliveredEvent.occurredAt)
+    : order.estimatedDeliveryAt
+      ? formatDate(order.estimatedDeliveryAt)
+      : "2–4 días hábiles";
+  const itemCount = order.items.reduce((total, item) => total + item.quantity, 0);
+  const problemSubject = encodeURIComponent(`Problema con el pedido ${order.orderNumber}`);
+
+  return (
+    <Container>
+      <div className="border-b border-border px-6 py-4 md:px-8">
+        <p className="mono-label text-muted-foreground">
+          <Link href="/mi-cuenta" className="hover:underline">Mi cuenta</Link>
+          {" / "}
+          <Link href="/mi-cuenta#pedidos" className="hover:underline">Pedidos</Link>
+          {" / "}
+          <span className="text-foreground">#{order.orderNumber}</span>
+        </p>
+      </div>
+
+      <section className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 py-8 md:px-8">
+        <div className="flex flex-col gap-2">
+          <p className="mono-label text-muted-foreground">
+            {formatDate(order.createdAt)} · {itemCount} {itemCount === 1 ? "disco" : "discos"}
+          </p>
+          <h1 className="display-section">Pedido #{order.orderNumber}</h1>
+        </div>
+        <span
+          className={`border border-border px-4 py-2.5 mono-label shadow-[4px_4px_0_#111] ${statusBadgeClass(order.status)}`}
+        >
+          {ORDER_STATUS_LABELS[order.status]}
+        </span>
+      </section>
+
+      {paid ? <OrderProgress status={order.status} /> : null}
+
+      {!paid ? (
+        <section className="border-b border-border px-6 py-5 md:px-8">
+          <p className="border border-border bg-main p-4 text-sm font-semibold">
+            {order.status === "PENDING_PAYMENT"
+              ? "Estamos esperando la confirmación del pago. El seguimiento se activará cuando se confirme."
+              : "Este pedido no tiene un envío activo. Revisa el historial o contáctanos si necesitas ayuda."}
+          </p>
+        </section>
+      ) : null}
+
+      <section className="grid gap-6 border-b border-border px-6 py-7 md:px-8 sm:grid-cols-3">
+        <div>
+          <p className="mono-label text-muted-foreground">
+            {order.status === "DELIVERED" ? "Entregado" : "Entrega estimada"}
+          </p>
+          <strong className="mt-1 block text-lg">{estimatedDelivery}</strong>
+        </div>
+        <div>
+          <p className="mono-label text-muted-foreground">Entrega</p>
+          <strong className="mt-1 block text-lg">Despacho a domicilio</strong>
+        </div>
+        <div>
+          <p className="mono-label text-muted-foreground">N° de seguimiento</p>
+          <strong className="mt-1 block text-lg">
+            {order.trackingCode ?? "Se generará al confirmar el pago"}
+          </strong>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap lg:flex-nowrap">
+        <div className="min-w-0 flex-1 border-b border-border lg:border-b-0 lg:border-r">
+          <OrderHistory order={order} />
+
+          <section className="border-b border-border p-6 md:p-8">
+            <h2 className="text-[1.75rem] font-extrabold tracking-[-0.04em]">
+              ¿Necesitas ayuda?
+            </h2>
+            <p className="mt-2 max-w-xl text-muted-foreground">
+              Si hay un problema con tu pedido, escríbenos con el número #{order.orderNumber}
+              {" "}y lo revisamos.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                href="/contacto"
+                className="border border-border bg-foreground px-5 py-3 text-sm font-bold text-background"
+              >
+                Contactar a Groove33
+              </Link>
+              <a
+                href={`mailto:${site.email}?subject=${problemSubject}`}
+                className="border border-border px-5 py-3 text-sm font-semibold hover:bg-secondary-background"
+              >
+                Reportar un problema
+              </a>
+            </div>
+          </section>
+
+          <section className="p-6 md:p-8">
+            <Link href="/mi-cuenta#pedidos" className="text-sm font-semibold underline">
+              ← Volver a mis pedidos
+            </Link>
+          </section>
+        </div>
+
+        <div className="w-full lg:w-[420px] lg:shrink-0">
+          <OrderSummary order={order} />
+        </div>
+      </div>
+    </Container>
+  );
+}

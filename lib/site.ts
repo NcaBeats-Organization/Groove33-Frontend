@@ -13,8 +13,6 @@ export const site = {
   shippingLabel: "Envíos a todo Chile",
   seasonLabel: "Catálogo Nº 01 — Temporada 2026",
   responseTime: "menos de 24 horas hábiles",
-  freeShippingThreshold: 60000,
-  standardShipping: 4990,
 };
 
 export const navLinks = [

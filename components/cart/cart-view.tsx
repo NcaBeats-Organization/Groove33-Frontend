@@ -5,8 +5,8 @@ import Link from "next/link";
 
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { buttonVariants } from "@/components/ui/button";
-import { formatCLP, shippingForSubtotal } from "@/lib/format";
-import { site } from "@/lib/site";
+import { formatCLP } from "@/lib/format";
+import { useShippingQuote } from "@/lib/hooks/use-shipping-quote";
 import {
   selectSubtotal,
   selectTotalItems,
@@ -24,13 +24,10 @@ export function CartView() {
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const status = useSessionStore((state) => state.status);
 
-  const shipping = shippingForSubtotal(
-    subtotal,
-    site.freeShippingThreshold,
-    site.standardShipping,
-  );
-  const total = subtotal + shipping;
-  const missingForFree = site.freeShippingThreshold - subtotal;
+  const quote = useShippingQuote(subtotal);
+  const shipping = quote?.cost ?? null;
+  const total = subtotal + (quote?.cost ?? 0);
+  const missingForFree = quote?.missingForFree ?? null;
 
   if (status === "anonymous") {
     return (
@@ -194,12 +191,16 @@ export function CartView() {
             <div className="flex items-center justify-between gap-4">
               <span>Envío</span>
               <span className="font-semibold">
-                {shipping === 0 ? "Gratis" : formatCLP(shipping)}
+                {shipping === null ? "Calculando…" : shipping === 0 ? "Gratis" : formatCLP(shipping)}
               </span>
             </div>
           </div>
 
-          {missingForFree > 0 ? (
+          {missingForFree === null ? (
+            <p className="border border-border bg-background p-3 text-xs leading-relaxed">
+              Calculando envío…
+            </p>
+          ) : missingForFree > 0 ? (
             <p className="border border-border bg-background p-3 text-xs leading-relaxed">
               Te faltan <strong>{formatCLP(missingForFree)}</strong> para envío gratis.
             </p>
