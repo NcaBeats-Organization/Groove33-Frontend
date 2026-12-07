@@ -78,7 +78,7 @@ export function LoginForm() {
           Ingresar
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Revisa tus pedidos, tus pagos pendientes y tu lista de deseos.
+          Revisa tus pedidos y tus pagos pendientes.
         </p>
       </div>
 

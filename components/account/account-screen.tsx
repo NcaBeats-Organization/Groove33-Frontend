@@ -30,14 +30,7 @@ import { accountApi } from "@/lib/api/account";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { ordersApi } from "@/lib/api/orders";
-import type {
-  Address,
-  Comuna,
-  Order,
-  ProductSummary,
-  Region,
-} from "@/lib/api/types";
-import { formatCLP } from "@/lib/format";
+import type { Address, Comuna, Order, Region } from "@/lib/api/types";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { useToastStore } from "@/lib/stores/toast-store";
@@ -48,7 +41,6 @@ import { cn } from "@/lib/utils";
 const sidebarLinks = [
   { href: "#resumen", label: "Resumen" },
   { href: "#pedidos", label: "Pedidos" },
-  { href: "#deseos", label: "Lista de deseos" },
   { href: "#datos", label: "Datos personales" },
   { href: "#cuenta", label: "Cuenta y preferencias" },
 ];
@@ -81,7 +73,7 @@ function SignedOutScreen() {
           <h1 className="display-title mt-3">Ingresa para ver tu perfil.</h1>
           <p className="mt-4 leading-relaxed text-muted-foreground">
             Inicia sesión con Google o con tu email para revisar tus pedidos,
-            pagos pendientes, lista de deseos y datos personales.
+            pagos pendientes y datos personales.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/ingresar" className="border border-border bg-main px-5 py-3 text-sm font-bold">
@@ -103,12 +95,12 @@ function AccountContent({ user }: { user: SessionUser }) {
   const setUser = useSessionStore((state) => state.setUser);
   const toast = useToastStore((state) => state.push);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [wishlist, setWishlist] = useState<ProductSummary[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [activeSection, setActiveSection] = useState("#resumen");
 
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -131,14 +123,12 @@ function AccountContent({ user }: { user: SessionUser }) {
     let active = true;
     void Promise.all([
       ordersApi.mine(0, 20),
-      accountApi.wishlist(),
       accountApi.addresses(),
       accountApi.regions(),
     ])
-      .then(([ordersPage, wishlistData, addressesData, regionsData]) => {
+      .then(([ordersPage, addressesData, regionsData]) => {
         if (!active) return;
         setOrders(ordersPage.content);
-        setWishlist(wishlistData);
         setAddresses(addressesData);
         setRegions(regionsData);
         const address = addressesData.find((item) => item.isDefault) ?? addressesData[0];
@@ -187,6 +177,45 @@ function AccountContent({ user }: { user: SessionUser }) {
       active = false;
     };
   }, [regionId]);
+
+  useEffect(() => {
+    const content = document.getElementById("account-content");
+    const sections = sidebarLinks.flatMap((link) => {
+      const section = document.querySelector<HTMLElement>(link.href);
+      return section ? [{ href: link.href, section }] : [];
+    });
+
+    const updateActiveSection = () => {
+      const headerBottom =
+        document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      const offset = headerBottom + 24;
+      let current = sidebarLinks[0].href;
+
+      for (const { href, section } of sections) {
+        if (section.getBoundingClientRect().top <= offset) current = href;
+      }
+
+      const contentScrolls =
+        content !== null && content.scrollHeight > content.clientHeight + 1;
+      const atBottom = contentScrolls
+        ? content.scrollTop + content.clientHeight >= content.scrollHeight - 2
+        : window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 2;
+
+      if (atBottom) current = sidebarLinks[sidebarLinks.length - 1].href;
+      setActiveSection(current);
+    };
+
+    content?.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+
+    return () => {
+      content?.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
+  }, []);
 
   async function saveProfile(values: ProfileValues) {
     setFormError("");
@@ -245,27 +274,20 @@ function AccountContent({ user }: { user: SessionUser }) {
       <div className="grid lg:h-full lg:grid-cols-[260px_1fr]">
         <aside id="account-sidebar" className="scrollbar min-w-0 border-b border-border lg:h-full lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <nav aria-label="Cuenta" className="flex overflow-x-auto lg:flex-col">
-            {sidebarLinks.map((link, index) => (
+            {sidebarLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                aria-current={index === 0 ? "page" : undefined}
+                aria-current={activeSection === link.href ? "page" : undefined}
+                onClick={() => setActiveSection(link.href)}
                 className={cn(
                   "shrink-0 whitespace-nowrap border-r border-border px-5 py-4 font-medium last:border-r-0 hover:bg-secondary-background lg:border-r-0 lg:border-b",
-                  index === 0 && "bg-main font-bold hover:bg-main",
+                  activeSection === link.href && "bg-main font-bold hover:bg-main",
                 )}
               >
                 {link.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={busy}
-              className="shrink-0 whitespace-nowrap border-r border-border px-5 py-4 text-left font-medium last:border-r-0 hover:bg-secondary-background disabled:opacity-60 lg:border-r-0 lg:border-b"
-            >
-              Cerrar sesión
-            </button>
           </nav>
         </aside>
 
@@ -283,10 +305,9 @@ function AccountContent({ user }: { user: SessionUser }) {
             </div>
           </section>
 
-          <section className="grid grid-cols-1 border-b border-border sm:grid-cols-3">
+          <section className="grid grid-cols-1 border-b border-border sm:grid-cols-2">
             <Stat label="Pedidos" value={orders.length} />
             <Stat label="Pagos pendientes" value={pendingPayments} />
-            <Stat label="Favoritos" value={wishlist.length} />
           </section>
 
           <section id="pedidos" className="border-b border-border px-6 py-8 md:px-8">
@@ -314,34 +335,6 @@ function AccountContent({ user }: { user: SessionUser }) {
                 </Link>
               ))}
               {orders.length === 0 ? <p className="text-muted-foreground">Aún no tienes pedidos.</p> : null}
-            </div>
-          </section>
-
-          <section id="deseos" className="border-b border-border px-6 py-8 md:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <h2 className="text-[1.75rem] font-extrabold tracking-[-0.04em]">Lista de deseos</h2>
-              <span className="mono-label text-muted-foreground">{wishlist.length} discos</span>
-            </div>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {wishlist.map((product) => (
-                <Link key={product.id} href={`/discos/${product.slug}`} className="group flex flex-col border border-border bg-background">
-                  <div
-                    className="flex aspect-square flex-col justify-between p-4"
-                    style={{ backgroundColor: product.coverColor, color: product.coverTextColor }}
-                  >
-                    <span className="mono-label">{product.sku}</span>
-                    <strong className="text-[clamp(1.4rem,2.5vw,2rem)] leading-[0.9] tracking-[-0.04em]">
-                      {product.title}
-                    </strong>
-                    <span className="text-sm font-semibold">{product.artist}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-border p-3">
-                    <span className="mono-label text-muted-foreground">{product.categoryName}</span>
-                    <strong className="text-sm">{formatCLP(product.finalPrice)}</strong>
-                  </div>
-                </Link>
-              ))}
-              {wishlist.length === 0 ? <p className="text-muted-foreground">Tu lista está vacía.</p> : null}
             </div>
           </section>
 
@@ -410,7 +403,12 @@ function AccountContent({ user }: { user: SessionUser }) {
                 <strong>{user.provider === "google" ? "Conectada con Google" : "Cuenta con email"}</strong>
                 <p className="text-sm text-muted-foreground">{user.email}</p>
               </div>
-              <button type="button" onClick={handleSignOut} className="border border-border px-4 py-2.5 text-sm font-semibold hover:bg-secondary-background">
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={busy}
+                className="border border-border bg-main px-4 py-2.5 text-sm font-bold text-main-foreground hover:opacity-90 disabled:opacity-60"
+              >
                 Cerrar sesión
               </button>
             </div>

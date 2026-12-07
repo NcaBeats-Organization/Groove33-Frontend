@@ -56,8 +56,8 @@ export function SignedInPanel({ user }: { user: SessionUser }) {
       </div>
 
       <p className="leading-relaxed text-muted-foreground">
-        Tu cuenta está lista. Revisa tus pedidos, tu lista de deseos y tus datos
-        desde tu página de perfil.
+        Tu cuenta está lista. Revisa tus pedidos y tus datos desde tu página de
+        perfil.
       </p>
 
       <div className="flex flex-wrap gap-3">

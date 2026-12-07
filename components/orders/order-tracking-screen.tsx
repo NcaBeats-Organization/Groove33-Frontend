@@ -13,7 +13,6 @@ import { ordersApi } from "@/lib/api/orders";
 import type { Order } from "@/lib/api/types";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { isPaidOrderStatus, ORDER_STATUS_LABELS } from "@/lib/orders/status";
-import { site } from "@/lib/site";
 
 function statusBadgeClass(status: Order["status"]) {
   if (status === "DELIVERED") return "bg-foreground text-background";
@@ -86,7 +85,6 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
       ? formatDate(order.estimatedDeliveryAt)
       : "2–4 días hábiles";
   const itemCount = order.items.reduce((total, item) => total + item.quantity, 0);
-  const problemSubject = encodeURIComponent(`Problema con el pedido ${order.orderNumber}`);
 
   return (
     <Container>
@@ -164,12 +162,6 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
               >
                 Contactar a Groove33
               </Link>
-              <a
-                href={`mailto:${site.email}?subject=${problemSubject}`}
-                className="border border-border px-5 py-3 text-sm font-semibold hover:bg-secondary-background"
-              >
-                Reportar un problema
-              </a>
             </div>
           </section>
 

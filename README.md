@@ -31,7 +31,7 @@ configurado Google OAuth y Fintoc si se quieren probar esos flujos reales.
 - Checkout crea el pedido en el backend y redirige a Fintoc.
 - El costo de envío se consulta al backend (`/api/v1/shipping/quote`), no se
   duplica en el frontend.
-- `/mi-cuenta` muestra pedidos, wishlist, direcciones y preferencias.
+- `/mi-cuenta` muestra pedidos, direcciones y preferencias.
 - `/mi-cuenta/pedidos/[orderNumber]` muestra el seguimiento con historial y se
   actualiza cada 10 segundos.
 - `/categorias` y `/catalogo` consumen catálogo real.

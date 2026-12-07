@@ -17,9 +17,9 @@ export function OrderHistory({ order }: { order: Order }) {
           events.map((event, index) => (
             <div
               key={`${event.status}-${event.occurredAt}`}
-              className="grid gap-3 border-b border-border py-4 last:border-b-0 sm:grid-cols-[150px_20px_1fr]"
+              className="grid gap-3 border-b border-border py-4 last:border-b-0 sm:grid-cols-[190px_20px_1fr]"
             >
-              <span className="mono-label text-muted-foreground">
+              <span className="mono-label whitespace-nowrap text-muted-foreground">
                 {formatDateTime(event.occurredAt)}
               </span>
               <span

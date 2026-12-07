@@ -1,11 +1,5 @@
 import { apiFetch, jsonBody } from "@/lib/api/client";
-import type {
-  Address,
-  Comuna,
-  PageResponse,
-  ProductSummary,
-  Region,
-} from "@/lib/api/types";
+import type { Address, Comuna, Region } from "@/lib/api/types";
 
 export interface AddressPayload {
   label?: string;
@@ -34,11 +28,4 @@ export const accountApi = {
   regions: () => apiFetch<Region[]>("/api/v1/regions"),
   comunas: (regionId: number) =>
     apiFetch<Comuna[]>(`/api/v1/regions/${regionId}/comunas`),
-  wishlist: () => apiFetch<ProductSummary[]>("/api/v1/wishlist"),
-  addWishlist: (productId: number) =>
-    apiFetch<ProductSummary[]>(`/api/v1/wishlist/${productId}`, { method: "POST" }),
-  removeWishlist: (productId: number) =>
-    apiFetch<ProductSummary[]>(`/api/v1/wishlist/${productId}`, { method: "DELETE" }),
 };
-
-export type WishlistPage = PageResponse<ProductSummary>;

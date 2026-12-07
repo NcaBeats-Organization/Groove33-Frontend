@@ -10,7 +10,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Vuelve a la bodega."
-      subtitle="Revisa tus pedidos, tus pagos pendientes y tu lista de deseos."
+      subtitle="Revisa tus pedidos y tus pagos pendientes."
     >
       <LoginForm />
     </AuthShell>
