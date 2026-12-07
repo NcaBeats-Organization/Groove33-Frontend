@@ -122,13 +122,16 @@ export function BlogDialog({
               <FormItem><FormLabel>Extracto</FormLabel><FormControl><Textarea rows={2} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="imageUrl" render={({ field }) => (
-              <ImageUploadField
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                scope="BLOG_COVER"
-                label="Imagen de portada"
-                previewClassName="aspect-[16/9] w-40"
-              />
+              <FormItem>
+                <ImageUploadField
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  scope="BLOG_COVER"
+                  label="Imagen de portada"
+                  previewClassName="aspect-[16/9] w-40"
+                />
+                <FormMessage />
+              </FormItem>
             )} />
             <div className="grid gap-2 sm:grid-cols-2">
               <FormField control={form.control} name="status" render={({ field }) => (

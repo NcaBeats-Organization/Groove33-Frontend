@@ -2,6 +2,16 @@ import { z } from "zod";
 
 import { ALLOWED_EMAIL_REGEX, isValidRun } from "@/lib/validation/auth";
 
+const optionalImageUrl = z
+  .string()
+  .trim()
+  .max(500, "Máximo 500 caracteres")
+  .refine(
+    (value) => !value || /^https?:\/\/\S+$/i.test(value),
+    "Debe ser una URL http/https válida",
+  )
+  .optional();
+
 export const productFormSchema = z.object({
   title: z.string().trim().min(1, "Nombre requerido").max(100, "Máximo 100 caracteres"),
   artist: z.string().trim().min(1, "Artista requerido").max(100, "Máximo 100 caracteres"),
@@ -20,7 +30,7 @@ export const productFormSchema = z.object({
   country: z.string().trim().max(100).optional(),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
-  imageUrl: z.string().trim().max(500).optional(),
+  imageUrl: optionalImageUrl,
   used: z.boolean(),
   featured: z.boolean(),
   sellerId: z.number().int().positive().optional(),
@@ -47,7 +57,7 @@ export const blogFormSchema = z.object({
   authorName: z.string().trim().min(1, "Autor requerido").max(120),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
-  imageUrl: z.string().trim().max(500).optional(),
+  imageUrl: optionalImageUrl,
   quote: z.string().trim().max(500).optional(),
   paragraphs: z.string().trim().min(1, "Agrega al menos un párrafo"),
 });
@@ -69,8 +79,26 @@ export const adminUserFormSchema = z.object({
   run: z.string().trim().min(7, "RUN inválido").max(9, "RUN inválido").refine(isValidRun, "RUN inválido"),
   firstName: z.string().trim().min(1, "Nombre requerido").max(50),
   lastName: z.string().trim().min(1, "Apellidos requeridos").max(100),
-  phone: z.string().trim().max(30).optional(),
-  birthDate: z.string().optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine(
+      (value) => !value || /^\+?[0-9 ()\-]{8,30}$/.test(value),
+      "Teléfono inválido",
+    )
+    .optional(),
+  birthDate: z
+    .string()
+    .optional()
+    .refine(
+      (value) =>
+        !value ||
+        (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          !Number.isNaN(Date.parse(value)) &&
+          new Date(value) <= new Date()),
+      "Fecha inválida",
+    ),
   regionId: z.number().int().positive("Región requerida"),
   comunaId: z.number().int().positive("Comuna requerida"),
   address: z.string().trim().min(1, "Dirección requerida").max(300),

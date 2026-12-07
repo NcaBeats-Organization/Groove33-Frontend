@@ -255,11 +255,14 @@ export function ProductDialog({
               control={form.control}
               name="imageUrl"
               render={({ field }) => (
-                <ImageUploadField
-                  value={field.value ?? ""}
-                  onChange={field.onChange}
-                  scope="PRODUCT_COVER"
-                />
+                <FormItem>
+                  <ImageUploadField
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    scope="PRODUCT_COVER"
+                  />
+                  <FormMessage />
+                </FormItem>
               )}
             />
             <p className="text-xs text-muted-foreground">

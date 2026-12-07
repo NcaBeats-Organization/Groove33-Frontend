@@ -85,6 +85,10 @@ export function UserDialog({
 
   async function onSubmit(values: AdminUserFormValues) {
     setFormError("");
+    if (!user && !values.password) {
+      form.setError("password", { message: "Contraseña requerida" });
+      return;
+    }
     const payload: AdminUserPayload = {
       ...values,
       password: values.password || undefined,
