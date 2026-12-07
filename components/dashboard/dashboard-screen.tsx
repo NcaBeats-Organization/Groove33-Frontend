@@ -36,6 +36,7 @@ import { ProductDialog } from "@/components/dashboard/product-dialog";
 import { UserDetailView } from "@/components/dashboard/user-detail-view";
 import { UserDialog } from "@/components/dashboard/user-dialog";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Select,
   SelectContent,
@@ -68,6 +69,44 @@ type DetailView =
   | { kind: "user"; user: AdminUser }
   | { kind: "blog"; blog: Blog };
 
+type PendingDelete =
+  | { kind: "product"; product: ProductSummary }
+  | { kind: "user"; user: AdminUser }
+  | { kind: "blog"; blog: BlogSummary };
+
+function deleteDialogContent(pending: PendingDelete, role: "VENDEDOR" | "ADMIN") {
+  if (pending.kind === "product") {
+    const admin = role === "ADMIN";
+    return {
+      title: admin ? "Suspender producto" : "Eliminar producto",
+      description: admin
+        ? `“${pending.product.title}” se retirará del catálogo.`
+        : `“${pending.product.title}” se eliminará del catálogo. Esta acción no se puede deshacer.`,
+      confirmLabel: admin ? "Suspender" : "Eliminar",
+      errorTitle: admin ? "No se pudo suspender" : "No se pudo eliminar",
+      errorMessage: admin
+        ? "No pudimos suspender el producto."
+        : "No pudimos eliminar el producto.",
+    };
+  }
+  if (pending.kind === "user") {
+    return {
+      title: "Desactivar usuario",
+      description: `“${pending.user.email}” no podrá iniciar sesión.`,
+      confirmLabel: "Desactivar",
+      errorTitle: "No se pudo desactivar",
+      errorMessage: "No pudimos desactivar el usuario.",
+    };
+  }
+  return {
+    title: "Archivar blog",
+    description: `“${pending.blog.title}” dejará de estar visible.`,
+    confirmLabel: "Archivar",
+    errorTitle: "No se pudo archivar",
+    errorMessage: "No pudimos archivar el blog.",
+  };
+}
+
 const pageTitles: Record<Page, string> = {
   overview: "Resumen",
   orders: "Pedidos",
@@ -98,8 +137,53 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const [productDialog, setProductDialog] = useState<{ open: boolean; product: ProductDetail | null }>({ open: false, product: null });
   const [userDialog, setUserDialog] = useState<{ open: boolean; user: AdminUser | null }>({ open: false, user: null });
   const [blogDialog, setBlogDialog] = useState<{ open: boolean; blog: BlogSummary | null }>({ open: false, blog: null });
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const refresh = () => setRefreshKey((value) => value + 1);
+
+  async function confirmDelete() {
+    const pending = pendingDelete;
+    if (!pending) return;
+
+    setDeleting(true);
+    try {
+      if (pending.kind === "product") {
+        const admin = role === "ADMIN";
+        if (admin) await adminApi.deleteProduct(pending.product.id);
+        else await vendorApi.deleteProduct(pending.product.id);
+        toast({
+          title: admin ? "Producto suspendido" : "Producto eliminado",
+          message: admin
+            ? `${pending.product.title} se retiró del catálogo.`
+            : `${pending.product.title} se eliminó del catálogo.`,
+        });
+      } else if (pending.kind === "user") {
+        await adminApi.deleteUser(pending.user.id);
+        toast({
+          title: "Usuario desactivado",
+          message: `${pending.user.email} fue desactivado.`,
+        });
+      } else {
+        await adminApi.deleteBlog(pending.blog.id);
+        toast({
+          title: "Blog archivado",
+          message: `${pending.blog.title} se archivó.`,
+        });
+      }
+      setPendingDelete(null);
+      refresh();
+    } catch {
+      const copy = deleteDialogContent(pending, role);
+      toast({
+        title: copy.errorTitle,
+        message: copy.errorMessage,
+        variant: "destructive",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
@@ -212,6 +296,9 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
         ? "Usuario"
         : "Blog"
     : pageTitles[page];
+  const pendingDeleteCopy = pendingDelete
+    ? deleteDialogContent(pendingDelete, role)
+    : null;
 
   return (
     <div className="flex h-svh overflow-hidden bg-background text-foreground">
@@ -426,35 +513,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
                   });
                 }
               }}
-              onDelete={async (product) => {
-                const admin = role === "ADMIN";
-                if (
-                  !window.confirm(
-                    admin
-                      ? `¿Suspender ${product.title}?`
-                      : `¿Eliminar ${product.title}?`,
-                  )
-                ) {
-                  return;
-                }
-                try {
-                  if (admin) await adminApi.deleteProduct(product.id);
-                  else await vendorApi.deleteProduct(product.id);
-                  toast({
-                    title: admin ? "Producto suspendido" : "Producto eliminado",
-                    message: admin
-                      ? `${product.title} se retiró del catálogo.`
-                      : `${product.title} se eliminó del catálogo.`,
-                  });
-                  refresh();
-                } catch {
-                  toast({
-                    title: admin ? "No se pudo suspender" : "No se pudo eliminar",
-                    message: "No pudimos actualizar el producto.",
-                    variant: "destructive",
-                  });
-                }
-              }}
+              onDelete={(product) => setPendingDelete({ kind: "product", product })}
             />
           ) : null}
 
@@ -464,23 +523,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
               onNew={() => setUserDialog({ open: true, user: null })}
               onView={(item) => setDetailView({ kind: "user", user: item })}
               onEdit={(item) => setUserDialog({ open: true, user: item })}
-              onDelete={async (item) => {
-                if (!window.confirm(`¿Desactivar a ${item.email}?`)) return;
-                try {
-                  await adminApi.deleteUser(item.id);
-                  toast({
-                    title: "Usuario desactivado",
-                    message: `${item.email} fue desactivado.`,
-                  });
-                  refresh();
-                } catch {
-                  toast({
-                    title: "No se pudo desactivar",
-                    message: "No pudimos desactivar el usuario.",
-                    variant: "destructive",
-                  });
-                }
-              }}
+              onDelete={(item) => setPendingDelete({ kind: "user", user: item })}
             />
           ) : null}
 
@@ -501,23 +544,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
                 }
               }}
               onEdit={(blog) => setBlogDialog({ open: true, blog })}
-              onDelete={async (blog) => {
-                if (!window.confirm(`¿Archivar ${blog.title}?`)) return;
-                try {
-                  await adminApi.deleteBlog(blog.id);
-                  toast({
-                    title: "Blog archivado",
-                    message: `${blog.title} se archivó.`,
-                  });
-                  refresh();
-                } catch {
-                  toast({
-                    title: "No se pudo archivar",
-                    message: "No pudimos archivar el blog.",
-                    variant: "destructive",
-                  });
-                }
-              }}
+              onDelete={(blog) => setPendingDelete({ kind: "blog", blog })}
             />
           ) : null}
         </div>
@@ -565,6 +592,20 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             }}
           />
         </>
+      ) : null}
+
+      {pendingDelete && pendingDeleteCopy ? (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setPendingDelete(null);
+          }}
+          title={pendingDeleteCopy.title}
+          description={pendingDeleteCopy.description}
+          confirmLabel={pendingDeleteCopy.confirmLabel}
+          loading={deleting}
+          onConfirm={() => void confirmDelete()}
+        />
       ) : null}
     </div>
   );
