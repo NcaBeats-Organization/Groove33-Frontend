@@ -118,9 +118,6 @@ export function BlogDialog({
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <SimpleField control={form.control} name="title" label="Título" />
-            <FormField control={form.control} name="excerpt" render={({ field }) => (
-              <FormItem><FormLabel>Extracto</FormLabel><FormControl><Textarea rows={2} {...field} /></FormControl><FormMessage /></FormItem>
-            )} />
             <FormField control={form.control} name="imageUrl" render={({ field }) => (
               <FormItem>
                 <ImageUploadField
@@ -169,7 +166,6 @@ export function BlogDialog({
 function defaults(blog: Blog | null): BlogFormValues {
   return {
     title: blog?.title ?? "",
-    excerpt: blog?.excerpt ?? "",
     status: blog?.status ?? "DRAFT",
     authorName: blog?.author ?? "",
     coverColor: blog?.coverColor ?? "#FF4A1C",
