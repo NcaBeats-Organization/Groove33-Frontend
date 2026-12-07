@@ -29,7 +29,7 @@ export interface ProductPayload {
   country?: string;
   coverColor?: string;
   coverTextColor?: string;
-  imageUrl?: string;
+  imageUrl: string;
   used: boolean;
   featured: boolean;
   sellerId?: number;
@@ -42,7 +42,7 @@ export interface BlogPayload {
   authorName: string;
   coverColor: string;
   coverTextColor: string;
-  imageUrl?: string;
+  imageUrl: string;
   quote?: string;
   paragraphs: string[];
 }

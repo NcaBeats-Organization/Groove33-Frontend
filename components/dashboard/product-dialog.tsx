@@ -82,7 +82,7 @@ export function ProductDialog({
       releaseYear: values.releaseYear,
       label: values.label || undefined,
       country: values.country || undefined,
-      imageUrl: values.imageUrl || undefined,
+      imageUrl: values.imageUrl,
       sellerId: values.sellerId,
       tracks: product?.tracks ?? [],
     };
@@ -260,7 +260,8 @@ export function ProductDialog({
                     value={field.value ?? ""}
                     onChange={field.onChange}
                     scope="PRODUCT_COVER"
-                    label="Imagen (opcional)"
+                    label="Imagen"
+                    required
                   />
                   <FormMessage />
                 </FormItem>

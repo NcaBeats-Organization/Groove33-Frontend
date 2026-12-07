@@ -78,7 +78,7 @@ export function BlogDialog({
     setFormError("");
     const payload: BlogPayload = {
       ...values,
-      imageUrl: values.imageUrl || undefined,
+      imageUrl: values.imageUrl,
       quote: values.quote || undefined,
       paragraphs: values.paragraphs
         .split(/\n\s*\n/)
@@ -124,8 +124,9 @@ export function BlogDialog({
                   value={field.value ?? ""}
                   onChange={field.onChange}
                   scope="BLOG_COVER"
-                  label="Imagen de portada (opcional)"
-                  previewClassName="aspect-[16/9] w-40"
+                  label="Imagen de portada"
+                  previewClassName="aspect-[16/9] w-64"
+                  required
                 />
                 <FormMessage />
               </FormItem>

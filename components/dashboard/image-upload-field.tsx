@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 
+import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import type { UploadScope } from "@/lib/api/uploads";
 import { uploadImage } from "@/lib/upload-image";
 import { cn } from "@/lib/utils";
@@ -13,13 +13,15 @@ export function ImageUploadField({
   onChange,
   scope,
   label = "Imagen",
-  previewClassName = "size-24",
+  previewClassName = "size-40",
+  required = false,
 }: {
   value?: string;
   onChange: (value: string) => void;
   scope: UploadScope;
   label?: string;
   previewClassName?: string;
+  required?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -42,7 +44,7 @@ export function ImageUploadField({
 
   return (
     <div className="grid gap-2">
-      <Label>{label}</Label>
+      <FieldLabel label={label} required={required} />
       <div className="flex flex-wrap items-start gap-3">
         <div
           className={cn(

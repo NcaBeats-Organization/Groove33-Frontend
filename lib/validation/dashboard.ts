@@ -2,15 +2,15 @@ import { z } from "zod";
 
 import { ALLOWED_EMAIL_REGEX, isValidRun } from "@/lib/validation/auth";
 
-const optionalImageUrl = z
+const requiredImageUrl = z
   .string()
   .trim()
+  .min(1, "Imagen requerida")
   .max(500, "Máximo 500 caracteres")
   .refine(
     (value) => !value || /^https?:\/\/\S+$/i.test(value),
     "Debe ser una URL http/https válida",
-  )
-  .optional();
+  );
 
 export const productFormSchema = z.object({
   title: z.string().trim().min(1, "Nombre requerido").max(100, "Máximo 100 caracteres"),
@@ -30,7 +30,7 @@ export const productFormSchema = z.object({
   country: z.string().trim().max(100).optional(),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
-  imageUrl: optionalImageUrl,
+  imageUrl: requiredImageUrl,
   used: z.boolean(),
   featured: z.boolean(),
   sellerId: z.number().int().positive().optional(),
@@ -49,7 +49,7 @@ export const blogFormSchema = z.object({
   authorName: z.string().trim().min(1, "Autor requerido").max(120),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
-  imageUrl: optionalImageUrl,
+  imageUrl: requiredImageUrl,
   quote: z.string().trim().max(500).optional(),
   paragraphs: z.string().trim().min(1, "Agrega al menos un párrafo"),
 });
