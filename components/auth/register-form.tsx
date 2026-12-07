@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import {
+  useForm,
+  useWatch,
+  type FieldErrors,
+  type FieldPath,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { SignedInPanel } from "@/components/auth/signed-in-panel";
@@ -34,6 +39,14 @@ import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
 
+const STEP_ONE_FIELDS: FieldPath<RegisterValues>[] = [
+  "firstName",
+  "lastName",
+  "run",
+  "email",
+  "password",
+];
+
 export function RegisterForm() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
@@ -41,6 +54,7 @@ export function RegisterForm() {
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -57,7 +71,6 @@ export function RegisterForm() {
       address: "",
       newsletterOptIn: true,
       priceAlertsOptIn: false,
-      terms: false,
     },
   });
 
@@ -87,6 +100,17 @@ export function RegisterForm() {
     };
   }, [regionId]);
 
+  async function nextStep() {
+    const valid = await form.trigger(STEP_ONE_FIELDS);
+    if (valid) setStep(2);
+  }
+
+  function handleInvalid(errors: FieldErrors<RegisterValues>) {
+    if (STEP_ONE_FIELDS.some((field) => errors[field])) {
+      setStep(1);
+    }
+  }
+
   async function onSubmit(values: RegisterValues) {
     setFormError("");
     try {
@@ -114,9 +138,9 @@ export function RegisterForm() {
   if (user) return <SignedInPanel user={user} />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       <div>
-        <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em]">
+        <h2 className="text-3xl font-extrabold leading-none tracking-[-0.05em]">
           Crear cuenta
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -124,278 +148,304 @@ export function RegisterForm() {
         </p>
       </div>
 
-      <Button
-        render={<a href={googleOAuthUrl()} />}
-        variant="noShadow"
-        nativeButton={false}
-        className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-3.5 font-semibold hover:bg-secondary-background"
-      >
-        <span className="grid size-5 place-items-center border border-border bg-main text-[11px] font-extrabold">
-          G
-        </span>
-        Registrarme con Google
-      </Button>
+      {step === 1 ? (
+        <>
+          <Button
+            render={<a href={googleOAuthUrl()} />}
+            variant="noShadow"
+            nativeButton={false}
+            className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-2.5 font-semibold hover:bg-secondary-background"
+          >
+            <span className="grid size-5 place-items-center border border-border bg-main text-[11px] font-extrabold">
+              G
+            </span>
+            Registrarme con Google
+          </Button>
 
-      <div className="flex items-center gap-3">
-        <span className="h-px flex-1 bg-border" />
-        <span className="mono-label text-muted-foreground">o con email</span>
-        <span className="h-px flex-1 bg-border" />
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" />
+            <span className="mono-label text-muted-foreground">o con email</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : null}
+
+      <div className="grid grid-cols-2 border border-border">
+        <span
+          className={cn(
+            "border-r border-border px-3 py-1.5 text-center mono-label",
+            step === 1 ? "bg-main text-main-foreground" : "bg-background text-muted-foreground",
+          )}
+        >
+          1 · Cuenta
+        </span>
+        <span
+          className={cn(
+            "px-3 py-1.5 text-center mono-label",
+            step === 2 ? "bg-main text-main-foreground" : "bg-background text-muted-foreground",
+          )}
+        >
+          2 · Entrega
+        </span>
       </div>
 
       <Form {...form}>
-        <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="firstName"
-              render={({ field }) => (
-                <FormItem>
-                  <FieldLabel label="Nombre" required />
-                  <FormControl>
-                    <Input autoComplete="given-name" placeholder="Tu nombre" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="lastName"
-              render={({ field }) => (
-                <FormItem>
-                  <FieldLabel label="Apellidos" required />
-                  <FormControl>
-                    <Input autoComplete="family-name" placeholder="Tus apellidos" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+        <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit, handleInvalid)} noValidate>
+          {step === 1 ? (
+            <>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FieldLabel label="Nombre" required />
+                      <FormControl>
+                        <Input autoComplete="given-name" placeholder="Tu nombre" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FieldLabel label="Apellidos" required />
+                      <FormControl>
+                        <Input autoComplete="family-name" placeholder="Tus apellidos" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-          <FormField
-            control={form.control}
-            name="run"
-            render={({ field }) => (
-              <FormItem>
-                <FieldLabel label="RUN" required />
-                <FormControl>
-                  <Input placeholder="190110222" maxLength={9} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FieldLabel label="Email" required />
-                <FormControl>
-                  <Input type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FieldLabel label="Contraseña" required />
-                <FormControl>
-                  <Input
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder="4 a 10 caracteres"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="grid gap-2 sm:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FieldLabel label="Teléfono" optional />
-                  <FormControl>
-                    <Input type="tel" placeholder="+56 9 1234 5678" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="birthDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FieldLabel label="Nacimiento" optional />
-                  <FormControl>
-                    <Input type="date" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="regionId"
-              render={({ field }) => (
-                <FormItem>
-                  <FieldLabel label="Región" required />
-                  <Select
-                    key={`region-${field.value}-${regions.length}`}
-                    items={regions.map((region) => ({
-                      value: String(region.id),
-                      label: region.name,
-                    }))}
-                    value={field.value ? String(field.value) : undefined}
-                    onValueChange={(value) => {
-                      field.onChange(Number(value));
-                      form.setValue("comunaId", 0);
-                      setComunas([]);
-                    }}
-                  >
+              <FormField
+                control={form.control}
+                name="run"
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel label="RUN" required />
                     <FormControl>
-                      <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
-                        <SelectValue placeholder="Selecciona una región" />
-                      </SelectTrigger>
+                      <Input placeholder="190110222" maxLength={9} {...field} />
                     </FormControl>
-                    <SelectContent>
-                      {regions.map((region) => (
-                        <SelectItem key={region.id} value={String(region.id)}>
-                          {region.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="comunaId"
-              render={({ field }) => (
-                <FormItem>
-                  <FieldLabel label="Comuna" required />
-                  <Select
-                    key={`comuna-${field.value}-${comunas.length}`}
-                    items={comunas.map((comuna) => ({
-                      value: String(comuna.id),
-                      label: comuna.name,
-                    }))}
-                    value={field.value ? String(field.value) : undefined}
-                    onValueChange={(value) => field.onChange(Number(value))}
-                    disabled={!regionId}
-                  >
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel label="Email" required />
                     <FormControl>
-                      <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
-                        <SelectValue placeholder="Selecciona una comuna" />
-                      </SelectTrigger>
+                      <Input type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
                     </FormControl>
-                    <SelectContent>
-                      {comunas.map((comuna) => (
-                        <SelectItem key={comuna.id} value={String(comuna.id)}>
-                          {comuna.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="address"
-            render={({ field }) => (
-              <FormItem>
-                <FieldLabel label="Dirección" required />
-                <FormControl>
-                  <Input autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel label="Contraseña" required />
+                    <FormControl>
+                      <Input
+                        type="password"
+                        autoComplete="new-password"
+                        placeholder="4 a 10 caracteres"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </>
+          ) : (
+            <>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FieldLabel label="Teléfono" optional />
+                      <FormControl>
+                        <Input type="tel" placeholder="+56 9 1234 5678" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="birthDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FieldLabel label="Nacimiento" optional />
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-          <FormField
-            control={form.control}
-            name="terms"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <div className="flex items-start gap-2.5">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-                      className="mt-0.5"
-                    />
-                  </FormControl>
-                  <FieldLabel
-                    className="text-sm font-medium leading-snug"
-                    label="Acepto los términos y la política de privacidad"
-                    required
-                  />
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <div className="grid gap-2 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="regionId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FieldLabel label="Región" required />
+                      <Select
+                        key={`region-${field.value}-${regions.length}`}
+                        items={regions.map((region) => ({
+                          value: String(region.id),
+                          label: region.name,
+                        }))}
+                        value={field.value ? String(field.value) : undefined}
+                        onValueChange={(value) => {
+                          field.onChange(Number(value));
+                          form.setValue("comunaId", 0);
+                          setComunas([]);
+                        }}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                            <SelectValue placeholder="Selecciona una región" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {regions.map((region) => (
+                            <SelectItem key={region.id} value={String(region.id)}>
+                              {region.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="comunaId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FieldLabel label="Comuna" required />
+                      <Select
+                        key={`comuna-${field.value}-${comunas.length}`}
+                        items={comunas.map((comuna) => ({
+                          value: String(comuna.id),
+                          label: comuna.name,
+                        }))}
+                        value={field.value ? String(field.value) : undefined}
+                        onValueChange={(value) => field.onChange(Number(value))}
+                        disabled={!regionId}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                            <SelectValue placeholder="Selecciona una comuna" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {comunas.map((comuna) => (
+                            <SelectItem key={comuna.id} value={String(comuna.id)}>
+                              {comuna.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-          <FormField
-            control={form.control}
-            name="newsletterOptIn"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <div className="flex items-start gap-2.5">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-                      className="mt-0.5"
-                    />
-                  </FormControl>
-                  <FieldLabel
-                    className="text-sm font-medium leading-snug"
-                    label="Quiero recibir novedades del blog"
-                    optional
-                  />
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel label="Dirección" required />
+                    <FormControl>
+                      <Input autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="newsletterOptIn"
+                render={({ field }) => (
+                  <FormItem className="gap-1">
+                    <div className="flex items-start gap-2.5">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+                          className="mt-0.5"
+                        />
+                      </FormControl>
+                      <FieldLabel
+                        className="text-sm font-medium leading-snug"
+                        label="Quiero recibir novedades del blog"
+                        optional
+                      />
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </>
+          )}
 
           <FormError message={formError} />
 
-          <Button
-            type="submit"
-            variant="noShadow"
-            disabled={form.formState.isSubmitting}
-            className={cn(
-              "h-auto w-full justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
-              form.formState.isSubmitting && "opacity-70",
-            )}
-          >
-            {form.formState.isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
-          </Button>
+          {step === 1 ? (
+            <Button
+              type="button"
+              variant="noShadow"
+              onClick={() => void nextStep()}
+              className="h-auto w-full justify-center border border-border bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+            >
+              Siguiente
+            </Button>
+          ) : (
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="noShadow"
+                onClick={() => setStep(1)}
+                className="h-auto border border-border bg-background px-4 py-3 font-bold"
+              >
+                Atrás
+              </Button>
+              <Button
+                type="submit"
+                variant="noShadow"
+                disabled={form.formState.isSubmitting}
+                className={cn(
+                  "h-auto flex-1 justify-center border border-border bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+                  form.formState.isSubmitting && "opacity-70",
+                )}
+              >
+                {form.formState.isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
+              </Button>
+            </div>
+          )}
         </form>
       </Form>
 

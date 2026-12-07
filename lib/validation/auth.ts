@@ -67,15 +67,11 @@ export const registerSchema = z.object({
     .max(300, "Máximo 300 caracteres"),
   newsletterOptIn: z.boolean(),
   priceAlertsOptIn: z.boolean(),
-  terms: z
-    .boolean()
-    .refine((value) => value, "Debes aceptar los términos"),
 });
 
 export const profileSchema = registerSchema.omit({
   email: true,
   password: true,
-  terms: true,
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;

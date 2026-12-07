@@ -72,9 +72,9 @@ export function LoginForm() {
   if (user) return <SignedInPanel user={user} />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-4xl font-extrabold leading-none tracking-[-0.05em]">
+        <h2 className="text-3xl font-extrabold leading-none tracking-[-0.05em]">
           Ingresar
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -86,7 +86,7 @@ export function LoginForm() {
         render={<a href={googleOAuthUrl()} />}
         variant="noShadow"
         nativeButton={false}
-        className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-3.5 font-semibold hover:bg-secondary-background"
+        className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
       >
         <span className="grid size-5 place-items-center border border-border bg-main text-[11px] font-extrabold">
           G
@@ -168,7 +168,7 @@ export function LoginForm() {
             variant="noShadow"
             disabled={form.formState.isSubmitting}
             className={cn(
-              "h-auto w-full justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+              "h-auto w-full justify-center border border-border bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
               form.formState.isSubmitting && "opacity-70",
             )}
           >
