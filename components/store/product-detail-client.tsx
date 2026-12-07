@@ -97,6 +97,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
         <div className="grid gap-2 border-t border-border pt-5 text-sm">
           <div className="flex justify-between gap-4">
+            <span className="text-muted-foreground">Vendido por</span>
+            <span className="font-semibold">
+              {product.sellerName ?? "Groove33"}
+            </span>
+          </div>
+          <div className="flex justify-between gap-4">
             <span className="text-muted-foreground">Envío</span>
             <span className="font-semibold">2–4 días hábiles a todo Chile</span>
           </div>

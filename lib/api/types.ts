@@ -88,6 +88,7 @@ export interface ProductSummary {
   stock: number;
   criticalStock: number;
   sellerId: number | null;
+  sellerName: string | null;
 }
 
 export interface ProductDetail extends ProductSummary {
@@ -103,6 +104,7 @@ export interface CartItem {
   title: string;
   artist: string;
   condition: string;
+  sellerName: string | null;
   coverColor: string;
   coverTextColor: string;
   imageUrl: string | null;
@@ -126,6 +128,7 @@ export interface OrderItem {
   title: string;
   artist: string;
   condition: string;
+  sellerName: string | null;
   imageUrl: string | null;
   unitPrice: number;
   quantity: number;

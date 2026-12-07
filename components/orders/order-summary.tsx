@@ -46,6 +46,9 @@ export function OrderSummary({ order }: { order: Order }) {
                 {item.condition} — {conditionLabel(item.condition)} ·{" "}
                 {item.quantity} u.
               </p>
+              <p className="mono-label mt-1 text-muted-foreground">
+                Vendido por {item.sellerName ?? "Groove33"}
+              </p>
             </div>
             <strong className="text-sm">{formatCLP(item.subtotal)}</strong>
           </div>

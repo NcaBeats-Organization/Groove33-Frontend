@@ -34,6 +34,7 @@ export function toProduct(
     genre: source.categoryName as Product["genre"],
     categorySlug: source.categorySlug,
     condition: source.condition as Product["condition"],
+    sellerName: source.sellerName ?? undefined,
     format: source.format as Product["format"],
     weight: source.weight ?? "",
     rpm: (source.rpm ?? "33⅓ RPM") as Product["rpm"],

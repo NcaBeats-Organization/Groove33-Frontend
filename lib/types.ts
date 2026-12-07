@@ -30,6 +30,7 @@ export interface Product {
   genre: Genre;
   categorySlug?: string;
   condition: Condition;
+  sellerName?: string;
   format: Format;
   weight: string;
   rpm: "33⅓ RPM" | "45 RPM";

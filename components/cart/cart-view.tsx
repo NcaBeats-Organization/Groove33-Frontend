@@ -147,6 +147,9 @@ export function CartView() {
                 Estado {item.condition} — {conditionLabel(item.condition)} · Stock{" "}
                 {item.stock}
               </p>
+              <p className="mono-label mt-1 text-muted-foreground">
+                Vendido por {item.sellerName ?? "Groove33"}
+              </p>
               <button
                 type="button"
                 onClick={() => removeItem(item.productId)}

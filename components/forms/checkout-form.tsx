@@ -354,6 +354,9 @@ export function CheckoutForm() {
                     <p className="mono-label text-muted-foreground">
                       {item.quantity} × {formatCLP(item.finalPrice)}
                     </p>
+                    <p className="mono-label text-muted-foreground">
+                      Vendido por {item.sellerName ?? "Groove33"}
+                    </p>
                   </div>
                   <p className="text-sm font-semibold">{formatCLP(item.subtotal)}</p>
                 </div>
