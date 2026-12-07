@@ -16,7 +16,7 @@ export const productFormSchema = z.object({
   title: z.string().trim().min(1, "Nombre requerido").max(100, "Máximo 100 caracteres"),
   artist: z.string().trim().min(1, "Artista requerido").max(100, "Máximo 100 caracteres"),
   description: z.string().trim().max(500, "Máximo 500 caracteres").optional(),
-  price: z.number().min(0, "Precio inválido"),
+  price: z.number().positive("El precio debe ser mayor a cero"),
   salePrice: z.number().min(0, "Precio de oferta inválido").optional(),
   stock: z.number().int().min(0, "Stock inválido"),
   criticalStock: z.number().int().min(0, "Stock crítico inválido"),
@@ -36,17 +36,10 @@ export const productFormSchema = z.object({
   sellerId: z.number().int().positive().optional(),
 })
   .refine(
-    (values) => values.price > 0 && Math.round(values.price) % 1000 === 990,
-    { path: ["price"], message: "El precio debe terminar en 990" },
-  )
-  .refine(
-    (values) =>
-      !values.salePrice ||
-      (values.salePrice < values.price &&
-        Math.round(values.salePrice) % 1000 === 990),
+    (values) => !values.salePrice || values.salePrice < values.price,
     {
       path: ["salePrice"],
-      message: "El precio de oferta debe ser menor y terminar en 990",
+      message: "El precio de oferta debe ser menor al precio normal",
     },
   );
 

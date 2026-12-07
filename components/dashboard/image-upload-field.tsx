@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { UploadScope } from "@/lib/api/uploads";
 import { uploadImage } from "@/lib/upload-image";
@@ -82,12 +81,6 @@ export function ImageUploadField({
               </Button>
             ) : null}
           </div>
-          <Input
-            value={value ?? ""}
-            onChange={(event) => onChange(event.target.value)}
-            placeholder="O pega una URL de imagen"
-            className="h-10"
-          />
           <p className="text-xs text-muted-foreground">
             JPG, PNG, WebP o AVIF · máximo 10 MB
           </p>

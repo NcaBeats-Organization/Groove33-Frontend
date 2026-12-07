@@ -266,9 +266,6 @@ export function ProductDialog({
                 </FormItem>
               )}
             />
-            <p className="text-xs text-muted-foreground">
-              El precio debe terminar en 990.
-            </p>
             <FormError message={formError} />
             <div className="flex flex-wrap gap-3">
               <Button type="submit" variant="noShadow" disabled={form.formState.isSubmitting} className="h-auto bg-main px-5 py-3 text-sm font-bold">
