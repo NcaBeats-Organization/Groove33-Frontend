@@ -70,6 +70,11 @@ export const adminUserFormSchema = z.object({
   run: z.string().trim().min(7, "RUN inválido").max(9, "RUN inválido").refine(isValidRun, "RUN inválido"),
   firstName: z.string().trim().min(1, "Nombre requerido").max(50),
   lastName: z.string().trim().min(1, "Apellidos requeridos").max(100),
+  phone: z.string().trim().max(30).optional(),
+  birthDate: z.string().optional(),
+  regionId: z.number().int().positive("Región requerida"),
+  comunaId: z.number().int().positive("Comuna requerida"),
+  address: z.string().trim().min(1, "Dirección requerida").max(300),
   active: z.boolean(),
 });
 

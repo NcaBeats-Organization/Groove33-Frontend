@@ -57,6 +57,11 @@ export interface AdminUserPayload {
   run: string;
   firstName: string;
   lastName: string;
+  phone?: string;
+  birthDate?: string;
+  regionId: number;
+  comunaId: number;
+  address: string;
   active: boolean;
   newsletterOptIn: boolean;
   priceAlertsOptIn: boolean;
