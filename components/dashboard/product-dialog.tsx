@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Control, type FieldPath } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FieldLabel } from "@/components/dashboard/field-label";
 import { ImageUploadField } from "@/components/dashboard/image-upload-field";
 import {
   Dialog,
@@ -18,7 +19,6 @@ import {
   FormError,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -124,15 +124,15 @@ export function ProductDialog({
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <div className="grid gap-2 sm:grid-cols-2">
-              <Field control={form.control} name="title" label="Nombre" />
-              <Field control={form.control} name="artist" label="Artista" />
+              <Field control={form.control} name="title" label="Nombre" required />
+              <Field control={form.control} name="artist" label="Artista" required />
             </div>
             <FormField
               control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Descripción</FormLabel>
+                  <FieldLabel label="Descripción" optional />
                   <FormControl>
                     <Textarea rows={3} {...field} />
                   </FormControl>
@@ -146,7 +146,7 @@ export function ProductDialog({
                 name="sellerId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vendedor</FormLabel>
+                    <FieldLabel label="Vendedor" required />
                     <Select
                       items={sellers.map((seller) => ({
                         value: String(seller.id),
@@ -174,14 +174,14 @@ export function ProductDialog({
               />
             ) : null}
             <div className="grid gap-2 sm:grid-cols-2">
-              <Field control={form.control} name="price" label="Precio" type="number" step="1" />
-              <Field control={form.control} name="stock" label="Stock" type="number" />
+              <Field control={form.control} name="price" label="Precio" type="number" step="1" required />
+              <Field control={form.control} name="stock" label="Stock" type="number" required />
               <FormField
                 control={form.control}
                 name="categoryId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Categoría</FormLabel>
+                    <FieldLabel label="Categoría" required />
                     <Select
                       items={categories.map((category) => ({ value: String(category.id), label: category.name }))}
                       value={field.value ? String(field.value) : undefined}
@@ -209,7 +209,7 @@ export function ProductDialog({
                 name="condition"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Condición</FormLabel>
+                    <FieldLabel label="Condición" required />
                     <Select
                       value={field.value}
                       onValueChange={field.onChange}
@@ -236,7 +236,7 @@ export function ProductDialog({
                 name="format"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Formato</FormLabel>
+                    <FieldLabel label="Formato" required />
                     <Select value={field.value} onValueChange={field.onChange} items={[
                       { value: 'LP 12"', label: 'LP 12"' }, { value: '7"', label: '7"' },
                       { value: "Doble LP", label: "Doble LP" }, { value: "Box Set", label: "Box Set" },
@@ -260,6 +260,7 @@ export function ProductDialog({
                     value={field.value ?? ""}
                     onChange={field.onChange}
                     scope="PRODUCT_COVER"
+                    label="Imagen (opcional)"
                   />
                   <FormMessage />
                 </FormItem>
@@ -325,6 +326,8 @@ function Field({
   type = "text",
   step,
   disabled = false,
+  required = false,
+  optional = false,
 }: {
   control: Control<ProductFormValues>;
   name: FieldPath<ProductFormValues>;
@@ -332,6 +335,8 @@ function Field({
   type?: string;
   step?: string;
   disabled?: boolean;
+  required?: boolean;
+  optional?: boolean;
 }) {
   return (
     <FormField
@@ -339,7 +344,7 @@ function Field({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{label}</FormLabel>
+          <FieldLabel label={label} required={required} optional={optional} />
           <FormControl>
             <Input
               type={type}

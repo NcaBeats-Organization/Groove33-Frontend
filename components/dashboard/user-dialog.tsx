@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch, type Control, type FieldPath } from "react-hook-form";
 
+import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -128,15 +129,15 @@ export function UserDialog({
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <div className="grid gap-2 sm:grid-cols-2">
-              <SimpleField control={form.control} name="firstName" label="Nombre" />
-              <SimpleField control={form.control} name="lastName" label="Apellidos" />
-              <SimpleField control={form.control} name="email" label="Email" type="email" />
-              <SimpleField control={form.control} name="password" label={user ? "Nueva contraseña (opcional)" : "Contraseña"} type="password" />
-              <SimpleField control={form.control} name="run" label="RUN" />
-              <SimpleField control={form.control} name="phone" label="Teléfono" />
-              <SimpleField control={form.control} name="birthDate" label="Nacimiento" type="date" />
+              <SimpleField control={form.control} name="firstName" label="Nombre" required />
+              <SimpleField control={form.control} name="lastName" label="Apellidos" required />
+              <SimpleField control={form.control} name="email" label="Email" type="email" required />
+              <SimpleField control={form.control} name="password" label={user ? "Nueva contraseña" : "Contraseña"} type="password" required={!user} optional={Boolean(user)} />
+              <SimpleField control={form.control} name="run" label="RUN" required />
+              <SimpleField control={form.control} name="phone" label="Teléfono" optional />
+              <SimpleField control={form.control} name="birthDate" label="Nacimiento" type="date" optional />
               <FormField control={form.control} name="role" render={({ field }) => (
-                <FormItem><FormLabel>Tipo de usuario</FormLabel>
+                <FormItem><FieldLabel label="Tipo de usuario" required />
                   <Select value={field.value} onValueChange={field.onChange} items={[
                     { value: "CLIENTE", label: "Cliente" }, { value: "VENDEDOR", label: "Vendedor" },
                     { value: "ADMIN", label: "Administrador" },
@@ -147,7 +148,7 @@ export function UserDialog({
                 </FormItem>
               )} />
               <FormField control={form.control} name="regionId" render={({ field }) => (
-                <FormItem><FormLabel>Región</FormLabel>
+                <FormItem><FieldLabel label="Región" required />
                   <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
                     <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
                     <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
@@ -155,7 +156,7 @@ export function UserDialog({
                 </FormItem>
               )} />
               <FormField control={form.control} name="comunaId" render={({ field }) => (
-                <FormItem><FormLabel>Comuna</FormLabel>
+                <FormItem><FieldLabel label="Comuna" required />
                   <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
                     <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
                     <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
@@ -163,7 +164,7 @@ export function UserDialog({
                 </FormItem>
               )} />
             </div>
-            <SimpleField control={form.control} name="address" label="Dirección" />
+            <SimpleField control={form.control} name="address" label="Dirección" required />
             <div className="flex flex-wrap gap-4">
               <CheckboxField control={form.control} name="active" label="Usuario activo" />
             </div>
@@ -200,11 +201,25 @@ function defaults(user?: AdminUser | null): AdminUserFormValues {
   };
 }
 
-function SimpleField({ control, name, label, type = "text" }: { control: Control<AdminUserFormValues>; name: FieldPath<AdminUserFormValues>; label: string; type?: string }) {
+function SimpleField({
+  control,
+  name,
+  label,
+  type = "text",
+  required = false,
+  optional = false,
+}: {
+  control: Control<AdminUserFormValues>;
+  name: FieldPath<AdminUserFormValues>;
+  label: string;
+  type?: string;
+  required?: boolean;
+  optional?: boolean;
+}) {
   return (
     <FormField control={control} name={name} render={({ field }) => (
       <FormItem>
-        <FormLabel>{label}</FormLabel>
+        <FieldLabel label={label} required={required} optional={optional} />
         <FormControl>
           <Input type={type} {...field} value={String(field.value ?? "")} />
         </FormControl>

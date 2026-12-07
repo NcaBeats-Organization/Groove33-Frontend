@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Control, type FieldPath } from "react-hook-form";
 
+import { FieldLabel } from "@/components/dashboard/field-label";
 import { ImageUploadField } from "@/components/dashboard/image-upload-field";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +19,6 @@ import {
   FormError,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -117,14 +117,14 @@ export function BlogDialog({
 
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
-            <SimpleField control={form.control} name="title" label="Título" />
+            <SimpleField control={form.control} name="title" label="Título" required />
             <FormField control={form.control} name="imageUrl" render={({ field }) => (
               <FormItem>
                 <ImageUploadField
                   value={field.value ?? ""}
                   onChange={field.onChange}
                   scope="BLOG_COVER"
-                  label="Imagen de portada"
+                  label="Imagen de portada (opcional)"
                   previewClassName="aspect-[16/9] w-40"
                 />
                 <FormMessage />
@@ -132,7 +132,7 @@ export function BlogDialog({
             )} />
             <div className="grid gap-2 sm:grid-cols-2">
               <FormField control={form.control} name="status" render={({ field }) => (
-                <FormItem><FormLabel>Estado</FormLabel>
+                <FormItem><FieldLabel label="Estado" required />
                   <Select value={field.value} onValueChange={field.onChange} items={[
                     { value: "DRAFT", label: "Borrador" }, { value: "PUBLISHED", label: "Publicado" },
                     { value: "ARCHIVED", label: "Archivado" },
@@ -142,10 +142,10 @@ export function BlogDialog({
                   </Select><FormMessage />
                 </FormItem>
               )} />
-              <SimpleField control={form.control} name="authorName" label="Autor" />
+              <SimpleField control={form.control} name="authorName" label="Autor" required />
             </div>
             <FormField control={form.control} name="paragraphs" render={({ field }) => (
-              <FormItem><FormLabel>Párrafos</FormLabel><FormControl><Textarea rows={10} {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FieldLabel label="Párrafos" required /><FormControl><Textarea rows={10} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormError message={formError} />
             <div className="flex flex-wrap gap-3">
@@ -176,11 +176,25 @@ function defaults(blog: Blog | null): BlogFormValues {
   };
 }
 
-function SimpleField({ control, name, label, type = "text" }: { control: Control<BlogFormValues>; name: FieldPath<BlogFormValues>; label: string; type?: string }) {
+function SimpleField({
+  control,
+  name,
+  label,
+  type = "text",
+  required = false,
+  optional = false,
+}: {
+  control: Control<BlogFormValues>;
+  name: FieldPath<BlogFormValues>;
+  label: string;
+  type?: string;
+  required?: boolean;
+  optional?: boolean;
+}) {
   return (
     <FormField control={control} name={name} render={({ field }) => (
       <FormItem>
-        <FormLabel>{label}</FormLabel>
+        <FieldLabel label={label} required={required} optional={optional} />
         <FormControl>
           <Input
             type={type}
