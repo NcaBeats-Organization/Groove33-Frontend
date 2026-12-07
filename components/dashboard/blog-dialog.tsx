@@ -149,10 +149,10 @@ export function BlogDialog({
             )} />
             <FormError message={formError} />
             <div className="flex flex-wrap gap-3">
-              <Button type="submit" variant="noShadow" disabled={form.formState.isSubmitting} className="h-auto border border-border bg-main px-5 py-3 text-sm font-bold">
+              <Button type="submit" variant="noShadow" disabled={form.formState.isSubmitting} className="h-auto bg-main px-5 py-3 text-sm font-bold">
                 {form.formState.isSubmitting ? "Guardando…" : "Guardar blog"}
               </Button>
-              <Button type="button" variant="noShadow" onClick={() => onOpenChange(false)} className="h-auto border border-border bg-background px-5 py-3 text-sm font-bold">
+              <Button type="button" variant="noShadow" onClick={() => onOpenChange(false)} className="h-auto bg-background px-5 py-3 text-sm font-bold">
                 Cancelar
               </Button>
             </div>

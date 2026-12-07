@@ -47,7 +47,7 @@ export function ImageUploadField({
       <div className="flex flex-wrap items-start gap-3">
         <div
           className={cn(
-            "shrink-0 border border-border bg-secondary-background bg-cover bg-center",
+            "shrink-0 border-2 border-border bg-secondary-background bg-cover bg-center",
             previewClassName,
           )}
           style={value ? { backgroundImage: `url("${value}")` } : undefined}
@@ -66,7 +66,7 @@ export function ImageUploadField({
               variant="noShadow"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="h-10 border border-border bg-main px-4 font-bold text-main-foreground"
+              className="h-10 bg-main px-4 font-bold text-main-foreground"
             >
               {uploading ? "Subiendo…" : value ? "Cambiar imagen" : "Subir imagen"}
             </Button>
@@ -76,7 +76,7 @@ export function ImageUploadField({
                 variant="noShadow"
                 disabled={uploading}
                 onClick={() => onChange("")}
-                className="h-10 border border-border bg-background px-4 font-bold"
+                className="h-10 bg-background px-4 font-bold"
               >
                 Quitar
               </Button>
