@@ -32,7 +32,6 @@ export function ArticleCard({
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5" />
             </>
           ) : null}
-          <span className="relative z-10 mono-label">Blog</span>
           {article.imageUrl ? null : (
             <span className="relative z-10 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.8] tracking-[-0.06em]">
               G33

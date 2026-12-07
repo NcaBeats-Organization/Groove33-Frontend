@@ -30,7 +30,6 @@ export function ArticleExplorer({ articles }: { articles: Article[] }) {
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
             </>
           ) : null}
-          <span className="relative z-10 mono-label">Lectura destacada</span>
           {featured.imageUrl ? null : (
             <span className="relative z-10 text-[clamp(4rem,10vw,9rem)] font-extrabold leading-[0.75] tracking-[-0.08em]">
               G33
