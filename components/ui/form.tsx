@@ -137,12 +137,18 @@ function FormMessage({
   );
 }
 
-function FormError({ message }: { message?: string }) {
+function FormError({
+  message,
+  className,
+}: {
+  message?: string;
+  className?: string;
+}) {
   return (
     <div
       role="alert"
       aria-live="polite"
-      className="min-h-12 text-sm font-semibold"
+      className={cn("min-h-12 text-sm font-semibold", className)}
     >
       {message ? (
         <p className="border border-border bg-main p-3 text-foreground">

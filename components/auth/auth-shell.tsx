@@ -12,8 +12,8 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-svh lg:h-svh lg:overflow-hidden lg:grid-cols-[1fr_1fr]">
-      <div className="flex flex-col justify-between gap-6 border-b border-border bg-main p-6 md:p-8 lg:border-b-0 lg:border-r">
+    <div className="grid min-h-svh lg:grid-cols-[1fr_1fr]">
+      <div className="flex flex-col justify-between gap-6 border-b border-border bg-main p-6 lg:border-b-0 lg:border-r">
         <Link
           href="/"
           className="w-fit text-[28px] font-extrabold leading-none tracking-[-0.05em]"
@@ -21,8 +21,8 @@ export function AuthShell({
           {site.name.toUpperCase()}
         </Link>
 
-        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-8">
-          <div className="relative flex aspect-square w-full max-w-[240px] items-center justify-center rounded-full border border-border bg-[#e4ddcc] shadow-[6px_6px_0_#111]">
+        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-4">
+          <div className="relative flex aspect-square w-full max-w-[min(240px,28vh)] items-center justify-center rounded-full border border-border bg-[#e4ddcc] shadow-[6px_6px_0_#111]">
             <div
               className="flex aspect-square w-[86%] items-center justify-center rounded-full"
               style={{
@@ -49,7 +49,7 @@ export function AuthShell({
         </p>
       </div>
 
-      <div className="flex items-center justify-center bg-background p-6">
+      <div className="flex items-center justify-center bg-background p-4 sm:p-6">
         <div className="w-full max-w-[420px]">{children}</div>
       </div>
     </div>

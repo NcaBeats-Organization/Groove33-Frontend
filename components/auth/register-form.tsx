@@ -138,12 +138,12 @@ export function RegisterForm() {
   if (user) return <SignedInPanel user={user} />;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       <div>
         <h2 className="text-3xl font-extrabold leading-none tracking-[-0.05em]">
           Crear cuenta
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           Guarda tus favoritos y sigue tus pedidos.
         </p>
       </div>
@@ -154,7 +154,7 @@ export function RegisterForm() {
             render={<a href={googleOAuthUrl()} />}
             variant="noShadow"
             nativeButton={false}
-            className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-2.5 font-semibold hover:bg-secondary-background"
+            className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-2 font-semibold hover:bg-secondary-background"
           >
             <span className="grid size-5 place-items-center border border-border bg-main text-[11px] font-extrabold">
               G
@@ -170,40 +170,21 @@ export function RegisterForm() {
         </>
       ) : null}
 
-      <div className="grid grid-cols-2 border border-border">
-        <span
-          className={cn(
-            "border-r border-border px-3 py-1.5 text-center mono-label",
-            step === 1 ? "bg-main text-main-foreground" : "bg-background text-muted-foreground",
-          )}
-        >
-          1 · Cuenta
-        </span>
-        <span
-          className={cn(
-            "px-3 py-1.5 text-center mono-label",
-            step === 2 ? "bg-main text-main-foreground" : "bg-background text-muted-foreground",
-          )}
-        >
-          2 · Entrega
-        </span>
-      </div>
-
       <Form {...form}>
-        <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit, handleInvalid)} noValidate>
+        <form className="grid gap-1.5" onSubmit={form.handleSubmit(onSubmit, handleInvalid)} noValidate>
           {step === 1 ? (
             <>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-1.5 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="firstName"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Nombre" required />
                       <FormControl>
-                        <Input autoComplete="given-name" placeholder="Tu nombre" {...field} />
+                        <Input className="h-9" autoComplete="given-name" placeholder="Tu nombre" {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="min-h-0" />
                     </FormItem>
                   )}
                 />
@@ -211,12 +192,12 @@ export function RegisterForm() {
                   control={form.control}
                   name="lastName"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Apellidos" required />
                       <FormControl>
-                        <Input autoComplete="family-name" placeholder="Tus apellidos" {...field} />
+                        <Input className="h-9" autoComplete="family-name" placeholder="Tus apellidos" {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="min-h-0" />
                     </FormItem>
                   )}
                 />
@@ -226,12 +207,12 @@ export function RegisterForm() {
                 control={form.control}
                 name="run"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-h-0 gap-1">
                     <FieldLabel label="RUN" required />
                     <FormControl>
-                      <Input placeholder="190110222" maxLength={9} {...field} />
+                      <Input className="h-9" placeholder="190110222" maxLength={9} {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="min-h-0" />
                   </FormItem>
                 )}
               />
@@ -240,12 +221,12 @@ export function RegisterForm() {
                 control={form.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-h-0 gap-1">
                     <FieldLabel label="Email" required />
                     <FormControl>
-                      <Input type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
+                      <Input className="h-9" type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="min-h-0" />
                   </FormItem>
                 )}
               />
@@ -254,34 +235,35 @@ export function RegisterForm() {
                 control={form.control}
                 name="password"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-h-0 gap-1">
                     <FieldLabel label="Contraseña" required />
                     <FormControl>
                       <Input
+                        className="h-9"
                         type="password"
                         autoComplete="new-password"
                         placeholder="4 a 10 caracteres"
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="min-h-0" />
                   </FormItem>
                 )}
               />
             </>
           ) : (
             <>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-1.5 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="phone"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Teléfono" optional />
                       <FormControl>
-                        <Input type="tel" placeholder="+56 9 1234 5678" {...field} />
+                        <Input className="h-9" type="tel" placeholder="+56 9 1234 5678" {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="min-h-0" />
                     </FormItem>
                   )}
                 />
@@ -289,23 +271,23 @@ export function RegisterForm() {
                   control={form.control}
                   name="birthDate"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Nacimiento" optional />
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input className="h-9" type="date" {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className="min-h-0" />
                     </FormItem>
                   )}
                 />
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-1.5 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="regionId"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Región" required />
                       <Select
                         key={`region-${field.value}-${regions.length}`}
@@ -321,7 +303,7 @@ export function RegisterForm() {
                         }}
                       >
                         <FormControl>
-                          <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                          <SelectTrigger className="h-9 border border-border bg-secondary-background text-foreground">
                             <SelectValue placeholder="Selecciona una región" />
                           </SelectTrigger>
                         </FormControl>
@@ -333,7 +315,7 @@ export function RegisterForm() {
                           ))}
                         </SelectContent>
                       </Select>
-                      <FormMessage />
+                      <FormMessage className="min-h-0" />
                     </FormItem>
                   )}
                 />
@@ -341,7 +323,7 @@ export function RegisterForm() {
                   control={form.control}
                   name="comunaId"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Comuna" required />
                       <Select
                         key={`comuna-${field.value}-${comunas.length}`}
@@ -354,7 +336,7 @@ export function RegisterForm() {
                         disabled={!regionId}
                       >
                         <FormControl>
-                          <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                          <SelectTrigger className="h-9 border border-border bg-secondary-background text-foreground">
                             <SelectValue placeholder="Selecciona una comuna" />
                           </SelectTrigger>
                         </FormControl>
@@ -366,7 +348,7 @@ export function RegisterForm() {
                           ))}
                         </SelectContent>
                       </Select>
-                      <FormMessage />
+                      <FormMessage className="min-h-0" />
                     </FormItem>
                   )}
                 />
@@ -376,12 +358,12 @@ export function RegisterForm() {
                 control={form.control}
                 name="address"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-h-0 gap-1">
                     <FieldLabel label="Dirección" required />
                     <FormControl>
-                      <Input autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
+                      <Input className="h-9" autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="min-h-0" />
                   </FormItem>
                 )}
               />
@@ -390,7 +372,7 @@ export function RegisterForm() {
                 control={form.control}
                 name="newsletterOptIn"
                 render={({ field }) => (
-                  <FormItem className="gap-1">
+                  <FormItem className="min-h-0 gap-1">
                     <div className="flex items-start gap-2.5">
                       <FormControl>
                         <Checkbox
@@ -405,23 +387,23 @@ export function RegisterForm() {
                         optional
                       />
                     </div>
-                    <FormMessage />
+                    <FormMessage className="min-h-0" />
                   </FormItem>
                 )}
               />
             </>
           )}
 
-          <FormError message={formError} />
+          <FormError className="min-h-0" message={formError} />
 
           {step === 1 ? (
             <Button
               type="button"
               variant="noShadow"
               onClick={() => void nextStep()}
-              className="h-auto w-full justify-center border border-border bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="h-auto w-full justify-center border border-border bg-main px-4 py-2.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
             >
-              Siguiente
+              Continuar
             </Button>
           ) : (
             <div className="flex gap-2">
@@ -429,7 +411,7 @@ export function RegisterForm() {
                 type="button"
                 variant="noShadow"
                 onClick={() => setStep(1)}
-                className="h-auto border border-border bg-background px-4 py-3 font-bold"
+                className="h-auto border border-border bg-background px-4 py-2.5 font-bold"
               >
                 Atrás
               </Button>
@@ -438,7 +420,7 @@ export function RegisterForm() {
                 variant="noShadow"
                 disabled={form.formState.isSubmitting}
                 className={cn(
-                  "h-auto flex-1 justify-center border border-border bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+                  "h-auto flex-1 justify-center border border-border bg-main px-4 py-2.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
                   form.formState.isSubmitting && "opacity-70",
                 )}
               >
