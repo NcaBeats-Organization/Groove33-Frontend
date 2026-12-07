@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Eye,
   LayoutDashboard,
   LogOut,
   Newspaper,
@@ -342,6 +343,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           {page === "products" ? (
             <ProductsTable
               products={products}
+              role={role}
               onNew={() => setProductDialog({ open: true, product: null })}
               onEdit={async (product) => {
                 try {
@@ -356,19 +358,30 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
                 }
               }}
               onDelete={async (product) => {
-                if (!window.confirm(`¿Eliminar ${product.title}?`)) return;
+                const admin = role === "ADMIN";
+                if (
+                  !window.confirm(
+                    admin
+                      ? `¿Suspender ${product.title}?`
+                      : `¿Eliminar ${product.title}?`,
+                  )
+                ) {
+                  return;
+                }
                 try {
-                  if (role === "ADMIN") await adminApi.deleteProduct(product.id);
+                  if (admin) await adminApi.deleteProduct(product.id);
                   else await vendorApi.deleteProduct(product.id);
                   toast({
-                    title: "Producto eliminado",
-                    message: `${product.title} se eliminó del catálogo.`,
+                    title: admin ? "Producto suspendido" : "Producto eliminado",
+                    message: admin
+                      ? `${product.title} se retiró del catálogo.`
+                      : `${product.title} se eliminó del catálogo.`,
                   });
                   refresh();
                 } catch {
                   toast({
-                    title: "No se pudo eliminar",
-                    message: "No pudimos eliminar el producto.",
+                    title: admin ? "No se pudo suspender" : "No se pudo eliminar",
+                    message: "No pudimos actualizar el producto.",
                     variant: "destructive",
                   });
                 }
@@ -433,6 +446,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
         open={productDialog.open}
         product={productDialog.product}
         categories={categories}
+        sellers={users.filter((item) => item.role === "VENDEDOR")}
         onOpenChange={(open) => setProductDialog({ open, product: open ? productDialog.product : null })}
         onSaved={() => {
           toast({
@@ -497,7 +511,7 @@ function RecentOrders({
         <button
           type="button"
           onClick={onViewAll}
-          className="text-sm font-semibold underline"
+          className="text-sm font-semibold underline hover: cursor-pointer"
         >
           Ver todos
         </button>
@@ -566,11 +580,13 @@ function OrdersTable({ orders }: { orders: Order[] }) {
 
 function ProductsTable({
   products,
+  role,
   onNew,
   onEdit,
   onDelete,
 }: {
   products: ProductSummary[];
+  role: "VENDEDOR" | "ADMIN";
   onNew: () => void;
   onEdit: (product: ProductSummary) => void;
   onDelete: (product: ProductSummary) => void;
@@ -582,7 +598,7 @@ function ProductsTable({
           <p className="font-heading text-lg">Productos</p>
           <p className="text-sm text-muted-foreground">{products.length} discos en el catálogo</p>
         </div>
-        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold">
+        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
           <Plus className="size-4" /> Nuevo producto
         </Button>
       </div>
@@ -592,6 +608,7 @@ function ProductsTable({
             <tr className="border-b-2 border-border text-left">
               <th className="p-2">Código</th>
               <th className="p-2">Producto</th>
+              {role === "ADMIN" ? <th className="p-2">Vendedor</th> : null}
               <th className="p-2">Categoría</th>
               <th className="p-2">Precio</th>
               <th className="p-2">Stock</th>
@@ -606,15 +623,31 @@ function ProductsTable({
                   <p className="font-bold">{product.title}</p>
                   <p className="text-xs text-muted-foreground">{product.artist}</p>
                 </td>
+                {role === "ADMIN" ? (
+                  <td className="p-2">{product.sellerName ?? "Groove33"}</td>
+                ) : null}
                 <td className="p-2">{product.categoryName}</td>
                 <td className="p-2">{formatCLP(product.finalPrice)}</td>
                 <td className={cn("p-2 font-bold", product.stock <= product.criticalStock && "text-main")}>{product.stock}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => onEdit(product)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Editar">
-                      <Pencil className="size-3.5" />
-                    </button>
-                    <button type="button" onClick={() => onDelete(product)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Eliminar">
+                    {role === "ADMIN" ? (
+                      <Link
+                        href={`/discos/${product.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="grid size-8 place-items-center border border-border bg-background hover:bg-main"
+                        aria-label="Ver"
+                      >
+                        <Eye className="size-3.5" />
+                      </Link>
+                    ) : null}
+                    {role !== "ADMIN" || product.sellerId == null ? (
+                      <button type="button" onClick={() => onEdit(product)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
+                        <Pencil className="size-3.5" />
+                      </button>
+                    ) : null}
+                    <button type="button" onClick={() => onDelete(product)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label={role === "ADMIN" ? "Suspender" : "Eliminar"}>
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>
@@ -643,7 +676,7 @@ function UsersTable({
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-heading text-lg">Usuarios</p>
-        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold">
+        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
           <Plus className="size-4" /> Nuevo usuario
         </Button>
       </div>
@@ -670,10 +703,10 @@ function UsersTable({
                 <td className="p-2">{item.active ? "Activo" : "Inactivo"}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => onEdit(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Editar">
+                    <button type="button" onClick={() => onEdit(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
                       <Pencil className="size-3.5" />
                     </button>
-                    <button type="button" onClick={() => onDelete(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Desactivar">
+                    <button type="button" onClick={() => onDelete(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Desactivar">
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>
@@ -702,7 +735,7 @@ function BlogsTable({
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-heading text-lg">Blogs</p>
-        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold">
+        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
           <Plus className="size-4" /> Nuevo blog
         </Button>
       </div>
@@ -745,10 +778,10 @@ function BlogsTable({
                 <td className="p-2">{blog.author}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => onEdit(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Editar">
+                    <button type="button" onClick={() => onEdit(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
                       <Pencil className="size-3.5" />
                     </button>
-                    <button type="button" onClick={() => onDelete(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main" aria-label="Archivar">
+                    <button type="button" onClick={() => onDelete(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Archivar">
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>

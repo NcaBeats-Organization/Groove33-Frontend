@@ -257,6 +257,7 @@ export interface AdminUser {
   run: string | null;
   firstName: string | null;
   lastName: string | null;
+  companyName: string | null;
   phone: string | null;
   address: string | null;
   regionId: number | null;

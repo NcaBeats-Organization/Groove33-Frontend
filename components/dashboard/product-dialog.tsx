@@ -33,7 +33,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { adminApi, vendorApi, type ProductPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
-import type { Category, ProductDetail } from "@/lib/api/types";
+import type { AdminUser, Category, ProductDetail } from "@/lib/api/types";
 import { CONDITION_INFO, CONDITIONS } from "@/lib/product-condition";
 import { productFormSchema, type ProductFormValues } from "@/lib/validation/dashboard";
 
@@ -43,6 +43,7 @@ export function ProductDialog({
   onOpenChange,
   product,
   categories,
+  sellers,
   onSaved,
 }: {
   role: "VENDEDOR" | "ADMIN";
@@ -50,6 +51,7 @@ export function ProductDialog({
   onOpenChange: (open: boolean) => void;
   product?: ProductDetail | null;
   categories: Category[];
+  sellers: AdminUser[];
   onSaved: () => void;
 }) {
   const [formError, setFormError] = useState("");
@@ -69,6 +71,10 @@ export function ProductDialog({
 
   async function onSubmit(values: ProductFormValues) {
     setFormError("");
+    if (role === "ADMIN" && !values.sellerId) {
+      form.setError("sellerId", { message: "Selecciona un vendedor" });
+      return;
+    }
     const payload: ProductPayload = {
       ...values,
       description: values.description || undefined,
@@ -112,7 +118,9 @@ export function ProductDialog({
           {product ? product.title : "Agregar disco"}
         </DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
-          Código, precio, stock y categoría son obligatorios.
+          {role === "ADMIN"
+            ? "Código, precio, stock, categoría y vendedor son obligatorios."
+            : "Código, precio, stock y categoría son obligatorios."}
         </DialogDescription>
 
         <Form {...form}>
@@ -136,6 +144,39 @@ export function ProductDialog({
                 </FormItem>
               )}
             />
+            {role === "ADMIN" ? (
+              <FormField
+                control={form.control}
+                name="sellerId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Vendedor</FormLabel>
+                    <Select
+                      items={sellers.map((seller) => ({
+                        value: String(seller.id),
+                        label: sellerLabel(seller),
+                      }))}
+                      value={field.value ? String(field.value) : undefined}
+                      onValueChange={(value) => field.onChange(Number(value))}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                          <SelectValue placeholder="Selecciona un vendedor" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {sellers.map((seller) => (
+                          <SelectItem key={seller.id} value={String(seller.id)}>
+                            {sellerLabel(seller)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ) : null}
             <div className="grid gap-2 sm:grid-cols-3">
               <Field control={form.control} name="price" label="Precio normal" type="number" step="1" />
               <Field control={form.control} name="salePrice" label="Precio oferta (opcional)" type="number" step="1" />
@@ -286,7 +327,16 @@ function defaults(product?: ProductDetail | null, categories: Category[] = []): 
     imageUrl: product?.imageUrl ?? "",
     used: product?.used ?? false,
     featured: product?.featured ?? false,
+    sellerId: product?.sellerId ?? undefined,
   };
+}
+
+function sellerLabel(seller: AdminUser) {
+  return (
+    seller.companyName ??
+    ([seller.firstName, seller.lastName].filter(Boolean).join(" ") ||
+      seller.email)
+  );
 }
 
 function Field({
