@@ -29,8 +29,11 @@ import {
 } from "recharts";
 
 import { UserAvatar } from "@/components/auth/user-avatar";
+import { BlogDetailView } from "@/components/dashboard/blog-detail-view";
 import { BlogDialog } from "@/components/dashboard/blog-dialog";
+import { ProductDetailView } from "@/components/dashboard/product-detail-view";
 import { ProductDialog } from "@/components/dashboard/product-dialog";
+import { UserDetailView } from "@/components/dashboard/user-detail-view";
 import { UserDialog } from "@/components/dashboard/user-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +47,7 @@ import { adminApi, vendorApi } from "@/lib/api/admin";
 import { catalogApi } from "@/lib/api/catalog";
 import type {
   AdminUser,
+  Blog,
   BlogSummary,
   Category,
   Dashboard,
@@ -58,6 +62,11 @@ import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 import { cn } from "@/lib/utils";
 
 type Page = "overview" | "orders" | "products" | "users" | "blogs";
+
+type DetailView =
+  | { kind: "product"; product: ProductDetail }
+  | { kind: "user"; user: AdminUser }
+  | { kind: "blog"; blog: Blog };
 
 const pageTitles: Record<Page, string> = {
   overview: "Resumen",
@@ -74,6 +83,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const signOut = useSessionStore((state) => state.signOut);
   const toast = useToastStore((state) => state.push);
   const [page, setPage] = useState<Page>("overview");
+  const [detailView, setDetailView] = useState<DetailView | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [days, setDays] = useState("28");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
@@ -93,7 +103,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
 
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
-  }, [page]);
+  }, [page, detailView]);
 
   useEffect(() => {
     if (status !== "authenticated" || !user) return;
@@ -105,7 +115,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
       tasks.push(
         adminApi.dashboard(Number(days)),
         adminApi.orders(0, 50),
-        adminApi.products(0, 50),
+        adminApi.products(0, 100),
         adminApi.users("", 0, 50),
         adminApi.blogs("", "", 0, 50),
       );
@@ -195,6 +205,14 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
     );
   }
 
+  const pageTitle = detailView
+    ? detailView.kind === "product"
+      ? "Producto"
+      : detailView.kind === "user"
+        ? "Usuario"
+        : "Blog"
+    : pageTitles[page];
+
   return (
     <div className="flex h-svh overflow-hidden bg-background text-foreground">
       <aside className="hidden h-svh w-[260px] shrink-0 border-r-2 border-border bg-secondary-background lg:flex lg:flex-col">
@@ -209,7 +227,10 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             <button
               key={item.id}
               type="button"
-              onClick={() => setPage(item.id)}
+              onClick={() => {
+                setDetailView(null);
+                setPage(item.id);
+              }}
               className={cn(
                 "flex items-center gap-2 border-2 border-transparent px-3 py-2.5 text-left text-sm font-semibold hover:border-border hover:bg-main",
                 page === item.id && "border-border bg-main",
@@ -240,27 +261,29 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             <Store className="size-4" />
           </span>
           <h1 className="truncate font-heading text-lg sm:text-xl">
-            {role === "ADMIN" ? "Admin" : "Vendedor"} · {pageTitles[page]}
+            {role === "ADMIN" ? "Admin" : "Vendedor"} · {pageTitle}
           </h1>
           <div className="ml-auto flex items-center gap-2">
-            <Select
-              items={[
-                { value: "7", label: "Últimos 7 días" },
-                { value: "28", label: "Últimos 28 días" },
-                { value: "90", label: "Últimos 90 días" },
-              ]}
-              value={days}
-              onValueChange={(value) => setDays(value ?? "28")}
-            >
-              <SelectTrigger className="h-9 w-[170px] border-2 border-border bg-background text-foreground">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">Últimos 7 días</SelectItem>
-                <SelectItem value="28">Últimos 28 días</SelectItem>
-                <SelectItem value="90">Últimos 90 días</SelectItem>
-              </SelectContent>
-            </Select>
+            {detailView ? null : (
+              <Select
+                items={[
+                  { value: "7", label: "Últimos 7 días" },
+                  { value: "28", label: "Últimos 28 días" },
+                  { value: "90", label: "Últimos 90 días" },
+                ]}
+                value={days}
+                onValueChange={(value) => setDays(value ?? "28")}
+              >
+                <SelectTrigger className="h-9 w-[170px] border-2 border-border bg-background text-foreground">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7">Últimos 7 días</SelectItem>
+                  <SelectItem value="28">Últimos 28 días</SelectItem>
+                  <SelectItem value="90">Últimos 90 días</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
             <button type="button" onClick={refresh} className="grid size-9 place-items-center border-2 border-border bg-background hover:bg-main" aria-label="Actualizar">
               <RefreshCw className={cn("size-4", loading && "animate-spin")} />
             </button>
@@ -269,7 +292,15 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
 
         <div className="flex shrink-0 gap-1 overflow-x-auto border-b-2 border-border p-2 lg:hidden">
           {nav.map((item) => (
-            <button key={item.id} type="button" onClick={() => setPage(item.id)} className={cn("shrink-0 border-2 border-border px-3 py-2 text-sm font-semibold", page === item.id && "bg-main")}>
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setDetailView(null);
+                setPage(item.id);
+              }}
+              className={cn("shrink-0 border-2 border-border px-3 py-2 text-sm font-semibold", page === item.id && "bg-main")}
+            >
               {item.label}
             </button>
           ))}
@@ -280,7 +311,30 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             <p className="mono-label text-muted-foreground">Cargando dashboard…</p>
           ) : null}
 
-          {page === "overview" && dashboard ? (
+          {detailView?.kind === "product" ? (
+            <ProductDetailView
+              product={detailView.product}
+              orders={orders}
+              onBack={() => setDetailView(null)}
+            />
+          ) : null}
+
+          {detailView?.kind === "user" ? (
+            <UserDetailView
+              user={detailView.user}
+              orders={orders}
+              onBack={() => setDetailView(null)}
+            />
+          ) : null}
+
+          {detailView?.kind === "blog" ? (
+            <BlogDetailView
+              blog={detailView.blog}
+              onBack={() => setDetailView(null)}
+            />
+          ) : null}
+
+          {!detailView && page === "overview" && dashboard ? (
             <>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Metric label="Ingresos" value={formatCLP(dashboard.revenue)} />
@@ -333,18 +387,33 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
 
               <RecentOrders
                 orders={dashboard.recentOrders}
-                onViewAll={() => setPage("orders")}
+                onViewAll={() => {
+                  setDetailView(null);
+                  setPage("orders");
+                }}
               />
             </>
           ) : null}
 
-          {page === "orders" ? <OrdersTable orders={orders} /> : null}
+          {!detailView && page === "orders" ? <OrdersTable orders={orders} /> : null}
 
-          {page === "products" ? (
+          {!detailView && page === "products" ? (
             <ProductsTable
               products={products}
               role={role}
               onNew={() => setProductDialog({ open: true, product: null })}
+              onView={async (product) => {
+                try {
+                  const detail = await catalogApi.product(product.slug);
+                  setDetailView({ kind: "product", product: detail });
+                } catch {
+                  toast({
+                    title: "No se pudo abrir el producto",
+                    message: "No pudimos cargar el detalle del producto.",
+                    variant: "destructive",
+                  });
+                }
+              }}
               onEdit={async (product) => {
                 try {
                   const detail = await catalogApi.product(product.slug);
@@ -389,10 +458,11 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             />
           ) : null}
 
-          {page === "users" && role === "ADMIN" ? (
+          {!detailView && page === "users" && role === "ADMIN" ? (
             <UsersTable
               users={users}
               onNew={() => setUserDialog({ open: true, user: null })}
+              onView={(item) => setDetailView({ kind: "user", user: item })}
               onEdit={(item) => setUserDialog({ open: true, user: item })}
               onDelete={async (item) => {
                 if (!window.confirm(`¿Desactivar a ${item.email}?`)) return;
@@ -414,10 +484,22 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             />
           ) : null}
 
-          {page === "blogs" && role === "ADMIN" ? (
+          {!detailView && page === "blogs" && role === "ADMIN" ? (
             <BlogsTable
               blogs={blogs}
               onNew={() => setBlogDialog({ open: true, blog: null })}
+              onView={async (blog) => {
+                try {
+                  const detail = await adminApi.blog(blog.id);
+                  setDetailView({ kind: "blog", blog: detail });
+                } catch {
+                  toast({
+                    title: "No se pudo abrir el blog",
+                    message: "No pudimos cargar el detalle del blog.",
+                    variant: "destructive",
+                  });
+                }
+              }}
               onEdit={(blog) => setBlogDialog({ open: true, blog })}
               onDelete={async (blog) => {
                 if (!window.confirm(`¿Archivar ${blog.title}?`)) return;
@@ -582,12 +664,14 @@ function ProductsTable({
   products,
   role,
   onNew,
+  onView,
   onEdit,
   onDelete,
 }: {
   products: ProductSummary[];
   role: "VENDEDOR" | "ADMIN";
   onNew: () => void;
+  onView: (product: ProductSummary) => void;
   onEdit: (product: ProductSummary) => void;
   onDelete: (product: ProductSummary) => void;
 }) {
@@ -632,15 +716,14 @@ function ProductsTable({
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
                     {role === "ADMIN" ? (
-                      <Link
-                        href={`/discos/${product.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="grid size-8 place-items-center border border-border bg-background hover:bg-main"
+                      <button
+                        type="button"
+                        onClick={() => onView(product)}
+                        className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer"
                         aria-label="Ver"
                       >
                         <Eye className="size-3.5" />
-                      </Link>
+                      </button>
                     ) : null}
                     {role !== "ADMIN" || product.sellerId == null ? (
                       <button type="button" onClick={() => onEdit(product)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
@@ -664,11 +747,13 @@ function ProductsTable({
 function UsersTable({
   users,
   onNew,
+  onView,
   onEdit,
   onDelete,
 }: {
   users: AdminUser[];
   onNew: () => void;
+  onView: (user: AdminUser) => void;
   onEdit: (user: AdminUser) => void;
   onDelete: (user: AdminUser) => void;
 }) {
@@ -703,6 +788,9 @@ function UsersTable({
                 <td className="p-2">{item.active ? "Activo" : "Inactivo"}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => onView(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Ver">
+                      <Eye className="size-3.5" />
+                    </button>
                     <button type="button" onClick={() => onEdit(item)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
                       <Pencil className="size-3.5" />
                     </button>
@@ -723,11 +811,13 @@ function UsersTable({
 function BlogsTable({
   blogs,
   onNew,
+  onView,
   onEdit,
   onDelete,
 }: {
   blogs: BlogSummary[];
   onNew: () => void;
+  onView: (blog: BlogSummary) => void;
   onEdit: (blog: BlogSummary) => void;
   onDelete: (blog: BlogSummary) => void;
 }) {
@@ -778,6 +868,9 @@ function BlogsTable({
                 <td className="p-2">{blog.author}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => onView(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Ver">
+                      <Eye className="size-3.5" />
+                    </button>
                     <button type="button" onClick={() => onEdit(blog)} className="grid size-8 place-items-center border border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
                       <Pencil className="size-3.5" />
                     </button>

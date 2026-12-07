@@ -137,6 +137,7 @@ export interface OrderItem {
 
 export interface Order {
   id: number;
+  userId: number;
   orderNumber: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
