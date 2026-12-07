@@ -29,7 +29,7 @@ function DialogContent({
         {children}
         {showCloseButton ? (
           <DialogPrimitive.Close
-            className="absolute right-4 top-4 grid size-8 place-items-center border border-border bg-background hover:bg-main"
+            className="absolute right-4 top-4 grid size-8 place-items-center border-2 border-border bg-background hover:bg-main"
             aria-label="Cerrar"
           >
             <X className="size-4" />
