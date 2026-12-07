@@ -12,8 +12,6 @@ import type {
 } from "@/lib/api/types";
 
 export interface ProductPayload {
-  sku: string;
-  slug: string;
   title: string;
   artist: string;
   description?: string;

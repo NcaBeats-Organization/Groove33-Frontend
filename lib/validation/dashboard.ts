@@ -3,7 +3,6 @@ import { z } from "zod";
 import { ALLOWED_EMAIL_REGEX, isValidRun } from "@/lib/validation/auth";
 
 export const productFormSchema = z.object({
-  sku: z.string().trim().min(3, "Mínimo 3 caracteres"),
   title: z.string().trim().min(1, "Nombre requerido").max(100, "Máximo 100 caracteres"),
   artist: z.string().trim().min(1, "Artista requerido").max(100, "Máximo 100 caracteres"),
   description: z.string().trim().max(500, "Máximo 500 caracteres").optional(),

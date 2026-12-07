@@ -34,7 +34,6 @@ import { adminApi, vendorApi, type ProductPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
 import type { AdminUser, Category, ProductDetail } from "@/lib/api/types";
 import { CONDITION_INFO, CONDITIONS } from "@/lib/product-condition";
-import { slugify } from "@/lib/slug";
 import { productFormSchema, type ProductFormValues } from "@/lib/validation/dashboard";
 
 export function ProductDialog({
@@ -76,7 +75,6 @@ export function ProductDialog({
     }
     const payload: ProductPayload = {
       ...values,
-      slug: product?.slug ?? slugify(`${values.title}-${values.artist}-${values.sku}`),
       description: values.description || undefined,
       salePrice: values.salePrice && values.salePrice > 0 ? values.salePrice : undefined,
       weight: values.weight || undefined,
@@ -119,14 +117,13 @@ export function ProductDialog({
         </DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
           {role === "ADMIN"
-            ? "Código, nombre, artista, precio, stock, categoría, condición, formato y vendedor."
-            : "Código, nombre, artista, precio, stock, categoría, condición y formato."}
+            ? "Nombre, artista, precio, stock, categoría, condición, formato y vendedor."
+            : "Nombre, artista, precio, stock, categoría, condición y formato."}
         </DialogDescription>
 
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <div className="grid gap-2 sm:grid-cols-2">
-              <Field control={form.control} name="sku" label="Código producto" />
               <Field control={form.control} name="title" label="Nombre" />
               <Field control={form.control} name="artist" label="Artista" />
             </div>
@@ -286,7 +283,6 @@ export function ProductDialog({
 
 function defaults(product?: ProductDetail | null, categories: Category[] = []): ProductFormValues {
   return {
-    sku: product?.sku ?? "",
     title: product?.title ?? "",
     artist: product?.artist ?? "",
     description: product?.description ?? "",
