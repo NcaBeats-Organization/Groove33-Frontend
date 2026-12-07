@@ -1,16 +1,19 @@
 import { FormLabel } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 
 export function FieldLabel({
   label,
   required = false,
   optional = false,
+  className,
 }: {
   label: string;
   required?: boolean;
   optional?: boolean;
+  className?: string;
 }) {
   return (
-    <FormLabel>
+    <FormLabel className={cn(className)}>
       {label}
       {required ? (
         <span className="text-main" aria-hidden="true">

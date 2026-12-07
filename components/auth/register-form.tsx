@@ -7,6 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { SignedInPanel } from "@/components/auth/signed-in-panel";
+import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -15,11 +16,9 @@ import {
   FormError,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -151,7 +150,7 @@ export function RegisterForm() {
               name="firstName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre</FormLabel>
+                  <FieldLabel label="Nombre" required />
                   <FormControl>
                     <Input autoComplete="given-name" placeholder="Tu nombre" {...field} />
                   </FormControl>
@@ -164,7 +163,7 @@ export function RegisterForm() {
               name="lastName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Apellidos</FormLabel>
+                  <FieldLabel label="Apellidos" required />
                   <FormControl>
                     <Input autoComplete="family-name" placeholder="Tus apellidos" {...field} />
                   </FormControl>
@@ -179,7 +178,7 @@ export function RegisterForm() {
             name="run"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>RUN</FormLabel>
+                <FieldLabel label="RUN" required />
                 <FormControl>
                   <Input placeholder="190110222" maxLength={9} {...field} />
                 </FormControl>
@@ -193,7 +192,7 @@ export function RegisterForm() {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email</FormLabel>
+                <FieldLabel label="Email" required />
                 <FormControl>
                   <Input type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
                 </FormControl>
@@ -207,7 +206,7 @@ export function RegisterForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Contraseña</FormLabel>
+                <FieldLabel label="Contraseña" required />
                 <FormControl>
                   <Input
                     type="password"
@@ -227,7 +226,7 @@ export function RegisterForm() {
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Teléfono (opcional)</FormLabel>
+                  <FieldLabel label="Teléfono" optional />
                   <FormControl>
                     <Input type="tel" placeholder="+56 9 1234 5678" {...field} />
                   </FormControl>
@@ -240,7 +239,7 @@ export function RegisterForm() {
               name="birthDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nacimiento (opcional)</FormLabel>
+                  <FieldLabel label="Nacimiento" optional />
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -256,7 +255,7 @@ export function RegisterForm() {
               name="regionId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Región</FormLabel>
+                  <FieldLabel label="Región" required />
                   <Select
                     key={`region-${field.value}-${regions.length}`}
                     items={regions.map((region) => ({
@@ -292,7 +291,7 @@ export function RegisterForm() {
               name="comunaId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Comuna</FormLabel>
+                  <FieldLabel label="Comuna" required />
                   <Select
                     key={`comuna-${field.value}-${comunas.length}`}
                     items={comunas.map((comuna) => ({
@@ -327,7 +326,7 @@ export function RegisterForm() {
             name="address"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Dirección</FormLabel>
+                <FieldLabel label="Dirección" required />
                 <FormControl>
                   <Input autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
                 </FormControl>
@@ -349,9 +348,11 @@ export function RegisterForm() {
                       className="mt-0.5"
                     />
                   </FormControl>
-                  <FormLabel className="text-sm font-medium leading-snug">
-                    Acepto los términos y la política de privacidad
-                  </FormLabel>
+                  <FieldLabel
+                    className="text-sm font-medium leading-snug"
+                    label="Acepto los términos y la política de privacidad"
+                    required
+                  />
                 </div>
                 <FormMessage />
               </FormItem>
@@ -371,9 +372,11 @@ export function RegisterForm() {
                       className="mt-0.5"
                     />
                   </FormControl>
-                  <Label className="text-sm font-medium leading-snug">
-                    Quiero recibir novedades del blog
-                  </Label>
+                  <FieldLabel
+                    className="text-sm font-medium leading-snug"
+                    label="Quiero recibir novedades del blog"
+                    optional
+                  />
                 </div>
                 <FormMessage />
               </FormItem>
