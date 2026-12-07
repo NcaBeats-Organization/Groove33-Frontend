@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LayoutDashboard,
   LogOut,
@@ -73,6 +73,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const signOut = useSessionStore((state) => state.signOut);
   const toast = useToastStore((state) => state.push);
   const [page, setPage] = useState<Page>("overview");
+  const contentRef = useRef<HTMLDivElement>(null);
   const [days, setDays] = useState("28");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -88,6 +89,10 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const [blogDialog, setBlogDialog] = useState<{ open: boolean; blog: BlogSummary | null }>({ open: false, blog: null });
 
   const refresh = () => setRefreshKey((value) => value + 1);
+
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+  }, [page]);
 
   useEffect(() => {
     if (status !== "authenticated" || !user) return;
@@ -269,7 +274,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           ))}
         </div>
 
-        <div className="scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
+        <div ref={contentRef} className="scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
           {loading && !dashboard ? (
             <p className="mono-label text-muted-foreground">Cargando dashboard…</p>
           ) : null}
@@ -279,7 +284,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Metric label="Ingresos" value={formatCLP(dashboard.revenue)} />
                 <Metric label="Pedidos pagados" value={formatNumber(dashboard.orders)} />
-                <Metric label="Ticket promedio" value={formatCLP(dashboard.averageOrder)} />
+                <Metric label="Valor promedio por pedido" value={formatCLP(dashboard.averageOrder)} />
                 <Metric
                   label={role === "ADMIN" ? "Clientes" : "Stock crítico"}
                   value={formatNumber(role === "ADMIN" ? dashboard.customers : dashboard.lowStock)}
@@ -325,7 +330,10 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
                 </div>
               </div>
 
-              <RecentOrders orders={dashboard.recentOrders} role={role} />
+              <RecentOrders
+                orders={dashboard.recentOrders}
+                onViewAll={() => setPage("orders")}
+              />
             </>
           ) : null}
 
@@ -475,12 +483,24 @@ function Metric({ label, value, alert = false }: { label: string; value: string;
   );
 }
 
-function RecentOrders({ orders, role }: { orders: Order[]; role: "VENDEDOR" | "ADMIN" }) {
+function RecentOrders({
+  orders,
+  onViewAll,
+}: {
+  orders: Order[];
+  onViewAll: () => void;
+}) {
   return (
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <div className="flex items-center justify-between gap-2">
         <p className="font-heading text-lg">Pedidos recientes</p>
-        <Link href={role === "ADMIN" ? "/admin" : "/vendedor"} className="text-sm font-semibold underline">Ver todos</Link>
+        <button
+          type="button"
+          onClick={onViewAll}
+          className="text-sm font-semibold underline"
+        >
+          Ver todos
+        </button>
       </div>
       <div className="mt-4 overflow-x-auto">
         <table className="min-w-[600px] w-full border-2 border-border text-sm">

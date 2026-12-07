@@ -104,7 +104,7 @@ export function BlogDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-3xl overflow-y-auto">
+      <DialogContent className="scrollbar max-h-[calc(100dvh-2rem)] max-w-3xl overflow-y-auto overscroll-contain">
         <p className="mono-label text-muted-foreground">{detail ? "Editar" : "Nuevo"} blog</p>
         <DialogTitle className="mt-1 text-2xl font-extrabold tracking-[-0.04em]">
           {detail ? detail.title : "Publicar artículo"}
