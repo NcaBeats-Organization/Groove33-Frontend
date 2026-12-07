@@ -214,7 +214,6 @@ export interface BlogSummary {
   status: BlogStatus;
   author: string;
   publishedAt: string | null;
-  readTime: number;
   coverColor: string;
   coverTextColor: string;
   imageUrl: string | null;
@@ -266,5 +265,7 @@ export interface AdminUser {
   comunaId: number | null;
   comunaName: string | null;
   profileCompleted: boolean;
+  newsletterOptIn: boolean;
+  priceAlertsOptIn: boolean;
   createdAt: string;
 }

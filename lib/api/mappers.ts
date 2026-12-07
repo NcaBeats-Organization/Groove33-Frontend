@@ -70,7 +70,6 @@ export function toArticle(source: BlogSummary | Blog): Article {
     excerpt: source.excerpt,
     date,
     author: source.author,
-    readTime: source.readTime,
     coverColor: source.coverColor,
     coverTextColor: source.coverTextColor,
     imageUrl: source.imageUrl ?? undefined,

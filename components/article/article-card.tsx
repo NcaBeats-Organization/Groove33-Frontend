@@ -40,9 +40,6 @@ export function ArticleCard({
           <span className="relative z-10 mono-label">{article.date}</span>
         </div>
         <div className="flex flex-1 flex-col gap-3 p-5">
-          <p className="mono-label text-muted-foreground">
-            {article.readTime} min de lectura
-          </p>
           <h3 className="text-2xl font-extrabold leading-[0.95] tracking-[-0.04em] group-hover:underline">
             {article.title}
           </h3>

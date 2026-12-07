@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Control, type FieldPath } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUploadField } from "@/components/dashboard/image-upload-field";
 import {
   Dialog,
@@ -35,6 +34,7 @@ import { adminApi, vendorApi, type ProductPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
 import type { AdminUser, Category, ProductDetail } from "@/lib/api/types";
 import { CONDITION_INFO, CONDITIONS } from "@/lib/product-condition";
+import { slugify } from "@/lib/slug";
 import { productFormSchema, type ProductFormValues } from "@/lib/validation/dashboard";
 
 export function ProductDialog({
@@ -55,7 +55,6 @@ export function ProductDialog({
   onSaved: () => void;
 }) {
   const [formError, setFormError] = useState("");
-  const stockLocked = role === "ADMIN" && product != null && product.sellerId != null;
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
     defaultValues: defaults(product, categories),
@@ -77,6 +76,7 @@ export function ProductDialog({
     }
     const payload: ProductPayload = {
       ...values,
+      slug: product?.slug ?? slugify(`${values.title}-${values.artist}-${values.sku}`),
       description: values.description || undefined,
       salePrice: values.salePrice && values.salePrice > 0 ? values.salePrice : undefined,
       weight: values.weight || undefined,
@@ -119,15 +119,14 @@ export function ProductDialog({
         </DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
           {role === "ADMIN"
-            ? "Código, precio, stock, categoría y vendedor son obligatorios."
-            : "Código, precio, stock y categoría son obligatorios."}
+            ? "Código, nombre, artista, precio, stock, categoría, condición, formato y vendedor."
+            : "Código, nombre, artista, precio, stock, categoría, condición y formato."}
         </DialogDescription>
 
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <div className="grid gap-2 sm:grid-cols-2">
               <Field control={form.control} name="sku" label="Código producto" />
-              <Field control={form.control} name="slug" label="Slug" />
               <Field control={form.control} name="title" label="Nombre" />
               <Field control={form.control} name="artist" label="Artista" />
             </div>
@@ -177,11 +176,9 @@ export function ProductDialog({
                 )}
               />
             ) : null}
-            <div className="grid gap-2 sm:grid-cols-3">
-              <Field control={form.control} name="price" label="Precio normal" type="number" step="1" />
-              <Field control={form.control} name="salePrice" label="Precio oferta (opcional)" type="number" step="1" />
-              <Field control={form.control} name="stock" label="Stock" type="number" disabled={stockLocked} />
-              <Field control={form.control} name="criticalStock" label="Stock crítico" type="number" disabled={stockLocked} />
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Field control={form.control} name="price" label="Precio" type="number" step="1" />
+              <Field control={form.control} name="stock" label="Stock" type="number" />
               <FormField
                 control={form.control}
                 name="categoryId"
@@ -256,37 +253,21 @@ export function ProductDialog({
                   </FormItem>
                 )}
               />
-              <Field control={form.control} name="weight" label="Peso" />
-              <Field control={form.control} name="releaseYear" label="Año" type="number" />
-              <Field control={form.control} name="label" label="Sello" />
-              <Field control={form.control} name="country" label="País" />
-              <Field control={form.control} name="coverColor" label="Color portada" />
-              <Field control={form.control} name="coverTextColor" label="Color texto" />
-              <FormField
-                control={form.control}
-                name="imageUrl"
-                render={({ field }) => (
-                  <ImageUploadField
-                    value={field.value ?? ""}
-                    onChange={field.onChange}
-                    scope="PRODUCT_COVER"
-                  />
-                )}
-              />
             </div>
+            <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <ImageUploadField
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  scope="PRODUCT_COVER"
+                />
+              )}
+            />
             <p className="text-xs text-muted-foreground">
-              Los precios deben terminar en 990. Si defines un precio de oferta,
-              el descuento se calcula automáticamente.
+              El precio debe terminar en 990.
             </p>
-            {stockLocked ? (
-              <p className="text-xs text-muted-foreground">
-                El stock de este producto lo administra el vendedor asignado.
-              </p>
-            ) : null}
-            <div className="flex flex-wrap gap-4">
-              <CheckboxField control={form.control} name="used" label="Usado" />
-              <CheckboxField control={form.control} name="featured" label="Destacado" />
-            </div>
             <FormError message={formError} />
             <div className="flex flex-wrap gap-3">
               <Button type="submit" variant="noShadow" disabled={form.formState.isSubmitting} className="h-auto border border-border bg-main px-5 py-3 text-sm font-bold">
@@ -306,7 +287,6 @@ export function ProductDialog({
 function defaults(product?: ProductDetail | null, categories: Category[] = []): ProductFormValues {
   return {
     sku: product?.sku ?? "",
-    slug: product?.slug ?? "",
     title: product?.title ?? "",
     artist: product?.artist ?? "",
     description: product?.description ?? "",
@@ -379,26 +359,6 @@ function Field({
               }
             />
           </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-function CheckboxField({ control, name, label }: { control: Control<ProductFormValues>; name: FieldPath<ProductFormValues>; label: string }) {
-  return (
-    <FormField
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <FormItem className="gap-1">
-          <div className="flex items-center gap-2.5">
-            <FormControl>
-              <Checkbox checked={Boolean(field.value)} onCheckedChange={(checked) => field.onChange(Boolean(checked))} />
-            </FormControl>
-            <FormLabel className="text-sm font-medium">{label}</FormLabel>
-          </div>
           <FormMessage />
         </FormItem>
       )}

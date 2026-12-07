@@ -90,7 +90,6 @@ export default async function ArticlePage({
           <div className="mono-label flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-4 text-muted-foreground">
             <span>Por {article.author}</span>
             <span>{article.date}</span>
-            <span>{article.readTime} min de lectura</span>
           </div>
         </header>
 

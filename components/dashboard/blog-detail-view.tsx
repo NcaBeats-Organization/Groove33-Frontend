@@ -50,9 +50,6 @@ export function BlogDetailView({
             <span className="border border-border bg-foreground px-2.5 py-1 text-xs font-bold text-background">
               {statusLabel(blog.status)}
             </span>
-            <span className="border border-border bg-background px-2.5 py-1 text-xs font-bold">
-              {blog.readTime} min de lectura
-            </span>
           </div>
 
           <h2 className="mt-4 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.94] tracking-[-0.05em]">
@@ -83,7 +80,6 @@ export function BlogDetailView({
         <div className="grid content-start gap-5">
           <DetailPanel title="SEO" subtitle="Datos para buscadores">
             <div className="mt-4 grid gap-4">
-              <DetailField label="Slug" value={`/blogs/${blog.slug}`} />
               <DetailField label="Meta título" value={blog.title} />
               <DetailField label="Meta descripción" value={blog.excerpt} />
             </div>

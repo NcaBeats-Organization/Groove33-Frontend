@@ -4,7 +4,6 @@ import { ALLOWED_EMAIL_REGEX, isValidRun } from "@/lib/validation/auth";
 
 export const productFormSchema = z.object({
   sku: z.string().trim().min(3, "Mínimo 3 caracteres"),
-  slug: z.string().trim().min(1, "Slug requerido").max(160, "Máximo 160 caracteres"),
   title: z.string().trim().min(1, "Nombre requerido").max(100, "Máximo 100 caracteres"),
   artist: z.string().trim().min(1, "Artista requerido").max(100, "Máximo 100 caracteres"),
   description: z.string().trim().max(500, "Máximo 500 caracteres").optional(),
@@ -43,12 +42,10 @@ export const productFormSchema = z.object({
   );
 
 export const blogFormSchema = z.object({
-  slug: z.string().trim().min(1, "Slug requerido").max(180),
   title: z.string().trim().min(1, "Título requerido").max(200),
   excerpt: z.string().trim().min(1, "Extracto requerido").max(500),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
   authorName: z.string().trim().min(1, "Autor requerido").max(120),
-  readTime: z.number().int().min(1).max(120),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   imageUrl: z.string().trim().max(500).optional(),
@@ -73,14 +70,7 @@ export const adminUserFormSchema = z.object({
   run: z.string().trim().min(7, "RUN inválido").max(9, "RUN inválido").refine(isValidRun, "RUN inválido"),
   firstName: z.string().trim().min(1, "Nombre requerido").max(50),
   lastName: z.string().trim().min(1, "Apellidos requeridos").max(100),
-  phone: z.string().trim().max(30).optional(),
-  birthDate: z.string().optional(),
-  regionId: z.number().int().positive("Región requerida"),
-  comunaId: z.number().int().positive("Comuna requerida"),
-  address: z.string().trim().min(1, "Dirección requerida").max(300),
   active: z.boolean(),
-  newsletterOptIn: z.boolean(),
-  priceAlertsOptIn: z.boolean(),
 });
 
 export type ProductFormValues = z.infer<typeof productFormSchema>;

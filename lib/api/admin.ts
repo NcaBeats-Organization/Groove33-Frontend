@@ -39,12 +39,10 @@ export interface ProductPayload {
 }
 
 export interface BlogPayload {
-  slug: string;
   title: string;
   excerpt: string;
   status: BlogStatus;
   authorName: string;
-  readTime: number;
   coverColor: string;
   coverTextColor: string;
   imageUrl?: string;
@@ -59,11 +57,6 @@ export interface AdminUserPayload {
   run: string;
   firstName: string;
   lastName: string;
-  phone?: string;
-  birthDate?: string;
-  regionId: number;
-  comunaId: number;
-  address: string;
   active: boolean;
   newsletterOptIn: boolean;
   priceAlertsOptIn: boolean;

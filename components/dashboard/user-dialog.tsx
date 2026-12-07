@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch, type Control, type FieldPath } from "react-hook-form";
+import { useForm, type Control, type FieldPath } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,10 +29,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { accountApi } from "@/lib/api/account";
 import { adminApi, type AdminUserPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
-import type { AdminUser, Comuna, Region } from "@/lib/api/types";
+import type { AdminUser } from "@/lib/api/types";
 import { adminUserFormSchema, type AdminUserFormValues } from "@/lib/validation/dashboard";
 
 export function UserDialog({
@@ -46,50 +45,26 @@ export function UserDialog({
   user?: AdminUser | null;
   onSaved: () => void;
 }) {
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const form = useForm<AdminUserFormValues>({
     resolver: zodResolver(adminUserFormSchema),
     defaultValues: defaults(user),
   });
-  const regionId = useWatch({ control: form.control, name: "regionId" });
 
   useEffect(() => {
     if (!open) return;
     form.reset(defaults(user));
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFormError("");
-    void accountApi.regions().then(setRegions).catch(() => setRegions([]));
   }, [open, user, form]);
-
-  useEffect(() => {
-    if (!regionId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setComunas([]);
-      return;
-    }
-    let active = true;
-    void accountApi
-      .comunas(regionId)
-      .then((items) => {
-        if (active) setComunas(items);
-      })
-      .catch(() => {
-        if (active) setComunas([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [regionId]);
 
   async function onSubmit(values: AdminUserFormValues) {
     setFormError("");
     const payload: AdminUserPayload = {
       ...values,
       password: values.password || undefined,
-      phone: values.phone || undefined,
-      birthDate: values.birthDate || undefined,
+      newsletterOptIn: user?.newsletterOptIn ?? false,
+      priceAlertsOptIn: user?.priceAlertsOptIn ?? false,
     };
     try {
       if (user) await adminApi.updateUser(user.id, payload);
@@ -116,7 +91,7 @@ export function UserDialog({
           {user ? user.email : "Crear usuario"}
         </DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
-          Mismos campos que el registro. El rol solo se edita desde administración.
+          Datos principales de la cuenta. El resto se completa desde Mi cuenta.
         </DialogDescription>
 
         <Form {...form}>
@@ -127,8 +102,6 @@ export function UserDialog({
               <SimpleField control={form.control} name="email" label="Email" type="email" />
               <SimpleField control={form.control} name="password" label={user ? "Nueva contraseña (opcional)" : "Contraseña"} type="password" />
               <SimpleField control={form.control} name="run" label="RUN" />
-              <SimpleField control={form.control} name="phone" label="Teléfono" />
-              <SimpleField control={form.control} name="birthDate" label="Nacimiento" type="date" />
               <FormField control={form.control} name="role" render={({ field }) => (
                 <FormItem><FormLabel>Tipo de usuario</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange} items={[
@@ -140,27 +113,9 @@ export function UserDialog({
                   </Select><FormMessage />
                 </FormItem>
               )} />
-              <FormField control={form.control} name="regionId" render={({ field }) => (
-                <FormItem><FormLabel>Región</FormLabel>
-                  <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
-                    <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
-                  </Select><FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="comunaId" render={({ field }) => (
-                <FormItem><FormLabel>Comuna</FormLabel>
-                  <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
-                    <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
-                  </Select><FormMessage />
-                </FormItem>
-              )} />
             </div>
-            <SimpleField control={form.control} name="address" label="Dirección" />
             <div className="flex flex-wrap gap-4">
               <CheckboxField control={form.control} name="active" label="Usuario activo" />
-              <CheckboxField control={form.control} name="newsletterOptIn" label="Newsletter" />
             </div>
             <FormError message={formError} />
             <div className="flex flex-wrap gap-3">
@@ -186,14 +141,7 @@ function defaults(user?: AdminUser | null): AdminUserFormValues {
     run: user?.run ?? "",
     firstName: user?.firstName ?? "",
     lastName: user?.lastName ?? "",
-    phone: user?.phone ?? "",
-    birthDate: "",
-    regionId: user?.regionId ?? 0,
-    comunaId: user?.comunaId ?? 0,
-    address: user?.address ?? "",
     active: user?.active ?? true,
-    newsletterOptIn: true,
-    priceAlertsOptIn: false,
   };
 }
 

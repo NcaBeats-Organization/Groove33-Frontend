@@ -117,10 +117,7 @@ export function BlogDialog({
 
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <SimpleField control={form.control} name="title" label="Título" />
-              <SimpleField control={form.control} name="slug" label="Slug" />
-            </div>
+            <SimpleField control={form.control} name="title" label="Título" />
             <FormField control={form.control} name="excerpt" render={({ field }) => (
               <FormItem><FormLabel>Extracto</FormLabel><FormControl><Textarea rows={2} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
@@ -146,13 +143,7 @@ export function BlogDialog({
                 </FormItem>
               )} />
               <SimpleField control={form.control} name="authorName" label="Autor" />
-              <SimpleField control={form.control} name="readTime" label="Tiempo de lectura" type="number" />
-              <SimpleField control={form.control} name="coverColor" label="Color portada" />
-              <SimpleField control={form.control} name="coverTextColor" label="Color texto" />
             </div>
-            <FormField control={form.control} name="quote" render={({ field }) => (
-              <FormItem><FormLabel>Cita</FormLabel><FormControl><Input {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
-            )} />
             <FormField control={form.control} name="paragraphs" render={({ field }) => (
               <FormItem><FormLabel>Párrafos</FormLabel><FormControl><Textarea rows={10} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
@@ -174,12 +165,10 @@ export function BlogDialog({
 
 function defaults(blog: Blog | null): BlogFormValues {
   return {
-    slug: blog?.slug ?? "",
     title: blog?.title ?? "",
     excerpt: blog?.excerpt ?? "",
     status: blog?.status ?? "DRAFT",
     authorName: blog?.author ?? "",
-    readTime: blog?.readTime ?? 5,
     coverColor: blog?.coverColor ?? "#FF4A1C",
     coverTextColor: blog?.coverTextColor ?? "#111111",
     imageUrl: blog?.imageUrl ?? "",
