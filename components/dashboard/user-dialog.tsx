@@ -142,7 +142,7 @@ export function UserDialog({
                     { value: "CLIENTE", label: "Cliente" }, { value: "VENDEDOR", label: "Vendedor" },
                     { value: "ADMIN", label: "Administrador" },
                   ]}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>{["CLIENTE", "VENDEDOR", "ADMIN"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
                   </Select><FormMessage />
                 </FormItem>
@@ -150,7 +150,7 @@ export function UserDialog({
               <FormField control={form.control} name="regionId" render={({ field }) => (
                 <FormItem><FieldLabel label="Región" required />
                   <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
                     <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
                   </Select><FormMessage />
                 </FormItem>
@@ -158,7 +158,7 @@ export function UserDialog({
               <FormField control={form.control} name="comunaId" render={({ field }) => (
                 <FormItem><FieldLabel label="Comuna" required />
                   <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
                     <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
                   </Select><FormMessage />
                 </FormItem>

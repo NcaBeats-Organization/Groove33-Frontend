@@ -86,9 +86,9 @@ export function LoginForm() {
         render={<a href={googleOAuthUrl()} />}
         variant="noShadow"
         nativeButton={false}
-        className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
+        className="h-auto w-full justify-center gap-3 bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
       >
-        <span className="grid size-5 place-items-center border border-border bg-main text-[11px] font-extrabold">
+        <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
           G
         </span>
         Continuar con Google
@@ -113,7 +113,6 @@ export function LoginForm() {
                     type="email"
                     autoComplete="email"
                     placeholder="tu@email.cl"
-                    className="border border-border bg-secondary-background"
                     {...field}
                   />
                 </FormControl>
@@ -133,7 +132,6 @@ export function LoginForm() {
                     type="password"
                     autoComplete="current-password"
                     placeholder="4 a 10 caracteres"
-                    className="border border-border bg-secondary-background"
                     {...field}
                   />
                 </FormControl>
@@ -168,7 +166,7 @@ export function LoginForm() {
             variant="noShadow"
             disabled={form.formState.isSubmitting}
             className={cn(
-              "h-auto w-full justify-center border border-border bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+              "h-auto w-full justify-center bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
               form.formState.isSubmitting && "opacity-70",
             )}
           >

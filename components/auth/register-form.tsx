@@ -154,9 +154,9 @@ export function RegisterForm() {
             render={<a href={googleOAuthUrl()} />}
             variant="noShadow"
             nativeButton={false}
-            className="h-auto w-full justify-center gap-3 border border-border bg-background px-4 py-2 font-semibold hover:bg-secondary-background"
+            className="h-auto w-full justify-center gap-3 bg-background px-4 py-2 font-semibold hover:bg-secondary-background"
           >
-            <span className="grid size-5 place-items-center border border-border bg-main text-[11px] font-extrabold">
+            <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
               G
             </span>
             Registrarme con Google
@@ -182,7 +182,7 @@ export function RegisterForm() {
                     <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Nombre" required />
                       <FormControl>
-                        <Input className="h-9" autoComplete="given-name" placeholder="Tu nombre" {...field} />
+                        <Input autoComplete="given-name" placeholder="Tu nombre" {...field} />
                       </FormControl>
                       <FormMessage className="min-h-0" />
                     </FormItem>
@@ -195,7 +195,7 @@ export function RegisterForm() {
                     <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Apellidos" required />
                       <FormControl>
-                        <Input className="h-9" autoComplete="family-name" placeholder="Tus apellidos" {...field} />
+                        <Input autoComplete="family-name" placeholder="Tus apellidos" {...field} />
                       </FormControl>
                       <FormMessage className="min-h-0" />
                     </FormItem>
@@ -210,7 +210,7 @@ export function RegisterForm() {
                   <FormItem className="min-h-0 gap-1">
                     <FieldLabel label="RUN" required />
                     <FormControl>
-                      <Input className="h-9" placeholder="190110222" maxLength={9} {...field} />
+                      <Input placeholder="190110222" maxLength={9} {...field} />
                     </FormControl>
                     <FormMessage className="min-h-0" />
                   </FormItem>
@@ -224,7 +224,7 @@ export function RegisterForm() {
                   <FormItem className="min-h-0 gap-1">
                     <FieldLabel label="Email" required />
                     <FormControl>
-                      <Input className="h-9" type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
+                      <Input type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
                     </FormControl>
                     <FormMessage className="min-h-0" />
                   </FormItem>
@@ -239,7 +239,6 @@ export function RegisterForm() {
                     <FieldLabel label="Contraseña" required />
                     <FormControl>
                       <Input
-                        className="h-9"
                         type="password"
                         autoComplete="new-password"
                         placeholder="4 a 10 caracteres"
@@ -261,7 +260,7 @@ export function RegisterForm() {
                     <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Teléfono" optional />
                       <FormControl>
-                        <Input className="h-9" type="tel" placeholder="+56 9 1234 5678" {...field} />
+                        <Input type="tel" placeholder="+56 9 1234 5678" {...field} />
                       </FormControl>
                       <FormMessage className="min-h-0" />
                     </FormItem>
@@ -274,7 +273,7 @@ export function RegisterForm() {
                     <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Nacimiento" optional />
                       <FormControl>
-                        <Input className="h-9" type="date" {...field} />
+                        <Input type="date" {...field} />
                       </FormControl>
                       <FormMessage className="min-h-0" />
                     </FormItem>
@@ -303,7 +302,7 @@ export function RegisterForm() {
                         }}
                       >
                         <FormControl>
-                          <SelectTrigger className="h-9 border border-border bg-secondary-background text-foreground">
+                          <SelectTrigger>
                             <SelectValue placeholder="Selecciona una región" />
                           </SelectTrigger>
                         </FormControl>
@@ -336,7 +335,7 @@ export function RegisterForm() {
                         disabled={!regionId}
                       >
                         <FormControl>
-                          <SelectTrigger className="h-9 border border-border bg-secondary-background text-foreground">
+                          <SelectTrigger>
                             <SelectValue placeholder="Selecciona una comuna" />
                           </SelectTrigger>
                         </FormControl>
@@ -361,7 +360,7 @@ export function RegisterForm() {
                   <FormItem className="min-h-0 gap-1">
                     <FieldLabel label="Dirección" required />
                     <FormControl>
-                      <Input className="h-9" autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
+                      <Input autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
                     </FormControl>
                     <FormMessage className="min-h-0" />
                   </FormItem>
@@ -401,7 +400,7 @@ export function RegisterForm() {
               type="button"
               variant="noShadow"
               onClick={() => void nextStep()}
-              className="h-auto w-full justify-center border border-border bg-main px-4 py-2.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+              className="h-auto w-full justify-center bg-main px-4 py-2.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
             >
               Continuar
             </Button>
@@ -411,7 +410,7 @@ export function RegisterForm() {
                 type="button"
                 variant="noShadow"
                 onClick={() => setStep(1)}
-                className="h-auto border border-border bg-background px-4 py-2.5 font-bold"
+                className="h-auto bg-background px-4 py-2.5 font-bold"
               >
                 Atrás
               </Button>
@@ -420,7 +419,7 @@ export function RegisterForm() {
                 variant="noShadow"
                 disabled={form.formState.isSubmitting}
                 className={cn(
-                  "h-auto flex-1 justify-center border border-border bg-main px-4 py-2.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+                  "h-auto flex-1 justify-center bg-main px-4 py-2.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
                   form.formState.isSubmitting && "opacity-70",
                 )}
               >

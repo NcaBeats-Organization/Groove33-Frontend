@@ -274,7 +274,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
                 value={days}
                 onValueChange={(value) => setDays(value ?? "28")}
               >
-                <SelectTrigger className="h-9 w-[170px] border-2 border-border bg-background text-foreground">
+                <SelectTrigger className="h-9 w-[170px] bg-background">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

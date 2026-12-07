@@ -158,7 +158,7 @@ export function ContactForm() {
                 }}
               >
                 <FormControl>
-                  <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>

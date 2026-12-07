@@ -254,7 +254,7 @@ export function CheckoutForm() {
                       }}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                        <SelectTrigger>
                           <SelectValue placeholder="Selecciona una región" />
                         </SelectTrigger>
                       </FormControl>
@@ -283,7 +283,7 @@ export function CheckoutForm() {
                       onValueChange={(value) => field.onChange(Number(value))}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                        <SelectTrigger>
                           <SelectValue placeholder="Selecciona una comuna" />
                         </SelectTrigger>
                       </FormControl>

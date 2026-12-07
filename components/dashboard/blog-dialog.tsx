@@ -137,7 +137,7 @@ export function BlogDialog({
                     { value: "DRAFT", label: "Borrador" }, { value: "PUBLISHED", label: "Publicado" },
                     { value: "ARCHIVED", label: "Archivado" },
                   ]}>
-                    <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                     <SelectContent>{["DRAFT", "PUBLISHED", "ARCHIVED"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
                   </Select><FormMessage />
                 </FormItem>

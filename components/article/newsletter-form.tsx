@@ -90,7 +90,7 @@ export function NewsletterForm() {
                             type="email"
                             autoComplete="email"
                             placeholder="tu@email.cl"
-                            className="border border-border bg-background"
+                            className="bg-background"
                             {...field}
                           />
                         </FormControl>

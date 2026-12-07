@@ -156,7 +156,7 @@ export function ProductDialog({
                       onValueChange={(value) => field.onChange(Number(value))}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                        <SelectTrigger>
                           <SelectValue placeholder="Selecciona un vendedor" />
                         </SelectTrigger>
                       </FormControl>
@@ -188,7 +188,7 @@ export function ProductDialog({
                       onValueChange={(value) => field.onChange(Number(value))}
                     >
                       <FormControl>
-                        <SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground">
+                        <SelectTrigger>
                           <SelectValue placeholder="Categoría" />
                         </SelectTrigger>
                       </FormControl>
@@ -218,7 +218,7 @@ export function ProductDialog({
                         label: `${item} — ${CONDITION_INFO[item].label}`,
                       }))}
                     >
-                      <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue /></SelectTrigger></FormControl>
+                      <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                       <SelectContent>
                         {CONDITIONS.map((item) => (
                           <SelectItem key={item} value={item}>
@@ -241,7 +241,7 @@ export function ProductDialog({
                       { value: 'LP 12"', label: 'LP 12"' }, { value: '7"', label: '7"' },
                       { value: "Doble LP", label: "Doble LP" }, { value: "Box Set", label: "Box Set" },
                     ]}>
-                      <FormControl><SelectTrigger className="h-10 border border-border bg-secondary-background text-foreground"><SelectValue /></SelectTrigger></FormControl>
+                      <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                       <SelectContent>
                         {['LP 12"', '7"', "Doble LP", "Box Set"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
                       </SelectContent>

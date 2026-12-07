@@ -422,7 +422,7 @@ export function CatalogClient() {
             >
               <SelectTrigger
                 id="sort"
-                className="h-9 w-[210px] border border-border bg-secondary-background text-foreground"
+                className="h-9 w-[210px]"
               >
                 <SelectValue />
               </SelectTrigger>
