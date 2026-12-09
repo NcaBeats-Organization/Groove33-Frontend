@@ -77,12 +77,12 @@ export function BlogDetailView({
         </article>
 
         <div className="grid content-start gap-5">
-          <DetailPanel title="SEO" subtitle="Datos para buscadores">
-            <div className="mt-4 grid gap-4">
-              <DetailField label="Meta título" value={blog.title} />
-              <DetailField label="Meta descripción" value={blog.excerpt} />
+          <section className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+            <div className="grid gap-4">
+              <DetailField label="Título" value={blog.title} />
+              <DetailField label="Descripción" value={blog.excerpt} />
             </div>
-          </DetailPanel>
+          </section>
 
           <DetailPanel title="Registro" subtitle="Información editorial">
             <div className="mt-4 grid gap-4">
