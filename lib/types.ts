@@ -52,7 +52,6 @@ export interface Article {
   title: string;
   excerpt: string;
   date: string;
-  author: string;
   coverColor: string;
   coverTextColor: string;
   imageUrl?: string;

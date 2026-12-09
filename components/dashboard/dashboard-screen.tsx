@@ -877,7 +877,6 @@ function BlogsTable({
               <th className="p-2">Portada</th>
               <th className="p-2">Título</th>
               <th className="p-2">Estado</th>
-              <th className="p-2">Autor</th>
               <th className="p-2 text-right">Acciones</th>
             </tr>
           </thead>
@@ -906,7 +905,6 @@ function BlogsTable({
                 </td>
                 <td className="p-2 font-bold">{blog.title}</td>
                 <td className="p-2">{blog.status}</td>
-                <td className="p-2">{blog.author}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
                     <button type="button" onClick={() => onView(blog)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Ver">

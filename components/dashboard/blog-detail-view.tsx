@@ -55,10 +55,9 @@ export function BlogDetailView({
           <h2 className="mt-4 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.94] tracking-[-0.05em]">
             {blog.title}
           </h2>
-          <p className="mt-3 text-muted-foreground">
-            Por {blog.author}
-            {blog.publishedAt ? ` · ${formatDate(blog.publishedAt)}` : ""}
-          </p>
+          {blog.publishedAt ? (
+            <p className="mt-3 text-muted-foreground">{formatDate(blog.publishedAt)}</p>
+          ) : null}
 
           <p className="mt-5 border-t border-border pt-5 text-lg leading-relaxed">
             {blog.excerpt}
@@ -88,7 +87,6 @@ export function BlogDetailView({
           <DetailPanel title="Registro" subtitle="Información editorial">
             <div className="mt-4 grid gap-4">
               <DetailField label="ID interno" value={String(blog.id)} />
-              <DetailField label="Autor" value={blog.author} />
               <DetailField
                 label="Publicado"
                 value={blog.publishedAt ? formatDate(blog.publishedAt) : "Sin fecha"}

@@ -212,7 +212,6 @@ export interface BlogSummary {
   title: string;
   excerpt: string;
   status: BlogStatus;
-  author: string;
   publishedAt: string | null;
   coverColor: string;
   coverTextColor: string;

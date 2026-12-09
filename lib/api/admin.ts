@@ -39,7 +39,6 @@ export interface ProductPayload {
 export interface BlogPayload {
   title: string;
   status: BlogStatus;
-  authorName: string;
   coverColor: string;
   coverTextColor: string;
   imageUrl: string;
