@@ -55,8 +55,7 @@ export interface Article {
   coverColor: string;
   coverTextColor: string;
   imageUrl?: string;
-  quote: string;
-  content: string[];
+  content: string;
 }
 
 export interface SessionUser {

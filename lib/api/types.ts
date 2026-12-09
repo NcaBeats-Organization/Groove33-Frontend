@@ -213,11 +213,10 @@ export interface BlogSummary {
   coverColor: string;
   coverTextColor: string;
   imageUrl: string | null;
-  quote: string | null;
 }
 
 export interface Blog extends BlogSummary {
-  content: string[];
+  content: string;
 }
 
 export interface DashboardRevenuePoint {

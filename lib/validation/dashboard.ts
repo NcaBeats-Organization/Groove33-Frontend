@@ -45,11 +45,11 @@ export const productFormSchema = z.object({
 
 export const blogFormSchema = z.object({
   title: z.string().trim().min(1, "Título requerido").max(200),
+  excerpt: z.string().trim().min(1, "Descripción requerida").max(500, "Máximo 500 caracteres"),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   imageUrl: requiredImageUrl,
-  quote: z.string().trim().max(500).optional(),
-  paragraphs: z.string().trim().min(1, "Agrega al menos un párrafo"),
+  content: z.string().trim().min(1, "Agrega contenido"),
 });
 
 export const adminUserFormSchema = z.object({

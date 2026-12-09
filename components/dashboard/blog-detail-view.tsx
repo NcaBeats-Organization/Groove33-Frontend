@@ -51,17 +51,10 @@ export function BlogDetailView({
             {blog.excerpt}
           </p>
 
-          <div className="mt-5 grid gap-4 leading-relaxed text-muted-foreground">
-            {blog.content.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+          <div className="mt-5 whitespace-pre-line leading-relaxed text-muted-foreground">
+            {blog.content}
           </div>
 
-          {blog.quote ? (
-            <blockquote className="mt-6 border-y border-border py-5 text-xl font-extrabold leading-tight tracking-[-0.03em]">
-              “{blog.quote}”
-            </blockquote>
-          ) : null}
         </article>
 
         <div className="grid content-start gap-5">

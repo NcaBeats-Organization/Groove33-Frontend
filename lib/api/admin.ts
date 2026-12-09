@@ -37,11 +37,11 @@ export interface ProductPayload {
 
 export interface BlogPayload {
   title: string;
+  excerpt: string;
   coverColor: string;
   coverTextColor: string;
   imageUrl: string;
-  quote?: string;
-  paragraphs: string[];
+  content: string;
 }
 
 export interface AdminUserPayload {

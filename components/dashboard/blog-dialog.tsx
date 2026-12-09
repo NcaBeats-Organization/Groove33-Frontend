@@ -72,11 +72,6 @@ export function BlogDialog({
     const payload: BlogPayload = {
       ...values,
       imageUrl: values.imageUrl,
-      quote: values.quote || undefined,
-      paragraphs: values.paragraphs
-        .split(/\n\s*\n/)
-        .map((paragraph) => paragraph.trim())
-        .filter(Boolean),
     };
     try {
       if (detail) await adminApi.updateBlog(detail.id, payload);
@@ -103,7 +98,7 @@ export function BlogDialog({
           {detail ? detail.title : "Publicar artículo"}
         </DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
-          Separa los párrafos con una línea en blanco.
+          Separa el contenido con una línea en blanco.
         </DialogDescription>
 
         {loadingDetail ? <p className="mono-label mt-4 text-muted-foreground">Cargando…</p> : null}
@@ -111,6 +106,15 @@ export function BlogDialog({
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <SimpleField control={form.control} name="title" label="Título" required />
+            <FormField control={form.control} name="excerpt" render={({ field }) => (
+              <FormItem>
+                <FieldLabel label="Descripción" required />
+                <FormControl>
+                  <Textarea rows={3} placeholder="Resumen corto del artículo" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )} />
             <FormField control={form.control} name="imageUrl" render={({ field }) => (
               <FormItem>
                 <ImageUploadField
@@ -124,8 +128,8 @@ export function BlogDialog({
                 <FormMessage />
               </FormItem>
             )} />
-            <FormField control={form.control} name="paragraphs" render={({ field }) => (
-              <FormItem><FieldLabel label="Párrafos" required /><FormControl><Textarea rows={10} {...field} /></FormControl><FormMessage /></FormItem>
+            <FormField control={form.control} name="content" render={({ field }) => (
+              <FormItem><FieldLabel label="Contenido" required /><FormControl><Textarea rows={10} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormError message={formError} />
             <div className="flex flex-wrap gap-3">
@@ -146,11 +150,11 @@ export function BlogDialog({
 function defaults(blog: Blog | null): BlogFormValues {
   return {
     title: blog?.title ?? "",
+    excerpt: blog?.excerpt ?? "",
     coverColor: blog?.coverColor ?? "#FF4A1C",
     coverTextColor: blog?.coverTextColor ?? "#111111",
     imageUrl: blog?.imageUrl ?? "",
-    quote: blog?.quote ?? "",
-    paragraphs: blog?.content?.join("\n\n") ?? "",
+    content: blog?.content ?? "",
   };
 }
 

@@ -123,15 +123,9 @@ export default async function ArticlePage({
         </div>
 
         <div className="mx-auto grid max-w-3xl gap-8 px-6 py-12 md:px-8">
-          <div className="prose-g33">
-            {article.content.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+          <div className="prose-g33 whitespace-pre-line">
+            {article.content}
           </div>
-
-          <blockquote className="border-y border-border py-8 text-[clamp(1.6rem,3vw,2.4rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">
-            “{article.quote}”
-          </blockquote>
         </div>
       </article>
 

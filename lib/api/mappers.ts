@@ -56,7 +56,7 @@ import type { Blog, BlogSummary } from "@/lib/api/types";
 import type { Article } from "@/lib/types";
 
 export function toArticle(source: BlogSummary | Blog): Article {
-  const content = "content" in source ? source.content : [];
+  const content = "content" in source ? source.content : "";
   const date = source.publishedAt
     ? new Intl.DateTimeFormat("es-CL", {
         day: "2-digit",
@@ -72,7 +72,6 @@ export function toArticle(source: BlogSummary | Blog): Article {
     coverColor: source.coverColor,
     coverTextColor: source.coverTextColor,
     imageUrl: source.imageUrl ?? undefined,
-    quote: source.quote ?? "",
     content,
   };
 }
