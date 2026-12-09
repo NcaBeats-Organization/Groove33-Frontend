@@ -15,8 +15,6 @@ export type PaymentStatus =
   | "FAILED"
   | "CANCELLED"
   | "REFUNDED";
-export type BlogStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
-
 export interface ApiUser {
   id: number;
   email: string;
@@ -211,7 +209,6 @@ export interface BlogSummary {
   slug: string;
   title: string;
   excerpt: string;
-  status: BlogStatus;
   publishedAt: string | null;
   coverColor: string;
   coverTextColor: string;

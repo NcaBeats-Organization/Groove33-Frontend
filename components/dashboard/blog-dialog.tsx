@@ -22,13 +22,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { adminApi, type BlogPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
@@ -131,17 +124,6 @@ export function BlogDialog({
                 <FormMessage />
               </FormItem>
             )} />
-            <FormField control={form.control} name="status" render={({ field }) => (
-              <FormItem><FieldLabel label="Estado" required />
-                <Select value={field.value} onValueChange={field.onChange} items={[
-                  { value: "DRAFT", label: "Borrador" }, { value: "PUBLISHED", label: "Publicado" },
-                  { value: "ARCHIVED", label: "Archivado" },
-                ]}>
-                  <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                  <SelectContent>{["DRAFT", "PUBLISHED", "ARCHIVED"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
-                </Select><FormMessage />
-              </FormItem>
-            )} />
             <FormField control={form.control} name="paragraphs" render={({ field }) => (
               <FormItem><FieldLabel label="Párrafos" required /><FormControl><Textarea rows={10} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
@@ -164,7 +146,6 @@ export function BlogDialog({
 function defaults(blog: Blog | null): BlogFormValues {
   return {
     title: blog?.title ?? "",
-    status: blog?.status ?? "DRAFT",
     coverColor: blog?.coverColor ?? "#FF4A1C",
     coverTextColor: blog?.coverTextColor ?? "#111111",
     imageUrl: blog?.imageUrl ?? "",

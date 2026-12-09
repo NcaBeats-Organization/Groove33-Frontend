@@ -45,7 +45,6 @@ export const productFormSchema = z.object({
 
 export const blogFormSchema = z.object({
   title: z.string().trim().min(1, "Título requerido").max(200),
-  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
   coverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   imageUrl: requiredImageUrl,

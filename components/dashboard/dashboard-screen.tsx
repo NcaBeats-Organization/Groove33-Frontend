@@ -99,11 +99,11 @@ function deleteDialogContent(pending: PendingDelete, role: "VENDEDOR" | "ADMIN")
     };
   }
   return {
-    title: "Archivar blog",
-    description: `“${pending.blog.title}” dejará de estar visible.`,
-    confirmLabel: "Archivar",
-    errorTitle: "No se pudo archivar",
-    errorMessage: "No pudimos archivar el blog.",
+    title: "Eliminar blog",
+    description: `“${pending.blog.title}” se eliminará del blog. Esta acción no se puede deshacer.`,
+    confirmLabel: "Eliminar",
+    errorTitle: "No se pudo eliminar",
+    errorMessage: "No pudimos eliminar el blog.",
   };
 }
 
@@ -167,8 +167,8 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
       } else {
         await adminApi.deleteBlog(pending.blog.id);
         toast({
-          title: "Blog archivado",
-          message: `${pending.blog.title} se archivó.`,
+          title: "Blog eliminado",
+          message: `${pending.blog.title} se eliminó.`,
         });
       }
       setPendingDelete(null);
@@ -201,7 +201,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
         adminApi.orders(0, 50),
         adminApi.products(0, 100),
         adminApi.users("", 0, 50),
-        adminApi.blogs("", "", 0, 50),
+        adminApi.blogs("", 0, 50),
       );
     } else {
       tasks.push(
@@ -876,7 +876,6 @@ function BlogsTable({
             <tr className="border-b-2 border-border text-left">
               <th className="p-2">Portada</th>
               <th className="p-2">Título</th>
-              <th className="p-2">Estado</th>
               <th className="p-2 text-right">Acciones</th>
             </tr>
           </thead>
@@ -904,7 +903,6 @@ function BlogsTable({
                   </div>
                 </td>
                 <td className="p-2 font-bold">{blog.title}</td>
-                <td className="p-2">{blog.status}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
                     <button type="button" onClick={() => onView(blog)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Ver">
@@ -913,7 +911,7 @@ function BlogsTable({
                     <button type="button" onClick={() => onEdit(blog)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
                       <Pencil className="size-3.5" />
                     </button>
-                    <button type="button" onClick={() => onDelete(blog)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Archivar">
+                    <button type="button" onClick={() => onDelete(blog)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Eliminar">
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>

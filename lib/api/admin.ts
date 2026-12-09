@@ -2,7 +2,6 @@ import { apiFetch, jsonBody } from "@/lib/api/client";
 import type {
   AdminUser,
   Blog,
-  BlogStatus,
   BlogSummary,
   Dashboard,
   Order,
@@ -38,7 +37,6 @@ export interface ProductPayload {
 
 export interface BlogPayload {
   title: string;
-  status: BlogStatus;
   coverColor: string;
   coverTextColor: string;
   imageUrl: string;
@@ -98,9 +96,9 @@ export const adminApi = {
     }),
   deleteUser: (id: number) =>
     apiFetch<void>(`/api/v1/admin/users/${id}`, { method: "DELETE" }),
-  blogs: (status = "", q = "", page = 0, size = 20) =>
+  blogs: (q = "", page = 0, size = 20) =>
     apiFetch<PageResponse<BlogSummary>>(
-      `/api/v1/admin/blogs?status=${status}&q=${encodeURIComponent(q)}&page=${page}&size=${size}`,
+      `/api/v1/admin/blogs?q=${encodeURIComponent(q)}&page=${page}&size=${size}`,
     ),
   blog: (id: number) => apiFetch<Blog>(`/api/v1/admin/blogs/${id}`),
   createBlog: (payload: BlogPayload) =>

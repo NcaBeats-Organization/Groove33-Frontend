@@ -8,12 +8,6 @@ import {
 import type { Blog } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 
-function statusLabel(status: Blog["status"]) {
-  if (status === "PUBLISHED") return "Publicado";
-  if (status === "DRAFT") return "Borrador";
-  return "Archivado";
-}
-
 export function BlogDetailView({
   blog,
   onBack,
@@ -44,12 +38,6 @@ export function BlogDetailView({
                 G33
               </span>
             )}
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className="border border-border bg-foreground px-2.5 py-1 text-xs font-bold text-background">
-              {statusLabel(blog.status)}
-            </span>
           </div>
 
           <h2 className="mt-4 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.94] tracking-[-0.05em]">
@@ -88,7 +76,7 @@ export function BlogDetailView({
             <div className="mt-4 grid gap-4">
               <DetailField label="ID interno" value={String(blog.id)} />
               <DetailField
-                label="Publicado"
+                label="Fecha de publicación"
                 value={blog.publishedAt ? formatDate(blog.publishedAt) : "Sin fecha"}
               />
             </div>
