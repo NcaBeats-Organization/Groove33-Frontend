@@ -31,7 +31,6 @@ export const productFormSchema = z.object({
   coverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido"),
   imageUrl: requiredImageUrl,
   used: z.boolean(),
-  featured: z.boolean(),
   sellerId: z.number().int().positive().optional(),
   tracks: z
     .array(

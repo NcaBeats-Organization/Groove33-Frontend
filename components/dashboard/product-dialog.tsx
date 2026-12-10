@@ -301,7 +301,6 @@ export function ProductDialog({
             </div>
             <div className="flex flex-wrap gap-4">
               <CheckboxField control={form.control} name="used" label="Usado" />
-              <CheckboxField control={form.control} name="featured" label="Destacado" />
             </div>
             <TracklistField control={form.control} />
             <FormField
@@ -356,7 +355,6 @@ function defaults(product?: ProductDetail | null, categories: Category[] = []): 
     coverTextColor: product?.coverTextColor ?? "#111111",
     imageUrl: product?.imageUrl ?? "",
     used: product?.used ?? false,
-    featured: product?.featured ?? false,
     sellerId: product?.sellerId ?? undefined,
     tracks: product?.tracks.map((track) => ({
       side: track.side,

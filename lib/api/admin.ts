@@ -29,7 +29,6 @@ export interface ProductPayload {
   coverTextColor?: string;
   imageUrl: string;
   used: boolean;
-  featured: boolean;
   sellerId?: number;
   tracks: { side: string; position: number; title: string; duration?: string }[];
 }

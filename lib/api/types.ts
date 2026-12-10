@@ -82,7 +82,6 @@ export interface ProductSummary {
   coverTextColor: string;
   imageUrl: string | null;
   used: boolean;
-  featured: boolean;
   stock: number;
   sellerId: number | null;
   sellerName: string | null;

@@ -50,8 +50,7 @@ export default async function HomePage() {
     featuredProduct = undefined;
   }
 
-  const featured =
-    featuredProduct ?? products.find((product) => product.featured) ?? products[0];
+  const featured = featuredProduct ?? products[0];
 
   if (!featured) {
     return (
@@ -135,7 +134,7 @@ export default async function HomePage() {
               <div className="mt-5 flex items-end justify-between gap-4">
                 <div>
                   <p className="mono-label text-muted-foreground">
-                    Disco destacado
+                    Disco recomendado
                   </p>
                   <p className="text-2xl font-extrabold leading-none tracking-[-0.04em]">
                     {featured.title}

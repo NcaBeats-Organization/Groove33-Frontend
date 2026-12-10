@@ -45,7 +45,6 @@ export function toProduct(
     coverTextColor: source.coverTextColor,
     imageUrl: source.imageUrl ?? undefined,
     used: source.used,
-    featured: source.featured,
     stock: source.stock,
     description: detail?.description ?? "",
     tracklist,

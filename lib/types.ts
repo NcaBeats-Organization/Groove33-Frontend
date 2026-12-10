@@ -41,7 +41,6 @@ export interface Product {
   coverTextColor: string;
   imageUrl?: string;
   used: boolean;
-  featured?: boolean;
   stock: number;
   description: string;
   tracklist?: Track[];

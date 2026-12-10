@@ -51,11 +51,6 @@ export function ProductDetailView({
                   Última unidad
                 </span>
               ) : null}
-              {product.featured ? (
-                <span className="border border-border bg-background px-2.5 py-1 text-xs font-bold">
-                  Destacado
-                </span>
-              ) : null}
             </div>
 
             <h2 className="mt-3 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.92] tracking-[-0.05em]">
