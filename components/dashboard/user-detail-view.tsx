@@ -99,7 +99,7 @@ export function UserDetailView({
       </div>
 
       <DetailPanel title="Pedidos del usuario" subtitle="Últimos movimientos">
-        <div className="mt-4 overflow-x-auto">
+        <div className="scrollbar mt-4 overflow-x-auto">
           {userOrders.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Este usuario todavía no tiene pedidos.

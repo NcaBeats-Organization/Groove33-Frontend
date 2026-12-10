@@ -273,7 +273,7 @@ function AccountContent({ user }: { user: SessionUser }) {
     <Container className="lg:h-[calc(100svh-113px)] lg:overflow-hidden">
       <div className="grid lg:h-full lg:grid-cols-[260px_1fr]">
         <aside id="account-sidebar" className="scrollbar min-w-0 border-b border-border lg:h-full lg:overflow-y-auto lg:border-b-0 lg:border-r">
-          <nav aria-label="Cuenta" className="flex overflow-x-auto lg:flex-col">
+          <nav aria-label="Cuenta" className="scrollbar flex overflow-x-auto lg:flex-col">
             {sidebarLinks.map((link) => (
               <a
                 key={link.href}

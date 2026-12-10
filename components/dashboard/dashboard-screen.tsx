@@ -377,7 +377,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           </div>
         </header>
 
-        <div className="flex shrink-0 gap-1 overflow-x-auto border-b-2 border-border p-2 lg:hidden">
+        <div className="scrollbar flex shrink-0 gap-1 overflow-x-auto border-b-2 border-border p-2 lg:hidden">
           {nav.map((item) => (
             <button
               key={item.id}
@@ -639,7 +639,7 @@ function RecentOrders({
           Ver todos
         </button>
       </div>
-      <div className="mt-4 overflow-x-auto">
+      <div className="scrollbar mt-4 overflow-x-auto">
         <table className="min-w-[600px] w-full border-2 border-border text-sm">
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
@@ -671,7 +671,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
   return (
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <p className="font-heading text-lg">Pedidos</p>
-      <div className="mt-4 overflow-x-auto">
+      <div className="scrollbar mt-4 overflow-x-auto">
         <table className="w-full min-w-[760px] border-2 border-border text-sm">
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
@@ -727,7 +727,7 @@ function ProductsTable({
           <Plus className="size-4" /> Nuevo producto
         </Button>
       </div>
-      <div className="mt-4 overflow-x-auto">
+      <div className="scrollbar mt-4 overflow-x-auto">
         <table className="w-full min-w-[760px] border-2 border-border text-sm">
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
@@ -806,7 +806,7 @@ function UsersTable({
           <Plus className="size-4" /> Nuevo usuario
         </Button>
       </div>
-      <div className="mt-4 overflow-x-auto">
+      <div className="scrollbar mt-4 overflow-x-auto">
         <table className="w-full min-w-[700px] border-2 border-border text-sm">
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
@@ -870,7 +870,7 @@ function BlogsTable({
           <Plus className="size-4" /> Nuevo blog
         </Button>
       </div>
-      <div className="mt-4 overflow-x-auto">
+      <div className="scrollbar mt-4 overflow-x-auto">
         <table className="w-full min-w-[700px] border-2 border-border text-sm">
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">

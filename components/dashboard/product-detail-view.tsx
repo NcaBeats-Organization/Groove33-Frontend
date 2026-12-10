@@ -109,7 +109,7 @@ export function ProductDetailView({
         title="Pedidos que incluyen este disco"
         subtitle="Últimos movimientos"
       >
-        <div className="mt-4 overflow-x-auto">
+        <div className="scrollbar mt-4 overflow-x-auto">
           {productOrders.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Este disco todavía no aparece en pedidos.
