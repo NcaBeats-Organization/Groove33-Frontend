@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
+import { Marquee } from "@/components/ui/marquee";
 import { site } from "@/lib/site";
 
 export const metadata = {
@@ -31,7 +32,7 @@ export default function AboutPage() {
   return (
     <Container>
       <section className="grid border-b border-border lg:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col gap-8 border-b border-border p-6 md:p-10 lg:border-b-0 lg:border-r lg:p-14">
+        <div className="flex flex-col justify-between gap-8 border-b border-border p-6 md:p-10 lg:border-b-0 lg:border-r lg:p-14">
           <p className="mono-label text-muted-foreground">Sobre Groove33</p>
           <h1 className="display-title">
             Una tienda
@@ -57,31 +58,46 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-px bg-border">
-          <div className="flex aspect-[4/5] flex-col justify-between bg-main p-5">
-            <span className="mono-label">BODEGA</span>
-            <div className="flex items-end justify-between gap-2">
-              <strong className="text-[clamp(2rem,4vw,4rem)] font-extrabold leading-[0.8] tracking-[-0.06em]">
-                G33
-              </strong>
-              <span className="mono-label rotate-180 [writing-mode:vertical-rl]">
-                Despacho a todo Chile
-              </span>
-            </div>
+        <div className="relative flex flex-col justify-between gap-10 overflow-hidden bg-foreground p-6 text-background md:p-10 lg:p-14">
+          <span className="mono-label">Manifiesto</span>
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border-2 border-background/20"
+              style={{
+                background:
+                  "repeating-radial-gradient(circle, transparent 0, transparent 7px, rgba(239,234,224,0.14) 8px, transparent 9px)",
+              }}
+            />
+            <p className="relative z-10 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.92] tracking-[-0.05em]">
+              Cada disco merece una segunda escucha.
+            </p>
           </div>
-          <div className="flex aspect-[4/5] flex-col justify-between bg-foreground p-5 text-background">
-            <span className="mono-label">FOTO EQUIPO</span>
-            <div className="flex items-end justify-between gap-2">
-              <strong className="text-[clamp(2rem,4vw,4rem)] font-extrabold leading-[0.8] tracking-[-0.06em]">
-                33⅓
-              </strong>
-              <span className="mono-label rotate-180 [writing-mode:vertical-rl]">
-                Cada copia cuenta
-              </span>
-            </div>
+          <div className="flex items-end justify-between gap-4">
+            <strong className="text-[clamp(2.5rem,5vw,4rem)] font-extrabold leading-none tracking-[-0.06em]">
+              33⅓
+            </strong>
+            <span className="mono-label text-right">
+              Groove33
+              <br />
+              Bodega
+            </span>
           </div>
         </div>
       </section>
+
+      <Marquee
+        items={[
+          "Discos nuevos",
+          "Discos usados",
+          "Cada copia revisada",
+          "Estado real",
+          "Curaduría",
+          "Despacho a todo Chile",
+          "33⅓ RPM",
+          "Groove33",
+        ]}
+      />
 
       <section className="grid border-b border-border md:grid-cols-3">
         {principles.map((principle) => (
