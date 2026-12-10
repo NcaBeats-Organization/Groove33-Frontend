@@ -84,7 +84,6 @@ export interface ProductSummary {
   used: boolean;
   featured: boolean;
   stock: number;
-  criticalStock: number;
   sellerId: number | null;
   sellerName: string | null;
 }
@@ -239,6 +238,7 @@ export interface Dashboard {
   averageOrder: number;
   customers: number;
   lowStock: number;
+  criticalStockThreshold: number;
   revenueSeries: DashboardRevenuePoint[];
   topProducts: DashboardTopProduct[];
   recentOrders: Order[];

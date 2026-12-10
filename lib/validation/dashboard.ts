@@ -19,7 +19,6 @@ export const productFormSchema = z.object({
   price: z.number().positive("El precio debe ser mayor a cero"),
   salePrice: z.number().min(0, "Precio de oferta inválido").optional(),
   stock: z.number().int().min(0, "Stock inválido"),
-  criticalStock: z.number().int().min(0, "Stock crítico inválido"),
   categoryId: z.number().int().positive("Categoría requerida"),
   condition: z.enum(["M", "NM", "VG+", "VG"]),
   format: z.enum(['LP 12"', '7"', "Doble LP", "Box Set"]),

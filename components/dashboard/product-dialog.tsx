@@ -291,7 +291,6 @@ function defaults(product?: ProductDetail | null, categories: Category[] = []): 
     price: product?.price ?? 0,
     salePrice: product?.salePrice ?? 0,
     stock: product?.stock ?? 0,
-    criticalStock: product?.criticalStock ?? 0,
     categoryId: product?.categoryId ?? categories[0]?.id ?? 0,
     condition: (product?.condition as ProductFormValues["condition"]) ?? "M",
     format: (product?.format as ProductFormValues["format"]) ?? 'LP 12"',

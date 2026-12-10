@@ -428,9 +428,10 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
                 <Metric label="Pedidos pagados" value={formatNumber(dashboard.orders)} />
                 <Metric label="Valor promedio por pedido" value={formatCLP(dashboard.averageOrder)} />
                 <Metric
-                  label={role === "ADMIN" ? "Clientes" : "Stock crítico"}
+                  label={role === "ADMIN" ? "Clientes" : "Productos con stock crítico"}
                   value={formatNumber(role === "ADMIN" ? dashboard.customers : dashboard.lowStock)}
                   alert={role === "VENDEDOR" && dashboard.lowStock > 0}
+                  hint={role === "VENDEDOR" ? `Stock ≤ ${dashboard.criticalStockThreshold}` : undefined}
                 />
               </div>
 
@@ -488,6 +489,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             <ProductsTable
               products={products}
               role={role}
+              criticalStockThreshold={dashboard?.criticalStockThreshold ?? 5}
               onNew={() => setProductDialog({ open: true, product: null })}
               onView={async (product) => {
                 try {
@@ -611,11 +613,26 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   );
 }
 
-function Metric({ label, value, alert = false }: { label: string; value: string; alert?: boolean }) {
+function Metric({
+  label,
+  value,
+  alert = false,
+  hint,
+}: {
+  label: string;
+  value: string;
+  alert?: boolean;
+  hint?: string;
+}) {
   return (
     <div className={cn("border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]", alert && "bg-main")}>
       <p className="text-sm">{label}</p>
       <p className="mt-2 font-heading text-3xl tabular-nums">{value}</p>
+      {hint ? (
+        <p className={cn("mt-1 text-xs", alert ? "text-foreground/70" : "text-muted-foreground")}>
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -704,6 +721,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
 function ProductsTable({
   products,
   role,
+  criticalStockThreshold,
   onNew,
   onView,
   onEdit,
@@ -711,6 +729,7 @@ function ProductsTable({
 }: {
   products: ProductSummary[];
   role: "VENDEDOR" | "ADMIN";
+  criticalStockThreshold: number;
   onNew: () => void;
   onView: (product: ProductSummary) => void;
   onEdit: (product: ProductSummary) => void;
@@ -753,7 +772,7 @@ function ProductsTable({
                 ) : null}
                 <td className="p-2">{product.categoryName}</td>
                 <td className="p-2">{formatCLP(product.finalPrice)}</td>
-                <td className={cn("p-2 font-bold", product.stock <= product.criticalStock && "text-main")}>{product.stock}</td>
+                <td className={cn("p-2 font-bold", product.stock <= criticalStockThreshold && "text-main")}>{product.stock}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
                     {role === "ADMIN" ? (

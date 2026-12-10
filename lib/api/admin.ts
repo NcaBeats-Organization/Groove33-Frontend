@@ -17,7 +17,6 @@ export interface ProductPayload {
   price: number;
   salePrice?: number;
   stock: number;
-  criticalStock: number;
   categoryId: number;
   condition: string;
   format: string;
