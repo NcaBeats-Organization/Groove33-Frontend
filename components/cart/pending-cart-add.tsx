@@ -27,6 +27,10 @@ export function PendingCartAdd() {
     }
     const pending = readPendingAdd();
     if (!pending) return;
+    if (user.role !== "CLIENTE") {
+      clearPendingAdd();
+      return;
+    }
     processing.current = true;
     clearPendingAdd();
     void useCartStore

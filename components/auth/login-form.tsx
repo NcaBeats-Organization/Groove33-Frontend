@@ -56,8 +56,10 @@ export function LoginForm() {
           ? "/admin"
           : result.user.role === "VENDEDOR"
             ? "/vendedor"
-            : "/mi-cuenta";
-      router.push(next && next.startsWith("/") ? next : destination);
+            : next && next.startsWith("/")
+              ? next
+              : "/mi-cuenta";
+      router.push(destination);
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.errors.email) form.setError("email", { message: error.errors.email });

@@ -56,6 +56,13 @@ export function AddToCartButton({
       });
       return;
     }
+    if (user.role !== "CLIENTE") {
+      toast({
+        title: "Solo los clientes pueden comprar",
+        message: "Las cuentas de administración y venta no usan el carrito.",
+      });
+      return;
+    }
     setBusy(true);
     try {
       await addItem(productSlug, quantity);
