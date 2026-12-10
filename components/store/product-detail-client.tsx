@@ -68,7 +68,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
             ) : null}
           </div>
           <p className="mono-label mt-1 text-muted-foreground">
-            IVA incluido · {product.stock} unidades disponibles
+            IVA incluido ·{" "}
+            {product.stock > 0
+              ? `${product.stock} unidades disponibles`
+              : "Agotado"}
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             {condition.description} La copia disponible está en estado{" "}

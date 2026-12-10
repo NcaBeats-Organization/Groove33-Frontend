@@ -60,7 +60,7 @@ export function ProductCard({
               ) : null}
             </div>
             <p className="mono-label text-muted-foreground">
-              Stock: {product.stock}
+              Stock: {product.stock > 0 ? product.stock : "Agotado"}
             </p>
           </div>
           <div className="flex shrink-0 items-stretch gap-2">
