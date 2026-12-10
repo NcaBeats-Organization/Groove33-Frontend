@@ -45,6 +45,7 @@ export function BlogDialog({
 
   const form = useForm<BlogFormValues>({
     resolver: zodResolver(blogFormSchema),
+    mode: "onTouched",
     defaultValues: defaults(null),
   });
 

@@ -53,6 +53,7 @@ export function UserDialog({
   const [formError, setFormError] = useState("");
   const form = useForm<AdminUserFormValues>({
     resolver: zodResolver(adminUserFormSchema),
+    mode: "onTouched",
     defaultValues: defaults(user),
   });
   const regionId = useWatch({ control: form.control, name: "regionId" });

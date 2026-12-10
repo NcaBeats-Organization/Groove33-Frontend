@@ -27,6 +27,7 @@ export function NewsletterForm() {
   const [formError, setFormError] = useState("");
   const form = useForm<NewsletterValues>({
     resolver: zodResolver(newsletterSchema),
+    mode: "onTouched",
     defaultValues: { email: "" },
   });
 

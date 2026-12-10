@@ -45,6 +45,7 @@ export function ContactForm() {
 
   const form = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
+    mode: "onTouched",
     defaultValues: {
       name: "",
       email: "",

@@ -49,6 +49,7 @@ export function CheckoutForm() {
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
+    mode: "onTouched",
     defaultValues: {
       shippingRecipient: user?.name ?? "",
       shippingPhone: "",

@@ -105,6 +105,7 @@ function AccountContent({ user }: { user: SessionUser }) {
 
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
+    mode: "onTouched",
     defaultValues: {
       run: user.run ?? "",
       firstName: user.firstName ?? "",

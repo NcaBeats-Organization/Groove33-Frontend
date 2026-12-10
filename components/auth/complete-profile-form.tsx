@@ -46,6 +46,7 @@ export function CompleteProfileForm() {
 
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
+    mode: "onTouched",
     defaultValues: {
       run: user?.run ?? "",
       firstName: user?.firstName ?? "",

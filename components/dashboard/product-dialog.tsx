@@ -58,6 +58,7 @@ export function ProductDialog({
   const [formError, setFormError] = useState("");
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
+    mode: "onTouched",
     defaultValues: defaults(product, categories),
   });
 
