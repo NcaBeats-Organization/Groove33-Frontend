@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SignedInPanel } from "@/components/auth/signed-in-panel";
 import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
@@ -273,7 +274,11 @@ export function RegisterForm() {
                     <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Nacimiento" optional />
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <DatePicker
+                          value={field.value}
+                          onChange={field.onChange}
+                          placeholder="Selecciona tu fecha"
+                        />
                       </FormControl>
                       <FormMessage className="min-h-0" />
                     </FormItem>

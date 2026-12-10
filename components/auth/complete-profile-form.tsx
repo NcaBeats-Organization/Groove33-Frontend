@@ -8,6 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Form,
   FormControl,
@@ -193,7 +194,7 @@ export function CompleteProfileForm() {
             <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
           )} />
           <FormField control={form.control} name="birthDate" render={({ field }) => (
-            <FormItem><FormLabel>Nacimiento (opcional)</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+            <FormItem><FormLabel>Nacimiento (opcional)</FormLabel><FormControl><DatePicker value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>
           )} />
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="regionId" render={({ field }) => (

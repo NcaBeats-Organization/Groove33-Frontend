@@ -6,6 +6,7 @@ import { useForm, useWatch, type Control, type FieldPath } from "react-hook-form
 
 import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -135,7 +136,7 @@ export function UserDialog({
               <SimpleField control={form.control} name="password" label={user ? "Nueva contraseña" : "Contraseña"} type="password" required={!user} optional={Boolean(user)} />
               <SimpleField control={form.control} name="run" label="RUN" required />
               <SimpleField control={form.control} name="phone" label="Teléfono" optional />
-              <SimpleField control={form.control} name="birthDate" label="Nacimiento" type="date" optional />
+              <SimpleField control={form.control} name="birthDate" label="Nacimiento" date optional />
               <FormField control={form.control} name="role" render={({ field }) => (
                 <FormItem><FieldLabel label="Tipo de usuario" required />
                   <Select value={field.value} onValueChange={field.onChange} items={[
@@ -206,6 +207,7 @@ function SimpleField({
   name,
   label,
   type = "text",
+  date = false,
   required = false,
   optional = false,
 }: {
@@ -213,6 +215,7 @@ function SimpleField({
   name: FieldPath<AdminUserFormValues>;
   label: string;
   type?: string;
+  date?: boolean;
   required?: boolean;
   optional?: boolean;
 }) {
@@ -221,7 +224,15 @@ function SimpleField({
       <FormItem>
         <FieldLabel label={label} required={required} optional={optional} />
         <FormControl>
-          <Input type={type} {...field} value={String(field.value ?? "")} />
+          {date ? (
+            <DatePicker
+              value={String(field.value ?? "")}
+              onChange={field.onChange}
+              placeholder="Selecciona una fecha"
+            />
+          ) : (
+            <Input type={type} {...field} value={String(field.value ?? "")} />
+          )}
         </FormControl>
         <FormMessage />
       </FormItem>
