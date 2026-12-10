@@ -5,8 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Control, type FieldPath } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldLabel } from "@/components/dashboard/field-label";
 import { ImageUploadField } from "@/components/dashboard/image-upload-field";
+import { TracklistField } from "@/components/dashboard/tracklist-field";
 import {
   Dialog,
   DialogContent,
@@ -73,6 +75,17 @@ export function ProductDialog({
       form.setError("sellerId", { message: "Selecciona un vendedor" });
       return;
     }
+    const sidePositions: Record<string, number> = {};
+    const tracks = values.tracks.map((track) => {
+      const side = track.side.trim().toUpperCase();
+      sidePositions[side] = (sidePositions[side] ?? 0) + 1;
+      return {
+        side,
+        position: sidePositions[side],
+        title: track.title.trim(),
+        duration: track.duration?.trim() || undefined,
+      };
+    });
     const payload: ProductPayload = {
       ...values,
       description: values.description || undefined,
@@ -84,7 +97,7 @@ export function ProductDialog({
       country: values.country || undefined,
       imageUrl: values.imageUrl,
       sellerId: values.sellerId,
-      tracks: product?.tracks ?? [],
+      tracks,
     };
     try {
       if (role === "ADMIN") {
@@ -117,8 +130,8 @@ export function ProductDialog({
         </DialogTitle>
         <DialogDescription className="mt-1 text-sm text-muted-foreground">
           {role === "ADMIN"
-            ? "Nombre, artista, precio, stock, categoría, condición, formato y vendedor."
-            : "Nombre, artista, precio, stock, categoría, condición y formato."}
+            ? "Nombre, artista, precio, stock, categoría, condición, formato, detalles y vendedor."
+            : "Nombre, artista, precio, stock, categoría, condición, formato y detalles."}
         </DialogDescription>
 
         <Form {...form}>
@@ -251,6 +264,45 @@ export function ProductDialog({
                 )}
               />
             </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Field control={form.control} name="salePrice" label="Precio de oferta" type="number" step="1" optional placeholder="Opcional" />
+              <Field control={form.control} name="weight" label="Peso" optional placeholder="180 g" />
+            </div>
+            <p className="mono-label mt-2 text-muted-foreground">Detalles de prensado</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="rpm"
+                render={({ field }) => (
+                  <FormItem>
+                    <FieldLabel label="RPM" optional />
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      items={[
+                        { value: "33⅓ RPM", label: "33⅓ RPM" },
+                        { value: "45 RPM", label: "45 RPM" },
+                      ]}
+                    >
+                      <FormControl><SelectTrigger><SelectValue placeholder="Selecciona" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="33⅓ RPM">33⅓ RPM</SelectItem>
+                        <SelectItem value="45 RPM">45 RPM</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Field control={form.control} name="releaseYear" label="Año" type="number" step="1" optional placeholder="1959" />
+              <Field control={form.control} name="label" label="Sello" optional placeholder="Columbia" />
+              <Field control={form.control} name="country" label="País" optional placeholder="Estados Unidos" />
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <CheckboxField control={form.control} name="used" label="Usado" />
+              <CheckboxField control={form.control} name="featured" label="Destacado" />
+            </div>
+            <TracklistField control={form.control} />
             <FormField
               control={form.control}
               name="imageUrl"
@@ -289,7 +341,7 @@ function defaults(product?: ProductDetail | null, categories: Category[] = []): 
     artist: product?.artist ?? "",
     description: product?.description ?? "",
     price: product?.price ?? 0,
-    salePrice: product?.salePrice ?? 0,
+    salePrice: product?.salePrice ?? undefined,
     stock: product?.stock ?? 0,
     categoryId: product?.categoryId ?? categories[0]?.id ?? 0,
     condition: (product?.condition as ProductFormValues["condition"]) ?? "M",
@@ -305,7 +357,43 @@ function defaults(product?: ProductDetail | null, categories: Category[] = []): 
     used: product?.used ?? false,
     featured: product?.featured ?? false,
     sellerId: product?.sellerId ?? undefined,
+    tracks: product?.tracks.map((track) => ({
+      side: track.side,
+      title: track.title,
+      duration: track.duration ?? "",
+    })) ?? [],
   };
+}
+
+function CheckboxField({
+  control,
+  name,
+  label,
+}: {
+  control: Control<ProductFormValues>;
+  name: FieldPath<ProductFormValues>;
+  label: string;
+}) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem className="gap-1">
+          <div className="flex items-center gap-2.5">
+            <FormControl>
+              <Checkbox
+                checked={Boolean(field.value)}
+                onCheckedChange={(checked) => field.onChange(Boolean(checked))}
+              />
+            </FormControl>
+            <FieldLabel className="text-sm font-medium" label={label} />
+          </div>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
 }
 
 function sellerLabel(seller: AdminUser) {
@@ -322,6 +410,7 @@ function Field({
   label,
   type = "text",
   step,
+  placeholder,
   disabled = false,
   required = false,
   optional = false,
@@ -331,6 +420,7 @@ function Field({
   label: string;
   type?: string;
   step?: string;
+  placeholder?: string;
   disabled?: boolean;
   required?: boolean;
   optional?: boolean;
@@ -346,6 +436,7 @@ function Field({
             <Input
               type={type}
               step={step}
+              placeholder={placeholder}
               disabled={disabled}
               {...field}
               value={field.value === undefined || field.value === null ? "" : String(field.value)}

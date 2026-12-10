@@ -33,6 +33,14 @@ export const productFormSchema = z.object({
   used: z.boolean(),
   featured: z.boolean(),
   sellerId: z.number().int().positive().optional(),
+  tracks: z
+    .array(
+      z.object({
+        side: z.string().trim().min(1, "Lado requerido").max(2, "Lado inválido"),
+        title: z.string().trim().min(1, "Título requerido").max(200, "Máximo 200 caracteres"),
+        duration: z.string().trim().max(10, "Duración inválida").optional(),
+      }),
+    ),
 })
   .refine(
     (values) => !values.salePrice || values.salePrice < values.price,
