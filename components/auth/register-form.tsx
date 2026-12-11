@@ -138,7 +138,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input autoComplete="given-name" placeholder="Tu nombre" {...field} />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -151,7 +151,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input autoComplete="family-name" placeholder="Tus apellidos" {...field} />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -167,7 +167,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input placeholder="190110222" maxLength={9} {...field} />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -180,7 +180,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input type="email" autoComplete="username" placeholder="tu@email.cl" {...field} />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -201,7 +201,7 @@ export function RegisterForm() {
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -214,7 +214,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input type="tel" placeholder={site.phonePlaceholder} {...field} />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -253,7 +253,7 @@ export function RegisterForm() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -286,7 +286,7 @@ export function RegisterForm() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -306,7 +306,7 @@ export function RegisterForm() {
                       placeholder="Selecciona tu fecha"
                     />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
@@ -319,7 +319,7 @@ export function RegisterForm() {
                   <FormControl>
                     <Input autoComplete="street-address" placeholder="Calle, número, depto" {...field} />
                   </FormControl>
-                  <FormMessage className="min-h-0" />
+                  <FormMessage className="min-h-4 leading-4" />
                 </FormItem>
               )}
             />
