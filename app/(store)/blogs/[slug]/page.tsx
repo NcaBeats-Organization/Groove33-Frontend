@@ -111,7 +111,6 @@ export default async function ArticlePage({
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5" />
               </>
             ) : null}
-            <span className="relative z-10 mono-label">Imagen de portada</span>
             {article.imageUrl ? null : (
               <span className="relative z-10 text-[clamp(3rem,10vw,9rem)] font-extrabold leading-[0.75] tracking-[-0.08em]">
                 G33
