@@ -8,10 +8,7 @@ export const metadata = {
 
 export default function RegisterPage() {
   return (
-    <AuthShell
-      title="Tu colección empieza aquí."
-      subtitle="Guarda tus favoritos y sigue tus pedidos."
-    >
+    <AuthShell size="wide">
       <RegisterForm />
     </AuthShell>
   );

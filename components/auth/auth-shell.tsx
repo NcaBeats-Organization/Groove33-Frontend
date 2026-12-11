@@ -3,55 +3,40 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 
 export function AuthShell({
-  title,
-  subtitle,
   children,
+  topLeft,
+  storeButton = true,
+  size = "default",
 }: {
-  title: React.ReactNode;
-  subtitle: string;
   children: React.ReactNode;
+  topLeft?: React.ReactNode;
+  storeButton?: boolean;
+  size?: "default" | "wide";
 }) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-[1fr_1fr]">
-      <div className="flex flex-col justify-between gap-6 border-b border-border bg-main p-6 lg:border-b-0 lg:border-r">
-        <Link
-          href="/"
-          className="w-fit text-[28px] font-extrabold leading-none tracking-[-0.05em]"
-        >
-          {site.name.toUpperCase()}
-        </Link>
-
-        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-4">
-          <div className="relative flex aspect-square w-full max-w-[min(240px,28vh)] items-center justify-center rounded-full border border-border bg-[#e4ddcc] shadow-[6px_6px_0_#111]">
-            <div
-              className="flex aspect-square w-[86%] items-center justify-center rounded-full"
-              style={{
-                background:
-                  "repeating-radial-gradient(circle, #111 0, #111 2px, #242424 3px, #111 4px)",
-              }}
+    <main className="grid min-h-svh place-items-center bg-background px-4 py-10 sm:px-6">
+      <div className={size === "wide" ? "w-full max-w-3xl" : "w-full max-w-md"}>
+        <div className="mb-7 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            {topLeft}
+            <span className="truncate text-[26px] font-extrabold leading-none tracking-[-0.05em]">
+              {site.name.toUpperCase()}
+            </span>
+          </div>
+          {storeButton ? (
+            <Link
+              href="/"
+              className="shrink-0 border-2 border-border bg-background px-4 py-2 text-sm font-bold hover:bg-main"
             >
-              <div className="flex aspect-square w-[34%] items-center justify-center rounded-full border border-border bg-main">
-                <span className="mono-label text-[10px]">G33</span>
-              </div>
-              <span className="absolute aspect-square w-[4%] rounded-full bg-[#efeae0]" />
-            </div>
-          </div>
-          <div className="text-center">
-            <h1 className="text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[0.92] tracking-[-0.05em]">
-              {title}
-            </h1>
-            <p className="mx-auto mt-3 max-w-sm leading-relaxed">{subtitle}</p>
-          </div>
+              Ir a la tienda →
+            </Link>
+          ) : null}
         </div>
 
-        <p className="mono-label text-center lg:text-left">
-          Groove33 · Tienda online
-        </p>
+        <div className="border-2 border-border bg-background p-6 shadow-[6px_6px_0_#111] sm:p-8">
+          {children}
+        </div>
       </div>
-
-      <div className="flex items-center justify-center bg-background p-4 sm:p-6">
-        <div className="w-full max-w-[420px]">{children}</div>
-      </div>
-    </div>
+    </main>
   );
 }

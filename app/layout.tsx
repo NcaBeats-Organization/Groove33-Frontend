@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { AuthGateDialog } from "@/components/auth/auth-gate-dialog";
+import { ProfileCompletionGuard } from "@/components/auth/profile-completion-guard";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { PendingCartAdd } from "@/components/cart/pending-cart-add";
@@ -38,10 +39,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="relative isolate flex min-h-full flex-col bg-background text-foreground">
         <SessionProvider>
           <CartProvider>
-            {children}
-            <AuthGateDialog />
-            <PendingCartAdd />
-            <ToastViewport />
+            <ProfileCompletionGuard>
+              {children}
+              <AuthGateDialog />
+              <PendingCartAdd />
+              <ToastViewport />
+            </ProfileCompletionGuard>
           </CartProvider>
         </SessionProvider>
       </body>

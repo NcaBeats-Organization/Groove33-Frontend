@@ -1,4 +1,5 @@
 import { AuthShell } from "@/components/auth/auth-shell";
+import { CompleteProfileExit } from "@/components/auth/complete-profile-exit";
 import { CompleteProfileForm } from "@/components/auth/complete-profile-form";
 
 export const metadata = {
@@ -8,10 +9,7 @@ export const metadata = {
 
 export default function CompleteProfilePage() {
   return (
-    <AuthShell
-      title="Ya casi eres parte."
-      subtitle="Completa tu RUN, dirección y preferencias para terminar tu cuenta."
-    >
+    <AuthShell size="wide" storeButton={false} topLeft={<CompleteProfileExit />}>
       <CompleteProfileForm />
     </AuthShell>
   );

@@ -183,16 +183,18 @@ export function CompleteProfileForm() {
               <FormItem><FormLabel>Apellidos</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
-          <FormField control={form.control} name="run" render={({ field }) => (
-            <FormItem><FormLabel>RUN</FormLabel><FormControl><Input maxLength={9} placeholder="190110222" {...field} /></FormControl><FormMessage /></FormItem>
-          )} />
-          <FormField control={form.control} name="phone" render={({ field }) => (
-            <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
-          )} />
-          <FormField control={form.control} name="birthDate" render={({ field }) => (
-            <FormItem><FormLabel>Nacimiento (opcional)</FormLabel><FormControl><DatePicker value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>
-          )} />
           <div className="grid gap-2 sm:grid-cols-2">
+            <FormField control={form.control} name="run" render={({ field }) => (
+              <FormItem><FormLabel>RUN</FormLabel><FormControl><Input maxLength={9} placeholder="190110222" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField control={form.control} name="phone" render={({ field }) => (
+              <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <FormField control={form.control} name="birthDate" render={({ field }) => (
+              <FormItem><FormLabel>Nacimiento (opcional)</FormLabel><FormControl><DatePicker value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>
+            )} />
             <FormField control={form.control} name="regionId" render={({ field }) => (
               <FormItem><FormLabel>Región</FormLabel>
                 <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
@@ -201,6 +203,8 @@ export function CompleteProfileForm() {
                 </Select><FormMessage />
               </FormItem>
             )} />
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="comunaId" render={({ field }) => (
               <FormItem><FormLabel>Comuna</FormLabel>
                 <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
@@ -209,11 +213,11 @@ export function CompleteProfileForm() {
                 </Select><FormMessage />
               </FormItem>
             )} />
+            <FormField control={form.control} name="address" render={({ field }) => (
+              <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input autoComplete="street-address" {...field} /></FormControl><FormMessage /></FormItem>
+            )} />
           </div>
-          <FormField control={form.control} name="address" render={({ field }) => (
-            <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input autoComplete="street-address" {...field} /></FormControl><FormMessage /></FormItem>
-          )} />
-          <FormError message={formError} />
+          <FormError className="min-h-0" message={formError} />
           <Button type="submit" variant="noShadow" disabled={form.formState.isSubmitting} className="h-auto w-full justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:opacity-70">
             {form.formState.isSubmitting ? "Guardando…" : "Guardar perfil"}
           </Button>

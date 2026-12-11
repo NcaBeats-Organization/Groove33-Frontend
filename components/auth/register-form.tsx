@@ -202,33 +202,34 @@ export function RegisterForm() {
                 />
               </div>
 
-              <FormField
-                control={form.control}
-                name="run"
-                render={({ field }) => (
-                  <FormItem className="min-h-0 gap-1">
-                    <FieldLabel label="RUN" required />
-                    <FormControl>
-                      <Input placeholder="190110222" maxLength={9} {...field} />
-                    </FormControl>
-                    <FormMessage className="min-h-0" />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="min-h-0 gap-1">
-                    <FieldLabel label="Email" required />
-                    <FormControl>
-                      <Input type="email" autoComplete="email" placeholder="tu@email.cl" {...field} />
-                    </FormControl>
-                    <FormMessage className="min-h-0" />
-                  </FormItem>
-                )}
-              />
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="run"
+                  render={({ field }) => (
+                    <FormItem className="min-h-0 gap-1">
+                      <FieldLabel label="RUN" required />
+                      <FormControl>
+                        <Input placeholder="190110222" maxLength={9} {...field} />
+                      </FormControl>
+                      <FormMessage className="min-h-0" />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem className="min-h-0 gap-1">
+                      <FieldLabel label="Email" required />
+                      <FormControl>
+                        <Input type="email" autoComplete="username" placeholder="tu@email.cl" {...field} />
+                      </FormControl>
+                      <FormMessage className="min-h-0" />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <FormField
                 control={form.control}

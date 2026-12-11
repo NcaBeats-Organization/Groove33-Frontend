@@ -140,7 +140,7 @@ export function LoginForm() {
             )}
           />
 
-          <FormError message={formError} />
+          <FormError className="min-h-0" message={formError} />
 
           <Button
             type="submit"
