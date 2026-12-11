@@ -18,7 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { authApi, googleAuthEnabled, googleOAuthUrl } from "@/lib/api/auth";
+import { authApi, googleOAuthUrl } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
@@ -82,27 +82,23 @@ export function LoginForm() {
         </p>
       </div>
 
-      {googleAuthEnabled ? (
-        <>
-          <Button
-            render={<a href={googleOAuthUrl()} />}
-            variant="noShadow"
-            nativeButton={false}
-            className="h-auto w-full justify-center gap-3 bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
-          >
-            <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
-              G
-            </span>
-            Continuar con Google
-          </Button>
+      <Button
+        render={<a href={googleOAuthUrl()} />}
+        variant="noShadow"
+        nativeButton={false}
+        className="h-auto w-full justify-center gap-3 bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
+      >
+        <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
+          G
+        </span>
+        Continuar con Google
+      </Button>
 
-          <div className="flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="mono-label text-muted-foreground">o con email</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-        </>
-      ) : null}
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="mono-label text-muted-foreground">o con email</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
 
       <Form {...form}>
         <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>

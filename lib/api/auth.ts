@@ -68,9 +68,6 @@ export const authApi = {
     }),
 };
 
-export const googleAuthEnabled =
-  process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true";
-
 export function googleOAuthUrl() {
   return `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/oauth2/authorization/google`;
 }
