@@ -24,6 +24,7 @@ export interface ApiUser {
   name: string;
   run: string | null;
   picture: string | null;
+  birthDate: string | null;
   authProvider: "LOCAL" | "GOOGLE";
   profileCompleted: boolean;
   createdAt: string;
@@ -251,6 +252,7 @@ export interface AdminUser {
   lastName: string | null;
   companyName: string | null;
   phone: string | null;
+  birthDate: string | null;
   address: string | null;
   regionId: number | null;
   regionName: string | null;

@@ -24,6 +24,7 @@ export function mapUser(user: ApiUser): SessionUser {
     lastName: user.lastName ?? undefined,
     run: user.run ?? undefined,
     picture: user.picture ?? undefined,
+    birthDate: user.birthDate ?? undefined,
     provider: user.authProvider === "GOOGLE" ? "google" : "email",
     role: user.role,
     profileCompleted: user.profileCompleted,

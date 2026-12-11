@@ -110,7 +110,7 @@ function AccountContent({ user }: { user: SessionUser }) {
       firstName: user.firstName ?? "",
       lastName: user.lastName ?? "",
       phone: "",
-      birthDate: "",
+      birthDate: user.birthDate ?? "",
       regionId: 0,
       comunaId: 0,
       address: "",
@@ -136,7 +136,7 @@ function AccountContent({ user }: { user: SessionUser }) {
           firstName: user.firstName ?? "",
           lastName: user.lastName ?? "",
           phone: address?.phone ?? "",
-          birthDate: "",
+          birthDate: user.birthDate ?? "",
           regionId: address?.regionId ?? 0,
           comunaId: address?.comunaId ?? 0,
           address: address?.street ?? "",
@@ -151,6 +151,7 @@ function AccountContent({ user }: { user: SessionUser }) {
     user.run,
     user.firstName,
     user.lastName,
+    user.birthDate,
   ]);
 
   useEffect(() => {

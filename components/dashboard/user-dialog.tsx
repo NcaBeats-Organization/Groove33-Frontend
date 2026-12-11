@@ -193,7 +193,7 @@ function defaults(user?: AdminUser | null): AdminUserFormValues {
     firstName: user?.firstName ?? "",
     lastName: user?.lastName ?? "",
     phone: user?.phone ?? "",
-    birthDate: "",
+    birthDate: user?.birthDate ?? "",
     regionId: user?.regionId ?? 0,
     comunaId: user?.comunaId ?? 0,
     address: user?.address ?? "",

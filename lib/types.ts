@@ -66,6 +66,7 @@ export interface SessionUser {
   lastName?: string;
   run?: string;
   picture?: string;
+  birthDate?: string;
   provider?: "google" | "email";
   role: "CLIENTE" | "VENDEDOR" | "ADMIN";
   profileCompleted: boolean;
