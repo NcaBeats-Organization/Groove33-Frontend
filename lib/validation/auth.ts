@@ -72,6 +72,24 @@ export const profileSchema = registerSchema.omit({
   password: true,
 });
 
+export const credentialsSchema = z
+  .object({
+    email,
+    currentPassword: z.string().min(1, "Contraseña actual requerida"),
+    newPassword: z
+      .string()
+      .refine(
+        (value) => !value || (value.length >= 4 && value.length <= 10),
+        "Entre 4 y 10 caracteres",
+      ),
+    confirmPassword: z.string(),
+  })
+  .refine((values) => !values.newPassword || values.newPassword === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Las contraseñas no coinciden",
+  });
+
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type ProfileValues = z.infer<typeof profileSchema>;
+export type CredentialsValues = z.infer<typeof credentialsSchema>;

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Eye,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Newspaper,
@@ -34,6 +35,7 @@ import { BlogDialog } from "@/components/dashboard/blog-dialog";
 import { ProductDetailView } from "@/components/dashboard/product-detail-view";
 import { ProductDialog } from "@/components/dashboard/product-dialog";
 import { UserDetailView } from "@/components/dashboard/user-detail-view";
+import { CredentialsDialog } from "@/components/dashboard/credentials-dialog";
 import { UserDialog } from "@/components/dashboard/user-dialog";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -136,6 +138,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [productDialog, setProductDialog] = useState<{ open: boolean; product: ProductDetail | null }>({ open: false, product: null });
   const [userDialog, setUserDialog] = useState<{ open: boolean; user: AdminUser | null }>({ open: false, user: null });
+  const [credentialsOpen, setCredentialsOpen] = useState(false);
   const [blogDialog, setBlogDialog] = useState<{ open: boolean; blog: BlogSummary | null }>({ open: false, blog: null });
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -332,10 +335,21 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           <div className="flex items-center gap-2 border-2 border-border bg-background p-2">
             <UserAvatar user={user} size={32} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold">{user.name}</p>
+              <p className="truncate text-sm font-bold">
+                {role === "ADMIN" ? "Administrador" : user.name}
+              </p>
               <p className="truncate text-xs text-muted-foreground">{user.email}</p>
             </div>
           </div>
+          {role === "ADMIN" ? (
+            <button
+              type="button"
+              onClick={() => setCredentialsOpen(true)}
+              className="mt-2 flex w-full items-center gap-2 px-2 py-2 text-sm font-semibold hover:text-main"
+            >
+              <KeyRound className="size-4" /> Mi perfil
+            </button>
+          ) : null}
           <button type="button" onClick={handleSignOut} className="mt-2 flex w-full items-center gap-2 px-2 py-2 text-sm font-semibold hover:text-main">
             <LogOut className="size-4" /> Cerrar sesión
           </button>
@@ -582,6 +596,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
               refresh();
             }}
           />
+          <CredentialsDialog open={credentialsOpen} onOpenChange={setCredentialsOpen} />
           <BlogDialog
             open={blogDialog.open}
             blog={blogDialog.blog}
@@ -841,10 +856,14 @@ function UsersTable({
             {users.map((item) => (
               <tr key={item.id} className="border-b border-border last:border-b-0">
                 <td className="p-2">
-                  <p className="font-bold">{item.firstName} {item.lastName}</p>
+                  <p className="font-bold">
+                    {item.role === "ADMIN"
+                      ? "Administrador"
+                      : `${item.firstName ?? ""} ${item.lastName ?? ""}`.trim()}
+                  </p>
                   <p className="text-xs text-muted-foreground">{item.email}</p>
                 </td>
-                <td className="p-2 font-mono text-xs">{item.run}</td>
+                <td className="p-2 font-mono text-xs">{item.run ?? "—"}</td>
                 <td className="p-2">
                   {item.role === "ADMIN" ? "Admin" : item.role === "VENDEDOR" ? "Vendedor" : "Cliente"}
                 </td>

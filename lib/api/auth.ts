@@ -30,6 +30,12 @@ export interface CompleteProfilePayload {
   address: string;
 }
 
+export interface UpdateCredentialsPayload {
+  email: string;
+  currentPassword: string;
+  newPassword?: string;
+}
+
 export const authApi = {
   login: (payload: LoginPayload) =>
     apiFetch<{ user: ApiUser }>("/api/v1/auth/login", {
@@ -44,6 +50,11 @@ export const authApi = {
   me: () => apiFetch<ApiUser>("/api/v1/auth/me"),
   completeProfile: (payload: CompleteProfilePayload) =>
     apiFetch<ApiUser>("/api/v1/auth/profile", {
+      method: "PUT",
+      body: jsonBody(payload),
+    }),
+  updateCredentials: (payload: UpdateCredentialsPayload) =>
+    apiFetch<ApiUser>("/api/v1/auth/credentials", {
       method: "PUT",
       body: jsonBody(payload),
     }),

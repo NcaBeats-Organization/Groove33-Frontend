@@ -46,8 +46,25 @@ const sidebarLinks = [
 ];
 
 export function AccountScreen() {
+  const router = useRouter();
   const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
+
+  useEffect(() => {
+    if (status === "authenticated" && user?.role === "ADMIN") {
+      router.replace("/admin");
+    }
+  }, [status, user, router]);
+
+  if (status === "authenticated" && user?.role === "ADMIN") {
+    return (
+      <Container>
+        <div className="grid min-h-[50vh] place-items-center px-6 py-20">
+          <p className="mono-label text-muted-foreground">Redirigiendo al panel…</p>
+        </div>
+      </Container>
+    );
+  }
 
   if (status === "loading") {
     return (

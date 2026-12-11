@@ -27,6 +27,7 @@ export function UserDetailView({
   products: ProductSummary[];
   onBack: () => void;
 }) {
+  const isAdmin = user.role === "ADMIN";
   const isClient = user.role === "CLIENTE";
   const isVendor = user.role === "VENDEDOR";
   const userOrders = orders.filter((order) => order.userId === user.id);
@@ -51,11 +52,13 @@ export function UserDetailView({
     (total, product) => total + product.finalPrice * product.stock,
     0,
   );
-  const name =
-    [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
-  const initials =
-    `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() ||
-    "U";
+  const name = isAdmin
+    ? "Administrador"
+    : [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
+  const initials = isAdmin
+    ? "AD"
+    : `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() ||
+      "U";
   const roleLabel =
     user.role === "ADMIN"
       ? "Admin"
@@ -96,14 +99,26 @@ export function UserDetailView({
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-3 lg:grid-cols-5">
-          <DetailField label="RUN" value={user.run ?? "—"} />
-          <DetailField label="Teléfono" value={user.phone ?? "—"} />
-          <DetailField
-            label="Ciudad"
-            value={[user.comunaName, user.regionName].filter(Boolean).join(", ") || "—"}
-          />
-          <DetailField label="Registro" value={formatDate(user.createdAt)} />
-          <DetailField label="ID" value={String(user.id)} />
+          {isAdmin ? (
+            <>
+              <DetailField label="Email" value={user.email} />
+              <DetailField label="Rol" value={roleLabel} />
+              <DetailField label="Estado" value={user.active ? "Activo" : "Inactivo"} />
+              <DetailField label="Registro" value={formatDate(user.createdAt)} />
+              <DetailField label="ID" value={String(user.id)} />
+            </>
+          ) : (
+            <>
+              <DetailField label="RUN" value={user.run ?? "—"} />
+              <DetailField label="Teléfono" value={user.phone ?? "—"} />
+              <DetailField
+                label="Ciudad"
+                value={[user.comunaName, user.regionName].filter(Boolean).join(", ") || "—"}
+              />
+              <DetailField label="Registro" value={formatDate(user.createdAt)} />
+              <DetailField label="ID" value={String(user.id)} />
+            </>
+          )}
         </div>
       </section>
 
@@ -214,15 +229,17 @@ export function UserDetailView({
         </DetailPanel>
       ) : null}
 
-      <DetailPanel title="Dirección guardada" subtitle="Dirección principal">
-        <div className="mt-3 border border-border bg-background p-4 text-sm">
-          <p className="mono-label text-muted-foreground">Principal</p>
-          <p className="mt-2 font-bold">{user.address ?? "Sin dirección registrada"}</p>
-          <p className="text-muted-foreground">
-            {[user.comunaName, user.regionName].filter(Boolean).join(", ") || "—"}
-          </p>
-        </div>
-      </DetailPanel>
+      {isAdmin ? null : (
+        <DetailPanel title="Dirección guardada" subtitle="Dirección principal">
+          <div className="mt-3 border border-border bg-background p-4 text-sm">
+            <p className="mono-label text-muted-foreground">Principal</p>
+            <p className="mt-2 font-bold">{user.address ?? "Sin dirección registrada"}</p>
+            <p className="text-muted-foreground">
+              {[user.comunaName, user.regionName].filter(Boolean).join(", ") || "—"}
+            </p>
+          </div>
+        </DetailPanel>
+      )}
     </div>
   );
 }
