@@ -30,6 +30,7 @@ import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
+import { site } from "@/lib/site";
 import { useToastStore } from "@/lib/stores/toast-store";
 import { profileSchema, type ProfileValues } from "@/lib/validation/auth";
 
@@ -188,7 +189,7 @@ export function CompleteProfileForm() {
               <FormItem><FormLabel>RUN</FormLabel><FormControl><Input maxLength={9} placeholder="190110222" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="phone" render={({ field }) => (
-              <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input type="tel" placeholder={site.phonePlaceholder} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
           <div className="grid gap-2 sm:grid-cols-2">

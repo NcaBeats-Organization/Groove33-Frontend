@@ -31,6 +31,7 @@ import { ordersApi } from "@/lib/api/orders";
 import type { Comuna, Region } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
 import { useShippingQuote } from "@/lib/hooks/use-shipping-quote";
+import { site } from "@/lib/site";
 import { selectSubtotal, selectTotalItems, useCartStore } from "@/lib/stores/cart-store";
 import { useSessionStore } from "@/lib/stores/session-store";
 import { checkoutSchema, type CheckoutValues } from "@/lib/validation/checkout";
@@ -208,7 +209,7 @@ export function CheckoutForm() {
                   <FormItem>
                     <FormLabel>Teléfono (opcional)</FormLabel>
                     <FormControl>
-                      <Input type="tel" autoComplete="tel" placeholder="+56 9 1234 5678" {...field} />
+                      <Input type="tel" autoComplete="tel" placeholder={site.phonePlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

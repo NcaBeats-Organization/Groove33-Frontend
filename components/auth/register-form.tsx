@@ -35,6 +35,7 @@ import { accountApi } from "@/lib/api/account";
 import { authApi, googleOAuthUrl } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
+import { site } from "@/lib/site";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
@@ -260,7 +261,7 @@ export function RegisterForm() {
                     <FormItem className="min-h-0 gap-1">
                       <FieldLabel label="Teléfono" optional />
                       <FormControl>
-                        <Input type="tel" placeholder="+56 9 1234 5678" {...field} />
+                        <Input type="tel" placeholder={site.phonePlaceholder} {...field} />
                       </FormControl>
                       <FormMessage className="min-h-0" />
                     </FormItem>

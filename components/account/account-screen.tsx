@@ -32,6 +32,7 @@ import { ApiError } from "@/lib/api/client";
 import { ordersApi } from "@/lib/api/orders";
 import type { Address, Comuna, Order, Region } from "@/lib/api/types";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
+import { site } from "@/lib/site";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { useToastStore } from "@/lib/stores/toast-store";
 import type { SessionUser } from "@/lib/types";
@@ -366,7 +367,7 @@ function AccountContent({ user }: { user: SessionUser }) {
                     <FormItem><FormLabel>RUN</FormLabel><FormControl><Input maxLength={9} {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="phone" render={({ field }) => (
-                    <FormItem><FormLabel>Teléfono</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Teléfono</FormLabel><FormControl><Input type="tel" placeholder={site.phonePlaceholder} {...field} /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="birthDate" render={({ field }) => (
                     <FormItem><FormLabel>Nacimiento</FormLabel><FormControl><DatePicker value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>

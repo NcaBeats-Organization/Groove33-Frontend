@@ -39,6 +39,7 @@ import {
 } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
 import type { AdminUser, Comuna, Region } from "@/lib/api/types";
+import { site } from "@/lib/site";
 import { adminUserFormSchema, type AdminUserFormValues } from "@/lib/validation/dashboard";
 import { cn } from "@/lib/utils";
 
@@ -204,7 +205,7 @@ export function UserDialog({
                 <SimpleField control={form.control} name="companyName" label="Nombre de tienda" required />
               ) : null}
               <SimpleField control={form.control} name="run" label={isVendor ? "RUT empresa" : "RUN"} required />
-              <SimpleField control={form.control} name="phone" label="Teléfono" required={isVendor} optional={!isVendor} />
+              <SimpleField control={form.control} name="phone" label="Teléfono" type="tel" required={isVendor} optional={!isVendor} placeholder={site.phonePlaceholder} />
               {isVendor ? null : (
                 <SimpleField control={form.control} name="birthDate" label="Nacimiento" date optional />
               )}
@@ -271,6 +272,7 @@ function SimpleField({
   date = false,
   required = false,
   optional = false,
+  placeholder,
 }: {
   control: Control<AdminUserFormValues>;
   name: FieldPath<AdminUserFormValues>;
@@ -279,6 +281,7 @@ function SimpleField({
   date?: boolean;
   required?: boolean;
   optional?: boolean;
+  placeholder?: string;
 }) {
   return (
     <FormField control={control} name={name} render={({ field }) => (
@@ -292,7 +295,7 @@ function SimpleField({
               placeholder="Selecciona una fecha"
             />
           ) : (
-            <Input type={type} {...field} value={String(field.value ?? "")} />
+            <Input type={type} {...field} value={String(field.value ?? "")} placeholder={placeholder} />
           )}
         </FormControl>
         <FormMessage />
