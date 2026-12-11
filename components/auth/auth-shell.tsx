@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 import { site } from "@/lib/site";
 
@@ -21,9 +22,10 @@ export function AuthShell({
             (storeButton ? (
               <Link
                 href="/"
-                className="shrink-0 border-2 border-border bg-background px-4 py-2 text-sm font-bold hover:bg-main"
+                className="inline-flex shrink-0 items-center gap-2 border-2 border-border bg-background px-4 py-2 text-sm font-bold hover:bg-main"
               >
-                ← Ir a la tienda
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                Ir a la tienda
               </Link>
             ) : null)}
         </div>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -170,9 +171,10 @@ export function CheckoutForm() {
         </h2>
         <Link
           href="/catalogo"
-          className="border border-border bg-main px-5 py-3 text-sm font-bold"
+          className="inline-flex items-center gap-2 border border-border bg-main px-5 py-3 text-sm font-bold"
         >
-          Ir al catálogo →
+          Ir al catálogo
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
     );

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import { ArticleCard } from "@/components/article/article-card";
 import type { Article } from "@/lib/types";
@@ -51,9 +52,10 @@ export function ArticleExplorer({ articles }: { articles: Article[] }) {
           </p>
           <Link
             href={`/blogs/${featured.slug}`}
-            className="w-fit border border-border bg-main px-5 py-3 text-sm font-bold shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+            className="inline-flex w-fit items-center gap-2 border border-border bg-main px-5 py-3 text-sm font-bold shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
           >
-            Leer artículo →
+            Leer artículo
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </article>

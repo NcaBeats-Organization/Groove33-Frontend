@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { Marquee } from "@/components/ui/marquee";
@@ -126,9 +127,10 @@ export default function AboutPage() {
           </p>
           <Link
             href="/contacto"
-            className="mt-6 inline-flex border border-border px-5 py-3 text-sm font-bold hover:bg-main"
+            className="mt-6 inline-flex items-center gap-2 border border-border px-5 py-3 text-sm font-bold hover:bg-main"
           >
-            Ir a contacto →
+            Ir a contacto
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </section>

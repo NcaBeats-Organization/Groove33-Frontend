@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { buttonVariants } from "@/components/ui/button";
@@ -75,7 +76,8 @@ export function CartView() {
             "h-auto border border-border bg-main px-6 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
           )}
         >
-          Ir al catálogo →
+          Ir al catálogo
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
     );
@@ -228,7 +230,8 @@ export function CartView() {
               "h-auto justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
             )}
           >
-            Ir al pago →
+            Ir al pago
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
 
           <p className="text-xs leading-relaxed text-muted-foreground">

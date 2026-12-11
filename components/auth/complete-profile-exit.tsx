@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useSessionStore } from "@/lib/stores/session-store";
@@ -25,10 +25,9 @@ export function CompleteProfileExit() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Volver y cerrar sesión"
-        title="Volver y cerrar sesión"
         className="grid size-9 shrink-0 place-items-center border-2 border-border bg-background hover:bg-main"
       >
-        <ChevronLeft className="size-5" />
+        <ArrowLeft className="size-5" aria-hidden="true" />
       </button>
 
       <ConfirmDialog

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import type { Category } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
@@ -27,9 +28,10 @@ export function CategoryIndex({ categories }: { categories: Category[] }) {
         </div>
         <Link
           href="/catalogo"
-          className="mono-label border-b border-foreground pb-0.5 font-bold hover:text-main"
+          className="mono-label inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 font-bold hover:text-main"
         >
-          Ver todo el catálogo →
+          Ver todo el catálogo
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
 
@@ -68,7 +70,10 @@ export function CategoryIndex({ categories }: { categories: Category[] }) {
                 <strong className="text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[0.92] tracking-[-0.05em]">
                   {category.name}
                 </strong>
-                <span className="text-2xl" aria-hidden="true">→</span>
+                <ArrowRight
+                  className="size-6 shrink-0 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </div>
             </Link>
           );

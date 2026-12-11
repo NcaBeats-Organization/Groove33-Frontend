@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import type { Article } from "@/lib/types";
 
@@ -46,8 +47,9 @@ export function ArticleCard({
           <p className="flex-1 text-sm leading-relaxed text-muted-foreground">
             {article.excerpt}
           </p>
-          <span className="text-sm font-bold underline underline-offset-4">
-            Leer →
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold underline underline-offset-4">
+            Leer
+            <ArrowRight className="size-4" aria-hidden="true" />
           </span>
         </div>
       </Link>

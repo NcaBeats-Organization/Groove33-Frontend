@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Upload } from "lucide-react";
 
 import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export function ImageUploadField({
               onClick={() => inputRef.current?.click()}
               className="h-10 bg-main px-4 font-bold text-main-foreground"
             >
+              <Upload className="size-4" aria-hidden="true" />
               {uploading ? "Subiendo…" : value ? "Cambiar imagen" : "Subir imagen"}
             </Button>
             {value ? (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { CoverArt } from "@/components/store/cover-art";
@@ -98,7 +99,8 @@ export default async function HomePage() {
                     "h-auto border border-border bg-foreground px-7 py-4 text-base font-semibold text-background hover:bg-[#2a2a2a]",
                   )}
                 >
-                  Ver novedades →
+                  Ver novedades
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/catalogo"
@@ -145,9 +147,10 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href={`/discos/${featured.slug}`}
-                  className="mono-label border-b border-foreground pb-0.5 font-bold hover:text-main"
+                  className="mono-label inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 font-bold hover:text-main"
                 >
-                  Ver disco →
+                  Ver disco
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -202,9 +205,10 @@ export default async function HomePage() {
         <section className="border-b border-border px-6 py-4 md:px-8">
           <Link
             href="/blogs/como-leer-grados-vinilo"
-            className="mono-label border-b border-foreground pb-0.5 font-bold hover:text-main"
+            className="mono-label inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 font-bold hover:text-main"
           >
-            ¿Qué significan los grados? Leer guía completa →
+            ¿Qué significan los grados? Leer guía completa
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </section>
       </Container>

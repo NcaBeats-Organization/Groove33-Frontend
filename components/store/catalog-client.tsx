@@ -1,6 +1,11 @@
 "use client";
 
-import { SlidersHorizontal } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+} from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -468,10 +473,16 @@ export function CatalogClient() {
         </div>
 
         <details className="border-b border-border px-6 py-4 lg:hidden">
-          <summary className="mono-label cursor-pointer font-bold">
-            Filtros ({selectedTypes.length +
-              selectedGenres.length +
-              (selectedOnSale ? 1 : 0)})
+          <summary className="mono-label flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">
+            <span>
+              Filtros ({selectedTypes.length +
+                selectedGenres.length +
+                (selectedOnSale ? 1 : 0)})
+            </span>
+            <ChevronDown
+              className="details-chevron size-4 transition-transform motion-reduce:transition-none"
+              aria-hidden="true"
+            />
           </summary>
           <div className="pt-6">
             <FilterPanel idPrefix="mobile" {...filterProps} />
@@ -516,9 +527,10 @@ export function CatalogClient() {
               type="button"
               disabled={safePage === 1}
               onClick={() => goToPage(safePage - 1)}
-              className="border border-border px-3 py-2 text-sm font-semibold hover:bg-main disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Página anterior"
+              className="inline-flex items-center justify-center border border-border px-3 py-2 text-sm font-semibold hover:bg-main disabled:cursor-not-allowed disabled:opacity-40"
             >
-              ←
+              <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
             {Array.from({ length: totalPages }, (_, index) => index + 1).map(
               (number) => (
@@ -540,9 +552,10 @@ export function CatalogClient() {
               type="button"
               disabled={safePage === totalPages}
               onClick={() => goToPage(safePage + 1)}
-              className="border border-border px-3 py-2 text-sm font-semibold hover:bg-main disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Página siguiente"
+              className="inline-flex items-center justify-center border border-border px-3 py-2 text-sm font-semibold hover:bg-main disabled:cursor-not-allowed disabled:opacity-40"
             >
-              →
+              <ChevronRight className="size-4" aria-hidden="true" />
             </button>
           </nav>
         </div>

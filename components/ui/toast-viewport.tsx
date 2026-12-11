@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  ArrowRight,
   CheckCircle2Icon,
   CircleAlertIcon,
   XIcon,
@@ -45,9 +46,10 @@ export function ToastViewport() {
               {toast.href ? (
                 <Link
                   href={toast.href}
-                  className="font-heading font-bold underline underline-offset-4"
+                  className="inline-flex items-center gap-1 font-heading font-bold underline underline-offset-4"
                 >
-                  {toast.linkLabel ?? "Ver más"} →
+                  {toast.linkLabel ?? "Ver más"}
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               ) : null}
             </AlertDescription>

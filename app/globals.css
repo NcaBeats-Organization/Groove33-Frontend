@@ -157,6 +157,18 @@ html {
   scrollbar-gutter: stable;
 }
 
+details[open] .details-chevron {
+  transform: rotate(180deg);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--secondary-background) inset;
+  -webkit-text-fill-color: var(--foreground);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 :root,
 .scrollbar {
   --sb-track-color: var(--background);

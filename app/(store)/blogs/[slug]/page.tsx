@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 
 import { ArticleCard } from "@/components/article/article-card";
 import { Container } from "@/components/layout/container";
@@ -132,9 +133,10 @@ export default async function ArticlePage({
           <h2 className="display-section">Sigue leyendo</h2>
           <Link
             href="/blogs"
-            className="mono-label border-b border-foreground pb-0.5 font-bold hover:text-main"
+            className="mono-label inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 font-bold hover:text-main"
           >
-            Todos los blogs →
+            Todos los blogs
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">

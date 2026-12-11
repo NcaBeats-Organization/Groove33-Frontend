@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Container } from "@/components/layout/container";
@@ -180,8 +181,12 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
           </section>
 
           <section className="p-6 md:p-8">
-            <Link href="/mi-cuenta#pedidos" className="text-sm font-semibold underline">
-              ← Volver a mis pedidos
+            <Link
+              href="/mi-cuenta#pedidos"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold underline"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              Volver a mis pedidos
             </Link>
           </section>
         </div>
