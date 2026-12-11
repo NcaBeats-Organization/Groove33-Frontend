@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,7 +29,6 @@ import { accountApi } from "@/lib/api/account";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
-import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { site } from "@/lib/site";
 import { useToastStore } from "@/lib/stores/toast-store";
@@ -41,7 +39,6 @@ export function CompleteProfileForm() {
   const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
-  const showSkeleton = useDelayedLoading(status === "loading");
   const toast = useToastStore((state) => state.push);
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
@@ -69,6 +66,12 @@ export function CompleteProfileForm() {
     if (!isStaff || !user) return;
     router.replace(user.role === "ADMIN" ? "/admin" : "/vendedor");
   }, [isStaff, router, user]);
+
+  useEffect(() => {
+    if (status === "anonymous") {
+      router.replace("/ingresar?next=/completar-perfil");
+    }
+  }, [status, router]);
 
   useEffect(() => {
     if (!user || initialized.current) return;
@@ -135,27 +138,8 @@ export function CompleteProfileForm() {
     }
   }
 
-  if (status === "loading") {
-    return showSkeleton ? <AuthFormSkeleton /> : null;
-  }
-
-  if (isStaff) {
-    return null;
-  }
-
-  if (!user) {
-    return (
-      <div className="flex flex-col gap-4 border border-border bg-secondary-background p-6">
-        <p className="mono-label text-muted-foreground">Perfil</p>
-        <h2 className="text-3xl font-extrabold tracking-[-0.04em]">Primero inicia sesión.</h2>
-        <Link
-          href="/ingresar?next=/completar-perfil"
-          className="w-fit border border-border bg-main px-5 py-3 text-sm font-bold"
-        >
-          Ingresar
-        </Link>
-      </div>
-    );
+  if (status === "loading" || isStaff || !user) {
+    return <AuthFormSkeleton />;
   }
 
   return (
