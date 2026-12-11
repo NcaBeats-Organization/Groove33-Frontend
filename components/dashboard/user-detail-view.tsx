@@ -109,7 +109,7 @@ export function UserDetailView({
             </>
           ) : (
             <>
-              <DetailField label="RUN" value={user.run ?? "—"} />
+              <DetailField label={isVendor ? "RUT" : "RUN"} value={user.run ?? "—"} />
               <DetailField label="Teléfono" value={user.phone ?? "—"} />
               <DetailField
                 label="Ciudad"

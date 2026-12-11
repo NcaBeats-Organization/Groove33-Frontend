@@ -194,6 +194,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
 
   useEffect(() => {
     if (status !== "authenticated" || !user) return;
+    if (user.role !== role) return;
     let active = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
@@ -846,7 +847,7 @@ function UsersTable({
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
               <th className="p-2">Usuario</th>
-              <th className="p-2">RUN</th>
+              <th className="p-2">RUN / RUT</th>
               <th className="p-2">Rol</th>
               <th className="p-2">Estado</th>
               <th className="p-2 text-right">Acciones</th>

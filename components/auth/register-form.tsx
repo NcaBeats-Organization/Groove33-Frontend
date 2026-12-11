@@ -32,7 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { accountApi } from "@/lib/api/account";
-import { authApi, googleOAuthUrl } from "@/lib/api/auth";
+import { authApi, googleAuthEnabled, googleOAuthUrl } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
@@ -147,7 +147,7 @@ export function RegisterForm() {
         </p>
       </div>
 
-      {step === 1 ? (
+      {step === 1 && googleAuthEnabled ? (
         <>
           <Button
             render={<a href={googleOAuthUrl()} />}

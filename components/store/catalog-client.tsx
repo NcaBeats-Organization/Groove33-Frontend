@@ -40,6 +40,17 @@ const sortOptions = [
 
 type SortValue = (typeof sortOptions)[number]["value"];
 
+function parseSort(value: string | null): SortValue {
+  return sortOptions.some((option) => option.value === value)
+    ? (value as SortValue)
+    : "recientes";
+}
+
+function parsePage(value: string | null): number {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+}
+
 function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value)
     ? list.filter((item) => item !== value)
@@ -47,6 +58,7 @@ function toggle<T>(list: T[], value: T): T[] {
 }
 
 function FilterPanel({
+  idPrefix,
   selectedTypes,
   onToggleType,
   onSale,
@@ -56,6 +68,7 @@ function FilterPanel({
   onToggleGenre,
   onClear,
 }: {
+  idPrefix: string;
   selectedTypes: CatalogType[];
   onToggleType: (value: CatalogType) => void;
   onSale: boolean;
@@ -73,12 +86,12 @@ function FilterPanel({
           {types.map((type) => (
             <div key={type.value} className="flex items-center gap-2.5">
               <Checkbox
-                id={`type-${type.value}`}
+                id={`${idPrefix}-type-${type.value}`}
                 checked={selectedTypes.includes(type.value)}
                 onCheckedChange={() => onToggleType(type.value)}
               />
               <Label
-                htmlFor={`type-${type.value}`}
+                htmlFor={`${idPrefix}-type-${type.value}`}
                 className="text-sm font-medium"
               >
                 {type.label}
@@ -92,11 +105,11 @@ function FilterPanel({
         <p className="mono-label mb-3 text-muted-foreground">Ofertas</p>
         <div className="flex items-center gap-2.5">
           <Checkbox
-            id="on-sale"
+            id={`${idPrefix}-on-sale`}
             checked={onSale}
             onCheckedChange={onToggleOnSale}
           />
-          <Label htmlFor="on-sale" className="text-sm font-medium">
+          <Label htmlFor={`${idPrefix}-on-sale`} className="text-sm font-medium">
             Solo con descuento
           </Label>
         </div>
@@ -117,12 +130,12 @@ function FilterPanel({
           {genreOptions.map((genre) => (
             <div key={genre.slug} className="flex items-center gap-2.5">
               <Checkbox
-                id={`genre-${genre.slug}`}
+                id={`${idPrefix}-genre-${genre.slug}`}
                 checked={selectedGenres.includes(genre.slug)}
                 onCheckedChange={() => onToggleGenre(genre.slug)}
               />
               <Label
-                htmlFor={`genre-${genre.slug}`}
+                htmlFor={`${idPrefix}-genre-${genre.slug}`}
                 className="text-sm font-medium"
               >
                 {genre.name}
@@ -158,8 +171,8 @@ export function CatalogClient() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [sort, setSort] = useState<SortValue>("recientes");
-  const [page, setPage] = useState(1);
+  const sort = parseSort(searchParams.get("orden"));
+  const page = parsePage(searchParams.get("pagina"));
   const selectedOnSale = searchParams.get("oferta") === "1";
 
   const genreOptions = useMemo(() => {
@@ -214,13 +227,13 @@ export function CatalogClient() {
     } else {
       params.delete("estado");
     }
+    params.delete("pagina");
 
     replaceParams(params);
   }
 
   function toggleType(value: CatalogType) {
     setSelectedTypes(selectedTypes.includes(value) ? [] : [value]);
-    setPage(1);
   }
 
   function setListParam(key: string, values: string[]) {
@@ -229,12 +242,12 @@ export function CatalogClient() {
     for (const value of values) {
       params.append(key, value);
     }
+    params.delete("pagina");
     replaceParams(params);
   }
 
   function toggleGenre(slug: string) {
     setListParam("genero", toggle(selectedGenres, slug));
-    setPage(1);
   }
 
   function toggleOnSale() {
@@ -244,13 +257,19 @@ export function CatalogClient() {
     } else {
       params.set("oferta", "1");
     }
+    params.delete("pagina");
     replaceParams(params);
-    setPage(1);
   }
 
   function updateSort(next: SortValue) {
-    setSort(next);
-    setPage(1);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "recientes") {
+      params.delete("orden");
+    } else {
+      params.set("orden", next);
+    }
+    params.delete("pagina");
+    replaceParams(params);
   }
 
   useEffect(() => {
@@ -371,13 +390,19 @@ export function CatalogClient() {
     params.delete("estado");
     params.delete("genero");
     params.delete("oferta");
+    params.delete("orden");
+    params.delete("pagina");
     replaceParams(params);
-    setSort("recientes");
-    setPage(1);
   }
 
   function goToPage(next: number) {
-    setPage(next);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next <= 1) {
+      params.delete("pagina");
+    } else {
+      params.set("pagina", String(next));
+    }
+    replaceParams(params);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -399,15 +424,21 @@ export function CatalogClient() {
           <SlidersHorizontal className="size-4" />
           <p className="font-heading">Filtros</p>
         </div>
-        <FilterPanel {...filterProps} />
+        <FilterPanel idPrefix="desktop" {...filterProps} />
       </aside>
 
       <div id="catalog-content" className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4 md:px-8">
           <div className="flex items-center gap-4">
             <p className="mono-label text-muted-foreground">
-              Mostrando {formatNumber(from)}–{formatNumber(to)} de{" "}
-              {formatNumber(filtered.length)}
+              {filtered.length === 0 ? (
+                "Sin resultados"
+              ) : (
+                <>
+                  Mostrando {formatNumber(from)}–{formatNumber(to)} de{" "}
+                  {formatNumber(filtered.length)}
+                </>
+              )}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -444,7 +475,7 @@ export function CatalogClient() {
               (selectedOnSale ? 1 : 0)})
           </summary>
           <div className="pt-6">
-            <FilterPanel {...filterProps} />
+            <FilterPanel idPrefix="mobile" {...filterProps} />
           </div>
         </details>
 
@@ -477,11 +508,11 @@ export function CatalogClient() {
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-4 border-t border-border px-6 py-6 md:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-6 py-6 md:px-8">
           <p className="mono-label text-muted-foreground">
             Página {safePage} de {totalPages}
           </p>
-          <nav aria-label="Paginación" className="flex items-center gap-2">
+          <nav aria-label="Paginación" className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={safePage === 1}

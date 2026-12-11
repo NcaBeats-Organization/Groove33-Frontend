@@ -116,11 +116,23 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
 
       {!paid ? (
         <section className="border-b border-border px-6 py-5 md:px-8">
-          <p className="border border-border bg-main p-4 text-sm font-semibold">
-            {order.status === "PENDING_PAYMENT"
-              ? "Estamos esperando la confirmación del pago. El seguimiento se activará cuando se confirme."
-              : "Este pedido no tiene un envío activo. Revisa el historial o contáctanos si necesitas ayuda."}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-border bg-main p-4 text-sm font-semibold">
+            <p>
+              {order.status === "PENDING_PAYMENT"
+                ? order.paymentRedirectUrl
+                  ? "Tu pago quedó pendiente. Puedes retomarlo desde el enlace de pago."
+                  : "Estamos esperando la confirmación del pago. El seguimiento se activará cuando se confirme."
+                : "Este pedido no tiene un envío activo. Revisa el historial o contáctanos si necesitas ayuda."}
+            </p>
+            {order.status === "PENDING_PAYMENT" && order.paymentRedirectUrl ? (
+              <a
+                href={order.paymentRedirectUrl}
+                className="border border-border bg-foreground px-4 py-2.5 font-bold text-background"
+              >
+                Pagar ahora
+              </a>
+            ) : null}
+          </div>
         </section>
       ) : null}
 

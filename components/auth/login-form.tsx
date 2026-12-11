@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { SignedInPanel } from "@/components/auth/signed-in-panel";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -19,8 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { authApi, googleOAuthUrl } from "@/lib/api/auth";
+import { authApi, googleAuthEnabled, googleOAuthUrl } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
@@ -30,7 +28,6 @@ export function LoginForm() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
   const setUser = useSessionStore((state) => state.setUser);
-  const [remember, setRemember] = useState(true);
   const [formError, setFormError] = useState("");
 
   const form = useForm<LoginValues>({
@@ -81,27 +78,31 @@ export function LoginForm() {
           Ingresar
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Revisa tus pedidos y tus pagos pendientes.
+          Accede a tu cuenta para continuar.
         </p>
       </div>
 
-      <Button
-        render={<a href={googleOAuthUrl()} />}
-        variant="noShadow"
-        nativeButton={false}
-        className="h-auto w-full justify-center gap-3 bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
-      >
-        <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
-          G
-        </span>
-        Continuar con Google
-      </Button>
+      {googleAuthEnabled ? (
+        <>
+          <Button
+            render={<a href={googleOAuthUrl()} />}
+            variant="noShadow"
+            nativeButton={false}
+            className="h-auto w-full justify-center gap-3 bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
+          >
+            <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
+              G
+            </span>
+            Continuar con Google
+          </Button>
 
-      <div className="flex items-center gap-3">
-        <span className="h-px flex-1 bg-border" />
-        <span className="mono-label text-muted-foreground">o con email</span>
-        <span className="h-px flex-1 bg-border" />
-      </div>
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" />
+            <span className="mono-label text-muted-foreground">o con email</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      ) : null}
 
       <Form {...form}>
         <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
@@ -142,25 +143,6 @@ export function LoginForm() {
               </FormItem>
             )}
           />
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="remember"
-                checked={remember}
-                onCheckedChange={(checked) => setRemember(Boolean(checked))}
-              />
-              <Label htmlFor="remember" className="text-sm font-medium">
-                Recordarme
-              </Label>
-            </div>
-            <button
-              type="button"
-              className="text-sm underline underline-offset-4 hover:text-main"
-            >
-              ¿Olvidaste tu contraseña?
-            </button>
-          </div>
 
           <FormError message={formError} />
 
