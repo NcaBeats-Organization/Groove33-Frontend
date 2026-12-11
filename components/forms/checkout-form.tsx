@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -344,11 +345,23 @@ export function CheckoutForm() {
             <div className="grid gap-4 border-y border-border py-4">
               {items.map((item) => (
                 <div key={item.productId} className="flex gap-3">
-                  <div
-                    className="grid aspect-square w-14 shrink-0 place-items-center border border-border text-[10px] font-extrabold"
-                    style={{ backgroundColor: item.coverColor, color: item.coverTextColor }}
-                  >
-                    {item.title.slice(0, 2)}
+                  <div className="relative size-14 shrink-0 self-start overflow-hidden border border-border">
+                    {item.imageUrl ? (
+                      <Image
+                        src={item.imageUrl}
+                        alt={`Portada de ${item.title} de ${item.artist}`}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="grid size-full place-items-center text-[10px] font-extrabold"
+                        style={{ backgroundColor: item.coverColor, color: item.coverTextColor }}
+                      >
+                        {item.title.slice(0, 2)}
+                      </div>
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold leading-tight">{item.title}</p>
