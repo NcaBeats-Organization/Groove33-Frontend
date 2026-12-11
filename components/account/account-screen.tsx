@@ -17,6 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import {
@@ -118,6 +119,7 @@ function AccountContent({ user }: { user: SessionUser }) {
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("#resumen");
 
   const form = useForm<ProfileValues>({
@@ -263,7 +265,6 @@ function AccountContent({ user }: { user: SessionUser }) {
   }
 
   async function handleDelete() {
-    if (!window.confirm("¿Eliminar tu cuenta? Esta acción no se puede deshacer.")) return;
     setBusy(true);
     try {
       await authApi.deleteAccount();
@@ -429,13 +430,23 @@ function AccountContent({ user }: { user: SessionUser }) {
                 <strong>Eliminar cuenta</strong>
                 <p className="text-muted-foreground">Se borrarán tus datos personales. Esta acción no se puede deshacer.</p>
               </div>
-              <button type="button" onClick={handleDelete} disabled={busy} className="border border-border px-5 py-3 text-sm font-bold hover:bg-main disabled:opacity-60">
+              <button type="button" onClick={() => setDeleteOpen(true)} disabled={busy} className="border border-border px-5 py-3 text-sm font-bold hover:bg-main disabled:opacity-60">
                 Eliminar mi cuenta
               </button>
             </div>
           </section>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="¿Eliminar tu cuenta?"
+        description="Se borrarán tus datos personales. Esta acción no se puede deshacer."
+        confirmLabel="Eliminar mi cuenta"
+        loading={busy}
+        onConfirm={() => void handleDelete()}
+      />
     </Container>
   );
 }
