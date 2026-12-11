@@ -3,7 +3,7 @@
 import { format, isValid, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { Calendar as CalendarIcon, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -34,9 +34,15 @@ export function DatePicker({
   "aria-describedby"?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [today, setToday] = useState<Date | null>(null);
   const parsed = value ? parseISO(value) : undefined;
   const selected = parsed && isValid(parsed) ? parsed : undefined;
-  const today = new Date();
+
+  useEffect(() => {
+    // La fecha límite se calcula en el cliente para no bloquear el prerender.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToday(new Date());
+  }, []);
 
   function handleSelect(date: Date | undefined) {
     if (!date) return;
@@ -76,8 +82,8 @@ export function DatePicker({
             onSelect={handleSelect}
             captionLayout="dropdown"
             startMonth={new Date(1900, 0)}
-            endMonth={today}
-            disabled={{ after: today }}
+            endMonth={today ?? undefined}
+            disabled={today ? { after: today } : undefined}
             locale={es}
             autoFocus
           />

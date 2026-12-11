@@ -31,12 +31,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AuthFormSkeleton } from "@/components/ui/skeletons";
 import { accountApi } from "@/lib/api/account";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
-import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { site } from "@/lib/site";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
@@ -53,13 +51,12 @@ const STEP_ONE_FIELDS: FieldPath<RegisterValues>[] = [
 export function RegisterForm() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
-  const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
-  const showSkeleton = useDelayedLoading(status === "loading");
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
+  const [redirecting, setRedirecting] = useState(false);
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -117,6 +114,7 @@ export function RegisterForm() {
 
   async function onSubmit(values: RegisterValues) {
     setFormError("");
+    setRedirecting(true);
     try {
       const result = await authApi.register({
         ...values,
@@ -126,6 +124,7 @@ export function RegisterForm() {
       setUser(mapUser(result.user));
       router.push("/mi-cuenta");
     } catch (error) {
+      setRedirecting(false);
       if (error instanceof ApiError) {
         for (const [field, message] of Object.entries(error.errors)) {
           if (field in values) {
@@ -139,11 +138,7 @@ export function RegisterForm() {
     }
   }
 
-  if (status === "loading") {
-    return showSkeleton ? <AuthFormSkeleton /> : null;
-  }
-
-  if (user) return <SignedInPanel user={user} />;
+  if (user && !redirecting) return <SignedInPanel user={user} />;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -385,13 +380,13 @@ export function RegisterForm() {
               <Button
                 type="submit"
                 variant="noShadow"
-                disabled={form.formState.isSubmitting}
+                disabled={redirecting || form.formState.isSubmitting}
                 className={cn(
                   "h-auto flex-1 justify-center bg-main px-4 py-2.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
-                  form.formState.isSubmitting && "opacity-70",
+                  (redirecting || form.formState.isSubmitting) && "opacity-70",
                 )}
               >
-                {form.formState.isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
+                {redirecting || form.formState.isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
               </Button>
             </div>
           )}

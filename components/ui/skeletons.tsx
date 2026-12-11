@@ -1,23 +1,6 @@
 import { Container } from "@/components/layout/container";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function AuthFormSkeleton() {
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="space-y-2">
-        <Skeleton className="h-9 w-40" />
-        <Skeleton className="h-4 w-64" />
-      </div>
-      <Skeleton className="h-11 w-full" />
-      <Skeleton className="h-px w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-11 w-full" />
-      <Skeleton className="h-4 w-48" />
-    </div>
-  );
-}
-
 export function AccountSkeleton() {
   return (
     <Container>

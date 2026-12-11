@@ -18,10 +18,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { AuthFormSkeleton } from "@/components/ui/skeletons";
 import { authApi, googleOAuthUrl } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
@@ -29,10 +27,9 @@ import { cn } from "@/lib/utils";
 export function LoginForm() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
-  const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
-  const showSkeleton = useDelayedLoading(status === "loading");
   const [formError, setFormError] = useState("");
+  const [redirecting, setRedirecting] = useState(false);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -49,6 +46,7 @@ export function LoginForm() {
 
   async function onSubmit(values: LoginValues) {
     setFormError("");
+    setRedirecting(true);
     try {
       const result = await authApi.login(values);
       setUser(mapUser(result.user));
@@ -63,6 +61,7 @@ export function LoginForm() {
               : "/mi-cuenta";
       router.push(destination);
     } catch (error) {
+      setRedirecting(false);
       if (error instanceof ApiError) {
         if (error.errors.email) form.setError("email", { message: error.errors.email });
         if (error.errors.password) form.setError("password", { message: error.errors.password });
@@ -73,11 +72,7 @@ export function LoginForm() {
     }
   }
 
-  if (status === "loading") {
-    return showSkeleton ? <AuthFormSkeleton /> : null;
-  }
-
-  if (user) return <SignedInPanel user={user} />;
+  if (user && !redirecting) return <SignedInPanel user={user} />;
 
   return (
     <div className="flex flex-col gap-4">
@@ -153,13 +148,13 @@ export function LoginForm() {
           <Button
             type="submit"
             variant="noShadow"
-            disabled={form.formState.isSubmitting}
+            disabled={redirecting || form.formState.isSubmitting}
             className={cn(
               "h-auto w-full justify-center bg-main px-4 py-3 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
-              form.formState.isSubmitting && "opacity-70",
+              (redirecting || form.formState.isSubmitting) && "opacity-70",
             )}
           >
-            {form.formState.isSubmitting ? "Ingresando…" : "Ingresar"}
+            {redirecting || form.formState.isSubmitting ? "Ingresando…" : "Ingresar"}
           </Button>
         </form>
       </Form>

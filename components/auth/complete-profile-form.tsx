@@ -24,9 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AuthFormSkeleton } from "@/components/ui/skeletons";
 import { accountApi } from "@/lib/api/account";
-import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
@@ -40,11 +38,11 @@ export function CompleteProfileForm() {
   const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
-  const showSkeleton = useDelayedLoading(status === "loading");
   const toast = useToastStore((state) => state.push);
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -63,6 +61,8 @@ export function CompleteProfileForm() {
   const regionId = useWatch({ control: form.control, name: "regionId" });
   const initialized = useRef(false);
   const isStaff = user?.role === "ADMIN" || user?.role === "VENDEDOR";
+  const ready = status === "authenticated" && !!user && !isStaff;
+  const busy = !ready || saving;
 
   useEffect(() => {
     if (!isStaff || !user) return;
@@ -115,7 +115,9 @@ export function CompleteProfileForm() {
   }, [regionId]);
 
   async function onSubmit(values: ProfileValues) {
+    if (!ready || saving) return;
     setFormError("");
+    setSaving(true);
     try {
       const updated = await authApi.completeProfile({
         ...values,
@@ -129,6 +131,7 @@ export function CompleteProfileForm() {
       });
       router.push("/mi-cuenta");
     } catch (error) {
+      setSaving(false);
       if (error instanceof ApiError) {
         for (const [field, message] of Object.entries(error.errors)) {
           if (field in values) form.setError(field as keyof ProfileValues, { message });
@@ -138,14 +141,6 @@ export function CompleteProfileForm() {
         setFormError("No pudimos guardar tu perfil.");
       }
     }
-  }
-
-  if (status === "loading") {
-    return showSkeleton ? <AuthFormSkeleton /> : null;
-  }
-
-  if (isStaff || !user) {
-    return null;
   }
 
   return (
@@ -161,27 +156,27 @@ export function CompleteProfileForm() {
         <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="firstName" render={({ field }) => (
-              <FormItem><FormLabel>Nombre</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Nombre</FormLabel><FormControl><Input disabled={busy} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="lastName" render={({ field }) => (
-              <FormItem><FormLabel>Apellidos</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Apellidos</FormLabel><FormControl><Input disabled={busy} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="run" render={({ field }) => (
-              <FormItem><FormLabel>RUN</FormLabel><FormControl><Input maxLength={9} placeholder="190110222" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>RUN</FormLabel><FormControl><Input disabled={busy} maxLength={9} placeholder="190110222" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="phone" render={({ field }) => (
-              <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input type="tel" placeholder={site.phonePlaceholder} {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input disabled={busy} type="tel" placeholder={site.phonePlaceholder} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="birthDate" render={({ field }) => (
-              <FormItem><FormLabel>Nacimiento (opcional)</FormLabel><FormControl><DatePicker value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Nacimiento (opcional)</FormLabel><FormControl><DatePicker disabled={busy} value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="regionId" render={({ field }) => (
               <FormItem><FormLabel>Región</FormLabel>
-                <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
+                <Select disabled={busy} key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
                   <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
                 </Select><FormMessage />
@@ -191,19 +186,19 @@ export function CompleteProfileForm() {
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="comunaId" render={({ field }) => (
               <FormItem><FormLabel>Comuna</FormLabel>
-                <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
+                <Select disabled={busy || !regionId} key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
                   <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
                 </Select><FormMessage />
               </FormItem>
             )} />
             <FormField control={form.control} name="address" render={({ field }) => (
-              <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input autoComplete="street-address" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input disabled={busy} autoComplete="street-address" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
           <FormError className="min-h-0" message={formError} />
-          <Button type="submit" variant="noShadow" disabled={form.formState.isSubmitting} className="h-auto w-full justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:opacity-70">
-            {form.formState.isSubmitting ? "Guardando…" : "Guardar perfil"}
+          <Button type="submit" variant="noShadow" disabled={busy} className="h-auto w-full justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:opacity-70">
+            {saving ? "Guardando…" : "Guardar perfil"}
           </Button>
         </form>
       </Form>

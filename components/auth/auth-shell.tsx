@@ -14,7 +14,7 @@ export function AuthShell({
   size?: "default" | "wide";
 }) {
   return (
-    <main className="grid min-h-svh place-items-center bg-background px-4 py-10 sm:px-6">
+    <main className="flex min-h-svh flex-col items-center bg-background px-4 py-10 sm:px-6">
       <div className={size === "wide" ? "w-full max-w-3xl" : "w-full max-w-md"}>
         <div className="mb-7 flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -33,7 +33,9 @@ export function AuthShell({
           ) : null}
         </div>
 
-        <div className="w-full">{children}</div>
+        <div className="border-2 border-border bg-background p-6 shadow-[6px_6px_0_#111] sm:p-8">
+          {children}
+        </div>
       </div>
     </main>
   );
