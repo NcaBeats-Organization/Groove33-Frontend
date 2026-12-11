@@ -55,8 +55,6 @@ export interface AdminUserPayload {
   comunaId: number;
   address: string;
   active: boolean;
-  newsletterOptIn: boolean;
-  priceAlertsOptIn: boolean;
 }
 
 export const adminApi = {

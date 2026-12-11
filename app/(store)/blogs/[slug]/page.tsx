@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArticleCard } from "@/components/article/article-card";
-import { NewsletterForm } from "@/components/article/newsletter-form";
 import { Container } from "@/components/layout/container";
 import {
   Breadcrumb,
@@ -146,9 +145,6 @@ export default async function ArticlePage({
         </div>
       </section>
 
-      <section className="border-t border-border p-6 md:p-8">
-        <NewsletterForm />
-      </section>
     </Container>
   );
 }

@@ -1,5 +1,4 @@
 import { BlogsExplorer } from "@/components/article/blogs-explorer";
-import { NewsletterForm } from "@/components/article/newsletter-form";
 import { Container } from "@/components/layout/container";
 
 export const metadata = {
@@ -22,10 +21,6 @@ export default function BlogsPage() {
       </header>
 
       <BlogsExplorer />
-
-      <section className="border-t border-border p-6 md:p-8">
-        <NewsletterForm />
-      </section>
     </Container>
   );
 }

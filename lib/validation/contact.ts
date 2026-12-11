@@ -34,8 +34,4 @@ export const contactSchema = z.object({
   }
 });
 
-export const newsletterSchema = z.object({
-  email: z.string().trim().email("Correo inválido").max(100, "Máximo 100 caracteres"),
-});
-
 export type ContactValues = z.infer<typeof contactSchema>;

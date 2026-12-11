@@ -15,7 +15,6 @@ import { SignedInPanel } from "@/components/auth/signed-in-panel";
 import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -71,8 +70,6 @@ export function RegisterForm() {
       regionId: 0,
       comunaId: 0,
       address: "",
-      newsletterOptIn: true,
-      priceAlertsOptIn: false,
     },
   });
 
@@ -373,29 +370,6 @@ export function RegisterForm() {
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="newsletterOptIn"
-                render={({ field }) => (
-                  <FormItem className="min-h-0 gap-1">
-                    <div className="flex items-start gap-2.5">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-                          className="mt-0.5"
-                        />
-                      </FormControl>
-                      <FieldLabel
-                        className="text-sm font-medium leading-snug"
-                        label="Quiero recibir novedades del blog"
-                        optional
-                      />
-                    </div>
-                    <FormMessage className="min-h-0" />
-                  </FormItem>
-                )}
-              />
             </>
           )}
 

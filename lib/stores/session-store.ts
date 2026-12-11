@@ -27,8 +27,6 @@ export function mapUser(user: ApiUser): SessionUser {
     provider: user.authProvider === "GOOGLE" ? "google" : "email",
     role: user.role,
     profileCompleted: user.profileCompleted,
-    newsletterOptIn: user.newsletterOptIn,
-    priceAlertsOptIn: user.priceAlertsOptIn,
     createdAt: user.createdAt,
   };
 }

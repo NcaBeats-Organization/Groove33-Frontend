@@ -97,8 +97,6 @@ export function UserDialog({
       password: values.password || undefined,
       phone: values.phone || undefined,
       birthDate: values.birthDate || undefined,
-      newsletterOptIn: user?.newsletterOptIn ?? false,
-      priceAlertsOptIn: user?.priceAlertsOptIn ?? false,
     };
     try {
       if (user) await adminApi.updateUser(user.id, payload);

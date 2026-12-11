@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   Form,
@@ -56,8 +55,6 @@ export function CompleteProfileForm() {
       regionId: 0,
       comunaId: 0,
       address: "",
-      newsletterOptIn: user?.newsletterOptIn ?? true,
-      priceAlertsOptIn: user?.priceAlertsOptIn ?? false,
     },
   });
   const regionId = useWatch({ control: form.control, name: "regionId" });
@@ -81,8 +78,6 @@ export function CompleteProfileForm() {
       regionId: 0,
       comunaId: 0,
       address: "",
-      newsletterOptIn: user.newsletterOptIn,
-      priceAlertsOptIn: user.priceAlertsOptIn,
     });
   }, [form, user]);
 
@@ -217,9 +212,6 @@ export function CompleteProfileForm() {
           </div>
           <FormField control={form.control} name="address" render={({ field }) => (
             <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input autoComplete="street-address" {...field} /></FormControl><FormMessage /></FormItem>
-          )} />
-          <FormField control={form.control} name="newsletterOptIn" render={({ field }) => (
-            <FormItem className="gap-1"><div className="flex items-center gap-2.5"><FormControl><Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(Boolean(checked))} /></FormControl><FormLabel className="text-sm font-medium">Recibir novedades del blog</FormLabel></div><FormMessage /></FormItem>
           )} />
           <FormError message={formError} />
           <Button type="submit" variant="noShadow" disabled={form.formState.isSubmitting} className="h-auto w-full justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none disabled:opacity-70">

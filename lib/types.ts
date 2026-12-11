@@ -69,8 +69,6 @@ export interface SessionUser {
   provider?: "google" | "email";
   role: "CLIENTE" | "VENDEDOR" | "ADMIN";
   profileCompleted: boolean;
-  newsletterOptIn: boolean;
-  priceAlertsOptIn: boolean;
   createdAt?: string;
 }
 

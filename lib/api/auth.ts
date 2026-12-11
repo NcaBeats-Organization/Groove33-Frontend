@@ -17,8 +17,6 @@ export interface RegisterPayload {
   regionId: number;
   comunaId: number;
   address: string;
-  newsletterOptIn: boolean;
-  priceAlertsOptIn: boolean;
 }
 
 export interface CompleteProfilePayload {
@@ -30,8 +28,6 @@ export interface CompleteProfilePayload {
   regionId: number;
   comunaId: number;
   address: string;
-  newsletterOptIn: boolean;
-  priceAlertsOptIn: boolean;
 }
 
 export const authApi = {

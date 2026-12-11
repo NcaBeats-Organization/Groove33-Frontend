@@ -8,7 +8,6 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { UserAvatar } from "@/components/auth/user-avatar";
 import { Container } from "@/components/layout/container";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -115,8 +114,6 @@ function AccountContent({ user }: { user: SessionUser }) {
       regionId: 0,
       comunaId: 0,
       address: "",
-      newsletterOptIn: user.newsletterOptIn,
-      priceAlertsOptIn: user.priceAlertsOptIn,
     },
   });
   const regionId = useWatch({ control: form.control, name: "regionId" });
@@ -143,8 +140,6 @@ function AccountContent({ user }: { user: SessionUser }) {
           regionId: address?.regionId ?? 0,
           comunaId: address?.comunaId ?? 0,
           address: address?.street ?? "",
-          newsletterOptIn: user.newsletterOptIn,
-          priceAlertsOptIn: user.priceAlertsOptIn,
         });
       })
       .catch(() => undefined);
@@ -156,8 +151,6 @@ function AccountContent({ user }: { user: SessionUser }) {
     user.run,
     user.firstName,
     user.lastName,
-    user.newsletterOptIn,
-    user.priceAlertsOptIn,
   ]);
 
   useEffect(() => {
@@ -378,11 +371,6 @@ function AccountContent({ user }: { user: SessionUser }) {
                         <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
                       </Select><FormMessage />
                     </FormItem>
-                  )} />
-                </div>
-                <div className="grid gap-1">
-                  <FormField control={form.control} name="newsletterOptIn" render={({ field }) => (
-                    <FormItem className="gap-1"><div className="flex items-center gap-2.5"><FormControl><Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(Boolean(checked))} /></FormControl><FormLabel className="text-sm font-medium">Recibir novedades del blog</FormLabel></div><FormMessage /></FormItem>
                   )} />
                 </div>
                 <FormError message={formError} />

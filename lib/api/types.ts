@@ -26,8 +26,6 @@ export interface ApiUser {
   picture: string | null;
   authProvider: "LOCAL" | "GOOGLE";
   profileCompleted: boolean;
-  newsletterOptIn: boolean;
-  priceAlertsOptIn: boolean;
   createdAt: string;
 }
 
@@ -259,7 +257,5 @@ export interface AdminUser {
   comunaId: number | null;
   comunaName: string | null;
   profileCompleted: boolean;
-  newsletterOptIn: boolean;
-  priceAlertsOptIn: boolean;
   createdAt: string;
 }

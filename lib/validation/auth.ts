@@ -65,8 +65,6 @@ export const registerSchema = z.object({
     .trim()
     .min(1, "Dirección requerida")
     .max(300, "Máximo 300 caracteres"),
-  newsletterOptIn: z.boolean(),
-  priceAlertsOptIn: z.boolean(),
 });
 
 export const profileSchema = registerSchema.omit({
