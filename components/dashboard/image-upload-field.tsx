@@ -73,7 +73,7 @@ export function ImageUploadField({
               <Upload className="size-4" aria-hidden="true" />
               {uploading ? "Subiendo…" : value ? "Cambiar imagen" : "Subir imagen"}
             </Button>
-            {value ? (
+            {value && !required ? (
               <Button
                 type="button"
                 variant="noShadow"

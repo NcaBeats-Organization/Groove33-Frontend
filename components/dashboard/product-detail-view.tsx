@@ -40,7 +40,7 @@ export function ProductDetailView({
           <div className="min-w-0">
             <div className="flex flex-wrap gap-2">
               <span className="border border-border bg-foreground px-2.5 py-1 text-xs font-bold text-background">
-                {product.active ? "Publicado" : "Suspendido"}
+                {product.active ? "Publicado" : "No disponible"}
               </span>
               {product.stock === 0 ? (
                 <span className="border border-border bg-main px-2.5 py-1 text-xs font-bold">

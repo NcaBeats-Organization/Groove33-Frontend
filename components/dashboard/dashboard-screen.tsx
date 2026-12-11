@@ -78,19 +78,14 @@ type PendingDelete =
   | { kind: "user"; user: AdminUser }
   | { kind: "blog"; blog: BlogSummary };
 
-function deleteDialogContent(pending: PendingDelete, role: "VENDEDOR" | "ADMIN") {
+function deleteDialogContent(pending: PendingDelete) {
   if (pending.kind === "product") {
-    const admin = role === "ADMIN";
     return {
-      title: admin ? "Suspender producto" : "Eliminar producto",
-      description: admin
-        ? `“${pending.product.title}” se retirará del catálogo.`
-        : `“${pending.product.title}” se eliminará del catálogo. Esta acción no se puede deshacer.`,
-      confirmLabel: admin ? "Suspender" : "Eliminar",
-      errorTitle: admin ? "No se pudo suspender" : "No se pudo eliminar",
-      errorMessage: admin
-        ? "No pudimos suspender el producto."
-        : "No pudimos eliminar el producto.",
+      title: "Eliminar producto",
+      description: `“${pending.product.title}” se eliminará del catálogo. Los pedidos históricos se conservan.`,
+      confirmLabel: "Eliminar",
+      errorTitle: "No se pudo eliminar",
+      errorMessage: "No pudimos eliminar el producto.",
     };
   }
   if (pending.kind === "user") {
@@ -155,14 +150,11 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
     setDeleting(true);
     try {
       if (pending.kind === "product") {
-        const admin = role === "ADMIN";
-        if (admin) await adminApi.deleteProduct(pending.product.id);
+        if (role === "ADMIN") await adminApi.deleteProduct(pending.product.id);
         else await vendorApi.deleteProduct(pending.product.id);
         toast({
-          title: admin ? "Producto suspendido" : "Producto eliminado",
-          message: admin
-            ? `${pending.product.title} se retiró del catálogo.`
-            : `${pending.product.title} se eliminó del catálogo.`,
+          title: "Producto eliminado",
+          message: `${pending.product.title} se eliminó del catálogo.`,
         });
       } else if (pending.kind === "user") {
         await adminApi.deleteUser(pending.user.id);
@@ -180,7 +172,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
       setPendingDelete(null);
       refresh();
     } catch {
-      const copy = deleteDialogContent(pending, role);
+      const copy = deleteDialogContent(pending);
       toast({
         title: copy.errorTitle,
         message: copy.errorMessage,
@@ -298,7 +290,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
         : "Blog"
     : pageTitles[page];
   const pendingDeleteCopy = pendingDelete
-    ? deleteDialogContent(pendingDelete, role)
+    ? deleteDialogContent(pendingDelete)
     : null;
 
   return (
@@ -804,7 +796,7 @@ function ProductsTable({
                         <Pencil className="size-3.5" />
                       </button>
                     ) : null}
-                    <button type="button" onClick={() => onDelete(product)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label={role === "ADMIN" ? "Suspender" : "Eliminar"}>
+                    <button type="button" onClick={() => onDelete(product)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Eliminar">
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>
