@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { AuthFormSkeleton } from "@/components/ui/skeletons";
 import { accountApi } from "@/lib/api/account";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
@@ -39,6 +40,7 @@ export function CompleteProfileForm() {
   const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
+  const showSkeleton = useDelayedLoading(status === "loading");
   const toast = useToastStore((state) => state.push);
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
@@ -138,8 +140,12 @@ export function CompleteProfileForm() {
     }
   }
 
-  if (status === "loading" || isStaff || !user) {
-    return <AuthFormSkeleton />;
+  if (status === "loading") {
+    return showSkeleton ? <AuthFormSkeleton /> : null;
+  }
+
+  if (isStaff || !user) {
+    return null;
   }
 
   return (

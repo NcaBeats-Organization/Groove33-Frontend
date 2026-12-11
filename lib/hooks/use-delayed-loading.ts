@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export function useDelayedLoading(loading: boolean, delay = 180) {
+export function useDelayedLoading(loading: boolean, delay = 300) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {

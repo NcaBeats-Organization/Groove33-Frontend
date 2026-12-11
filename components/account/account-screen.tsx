@@ -251,7 +251,11 @@ function AccountContent({ user }: { user: SessionUser }) {
 
   async function handleSignOut() {
     setBusy(true);
-    await signOut();
+    try {
+      await signOut();
+    } catch {
+      // La sesión local ya se limpia en signOut.
+    }
     router.push("/");
   }
 

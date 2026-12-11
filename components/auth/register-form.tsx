@@ -36,6 +36,7 @@ import { accountApi } from "@/lib/api/account";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { site } from "@/lib/site";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
@@ -54,6 +55,7 @@ export function RegisterForm() {
   const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
+  const showSkeleton = useDelayedLoading(status === "loading");
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
@@ -138,7 +140,7 @@ export function RegisterForm() {
   }
 
   if (status === "loading") {
-    return <AuthFormSkeleton />;
+    return showSkeleton ? <AuthFormSkeleton /> : null;
   }
 
   if (user) return <SignedInPanel user={user} />;

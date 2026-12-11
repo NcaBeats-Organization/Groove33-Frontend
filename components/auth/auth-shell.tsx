@@ -33,9 +33,7 @@ export function AuthShell({
           ) : null}
         </div>
 
-        <div className="border-2 border-border bg-background p-6 shadow-[6px_6px_0_#111] sm:p-8">
-          {children}
-        </div>
+        <div className="w-full">{children}</div>
       </div>
     </main>
   );

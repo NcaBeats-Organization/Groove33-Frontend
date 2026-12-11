@@ -136,7 +136,6 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const [blogs, setBlogs] = useState<BlogSummary[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [signingOut, setSigningOut] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [productDialog, setProductDialog] = useState<{ open: boolean; product: ProductDetail | null }>({ open: false, product: null });
   const [userDialog, setUserDialog] = useState<{ open: boolean; user: AdminUser | null }>({ open: false, user: null });
@@ -261,18 +260,12 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   }, [role]);
 
   async function handleSignOut() {
-    setSigningOut(true);
     try {
       await signOut();
     } catch {
       // La sesión local ya se limpia en signOut; igual volvemos a la tienda.
-    } finally {
-      router.replace("/");
     }
-  }
-
-  if (signingOut) {
-    return <div className="min-h-svh bg-background" />;
+    router.replace("/");
   }
 
   if (status === "loading") {
