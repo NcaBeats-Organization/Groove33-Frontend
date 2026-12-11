@@ -345,7 +345,7 @@ export function RegisterForm() {
         ¿Ya tienes cuenta?{" "}
         <Link
           href="/ingresar"
-          className="font-bold text-foreground underline underline-offset-4"
+          className="font-bold text-foreground underline underline-offset-4 transition-colors hover:text-main"
         >
           Ingresa
         </Link>

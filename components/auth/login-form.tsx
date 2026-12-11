@@ -163,7 +163,7 @@ export function LoginForm() {
         ¿No tienes cuenta?{" "}
         <Link
           href="/crear-cuenta"
-          className="font-bold text-foreground underline underline-offset-4"
+          className="font-bold text-foreground underline underline-offset-4 transition-colors hover:text-main"
         >
           Créala aquí
         </Link>

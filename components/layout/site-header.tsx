@@ -80,7 +80,7 @@ export function SiteHeader() {
             className="group hidden items-center gap-2 sm:flex sm:w-[156px] sm:justify-end"
           >
             {user ? <UserAvatar user={user} size={28} /> : null}
-            <span className="max-w-full truncate border-b border-transparent pb-1 text-sm font-semibold group-hover:border-border group-focus-visible:border-border">
+            <span className="max-w-full truncate border-b border-transparent pb-1 text-sm font-semibold transition-colors group-hover:border-main group-hover:text-main group-focus-visible:border-main group-focus-visible:text-main">
               {accountLabel}
             </span>
           </Link>
