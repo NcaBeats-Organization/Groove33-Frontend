@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
+import { FieldLabel } from "@/components/dashboard/field-label";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -13,7 +14,6 @@ import {
   FormError,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -156,26 +156,26 @@ export function CompleteProfileForm() {
         <form className="grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="firstName" render={({ field }) => (
-              <FormItem><FormLabel>Nombre</FormLabel><FormControl><Input disabled={busy} {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FieldLabel label="Nombre" required /><FormControl><Input disabled={busy} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="lastName" render={({ field }) => (
-              <FormItem><FormLabel>Apellidos</FormLabel><FormControl><Input disabled={busy} {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FieldLabel label="Apellidos" required /><FormControl><Input disabled={busy} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="run" render={({ field }) => (
-              <FormItem><FormLabel>RUN</FormLabel><FormControl><Input disabled={busy} maxLength={9} placeholder="190110222" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FieldLabel label="RUN" required /><FormControl><Input disabled={busy} maxLength={9} placeholder="190110222" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="phone" render={({ field }) => (
-              <FormItem><FormLabel>Teléfono (opcional)</FormLabel><FormControl><Input disabled={busy} type="tel" placeholder={site.phonePlaceholder} {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FieldLabel label="Teléfono" optional /><FormControl><Input disabled={busy} type="tel" placeholder={site.phonePlaceholder} {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="birthDate" render={({ field }) => (
-              <FormItem><FormLabel>Nacimiento (opcional)</FormLabel><FormControl><DatePicker disabled={busy} value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>
+              <FormItem><FieldLabel label="Nacimiento" optional /><FormControl><DatePicker disabled={busy} value={field.value} onChange={field.onChange} placeholder="Selecciona tu fecha" /></FormControl><FormMessage /></FormItem>
             )} />
             <FormField control={form.control} name="regionId" render={({ field }) => (
-              <FormItem><FormLabel>Región</FormLabel>
+              <FormItem><FieldLabel label="Región" required />
                 <Select disabled={busy} key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
                   <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
@@ -185,7 +185,7 @@ export function CompleteProfileForm() {
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="comunaId" render={({ field }) => (
-              <FormItem><FormLabel>Comuna</FormLabel>
+              <FormItem><FieldLabel label="Comuna" required />
                 <Select disabled={busy || !regionId} key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
                   <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
@@ -193,7 +193,7 @@ export function CompleteProfileForm() {
               </FormItem>
             )} />
             <FormField control={form.control} name="address" render={({ field }) => (
-              <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input disabled={busy} autoComplete="street-address" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FieldLabel label="Dirección" required /><FormControl><Input disabled={busy} autoComplete="street-address" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
           <FormError className="min-h-0" message={formError} />
