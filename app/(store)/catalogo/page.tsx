@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
 import { CatalogClient } from "@/components/store/catalog-client";
+import { CatalogSkeleton } from "@/components/ui/skeletons";
 import { catalogApi } from "@/lib/api/catalog";
 import { formatNumber } from "@/lib/format";
 
@@ -12,11 +13,7 @@ export const metadata = {
 };
 
 function CatalogFallback() {
-  return (
-    <div className="grid place-items-center px-6 py-20 text-muted-foreground">
-      <p className="mono-label">Cargando catálogo…</p>
-    </div>
-  );
+  return <CatalogSkeleton />;
 }
 
 export const instant = false;

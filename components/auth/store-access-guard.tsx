@@ -21,11 +21,7 @@ export function StoreAccessGuard({ children }: { children: React.ReactNode }) {
   }, [router, status, user]);
 
   if (isStaff) {
-    return (
-      <div className="grid min-h-svh place-items-center bg-background text-foreground">
-        <p className="mono-label text-muted-foreground">Redirigiendo al panel…</p>
-      </div>
-    );
+    return null;
   }
 
   return <>{children}</>;

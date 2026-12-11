@@ -18,6 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { CheckoutSkeleton } from "@/components/ui/skeletons";
 import {
   Select,
   SelectContent,
@@ -30,6 +31,7 @@ import { ApiError } from "@/lib/api/client";
 import { ordersApi } from "@/lib/api/orders";
 import type { Comuna, Region } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { useShippingQuote } from "@/lib/hooks/use-shipping-quote";
 import { site } from "@/lib/site";
 import { selectSubtotal, selectTotalItems, useCartStore } from "@/lib/stores/cart-store";
@@ -48,6 +50,7 @@ export function CheckoutForm() {
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
+  const showSkeleton = useDelayedLoading(!hydrated || status === "loading");
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
@@ -156,11 +159,7 @@ export function CheckoutForm() {
   }
 
   if (!hydrated || status === "loading") {
-    return (
-      <div className="grid place-items-center px-6 py-24 text-muted-foreground">
-        <p className="mono-label">Cargando pedido…</p>
-      </div>
-    );
+    return showSkeleton ? <CheckoutSkeleton /> : null;
   }
 
   if (items.length === 0) {

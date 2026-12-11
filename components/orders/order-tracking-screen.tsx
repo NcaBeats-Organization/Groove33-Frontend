@@ -8,10 +8,12 @@ import { Container } from "@/components/layout/container";
 import { OrderHistory } from "@/components/orders/order-history";
 import { OrderProgress } from "@/components/orders/order-progress";
 import { OrderSummary } from "@/components/orders/order-summary";
+import { OrderSkeleton } from "@/components/ui/skeletons";
 import { ApiError } from "@/lib/api/client";
 import { ordersApi } from "@/lib/api/orders";
 import type { Order } from "@/lib/api/types";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { isPaidOrderStatus, ORDER_STATUS_LABELS } from "@/lib/orders/status";
 
 function statusBadgeClass(status: Order["status"]) {
@@ -26,6 +28,7 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
+  const showSkeleton = useDelayedLoading(!order && !error);
 
   useEffect(() => {
     let active = true;
@@ -56,19 +59,18 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
   }, [orderNumber, router]);
 
   if (!order) {
+    if (!error) {
+      return showSkeleton ? <OrderSkeleton /> : null;
+    }
     return (
       <Container>
         <div className="grid min-h-[55vh] place-items-center px-6 py-16 text-center">
           <div>
             <p className="mono-label text-muted-foreground">Pedido</p>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">
-              {error || "Cargando pedido…"}
-            </h1>
-            {error ? (
-              <Link href="/mi-cuenta" className="mt-5 inline-block border border-border bg-main px-5 py-3 text-sm font-bold">
-                Volver a mi cuenta
-              </Link>
-            ) : null}
+            <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.04em]">{error}</h1>
+            <Link href="/mi-cuenta" className="mt-5 inline-block border border-border bg-main px-5 py-3 text-sm font-bold">
+              Volver a mi cuenta
+            </Link>
           </div>
         </div>
       </Container>

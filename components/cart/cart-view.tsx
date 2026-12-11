@@ -5,7 +5,9 @@ import Link from "next/link";
 
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { buttonVariants } from "@/components/ui/button";
+import { CartSkeleton } from "@/components/ui/skeletons";
 import { formatCLP } from "@/lib/format";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { useShippingQuote } from "@/lib/hooks/use-shipping-quote";
 import { conditionLabel } from "@/lib/product-condition";
 import {
@@ -24,6 +26,7 @@ export function CartView() {
   const removeItem = useCartStore((state) => state.removeItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const status = useSessionStore((state) => state.status);
+  const showSkeleton = useDelayedLoading(!hydrated || status === "loading");
 
   const quote = useShippingQuote(subtotal);
   const shipping = quote?.cost ?? null;
@@ -52,11 +55,7 @@ export function CartView() {
   }
 
   if (!hydrated || status === "loading") {
-    return (
-      <div className="grid place-items-center px-6 py-24 text-muted-foreground">
-        <p className="mono-label">Cargando carrito…</p>
-      </div>
-    );
+    return showSkeleton ? <CartSkeleton /> : null;
   }
 
   if (items.length === 0) {

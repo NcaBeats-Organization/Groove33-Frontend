@@ -39,6 +39,7 @@ import { CredentialsDialog } from "@/components/dashboard/credentials-dialog";
 import { UserDialog } from "@/components/dashboard/user-dialog";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DashboardContentSkeleton, DashboardSkeleton } from "@/components/ui/skeletons";
 import {
   Select,
   SelectContent,
@@ -60,6 +61,7 @@ import type {
 } from "@/lib/api/types";
 import { formatCLP, formatNumber } from "@/lib/format";
 import { useSessionStore } from "@/lib/stores/session-store";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { useToastStore } from "@/lib/stores/toast-store";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 import { cn } from "@/lib/utils";
@@ -142,6 +144,8 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const [blogDialog, setBlogDialog] = useState<{ open: boolean; blog: BlogSummary | null }>({ open: false, blog: null });
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const showAuthSkeleton = useDelayedLoading(status === "loading");
+  const showDataSkeleton = useDelayedLoading(loading && !!user && user.role === role);
 
   const refresh = () => setRefreshKey((value) => value + 1);
 
@@ -272,7 +276,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   }
 
   if (status === "loading") {
-    return <DashboardLoading />;
+    return showAuthSkeleton ? <DashboardSkeleton /> : null;
   }
 
   if (!user) {
@@ -410,7 +414,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
 
         <div ref={contentRef} className="scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6">
           {loading && !dashboard ? (
-            <p className="mono-label text-muted-foreground">Cargando dashboard…</p>
+            showDataSkeleton ? <DashboardContentSkeleton /> : null
           ) : null}
 
           {detailView?.kind === "product" ? (
@@ -967,14 +971,6 @@ function BlogsTable({
           </tbody>
         </table>
       </div>
-    </div>
-  );
-}
-
-function DashboardLoading() {
-  return (
-    <div className="grid min-h-svh place-items-center bg-background text-muted-foreground">
-      <p className="mono-label">Cargando dashboard…</p>
     </div>
   );
 }

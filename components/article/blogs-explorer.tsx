@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 
 import { ArticleExplorer } from "@/components/article/article-explorer";
+import { BlogsSkeleton } from "@/components/ui/skeletons";
 import { catalogApi } from "@/lib/api/catalog";
 import { toArticle } from "@/lib/api/mappers";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import type { Article } from "@/lib/types";
 
 export function BlogsExplorer() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(loading);
 
   useEffect(() => {
     void catalogApi
@@ -20,11 +23,7 @@ export function BlogsExplorer() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="grid place-items-center px-6 py-20 text-muted-foreground">
-        <p className="mono-label">Cargando blogs…</p>
-      </div>
-    );
+    return showSkeleton ? <BlogsSkeleton /> : null;
   }
 
   if (articles.length === 0) {

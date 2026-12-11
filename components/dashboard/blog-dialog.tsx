@@ -22,6 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { adminApi, type BlogPayload } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
@@ -102,7 +103,13 @@ export function BlogDialog({
           Separa el contenido con una línea en blanco.
         </DialogDescription>
 
-        {loadingDetail ? <p className="mono-label mt-4 text-muted-foreground">Cargando…</p> : null}
+        {loadingDetail ? (
+          <div className="mt-4 grid gap-3">
+            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-10 w-40" />
+          </div>
+        ) : null}
 
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>

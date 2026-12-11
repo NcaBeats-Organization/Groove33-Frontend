@@ -31,10 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AuthFormSkeleton } from "@/components/ui/skeletons";
 import { accountApi } from "@/lib/api/account";
-import { authApi, googleOAuthUrl } from "@/lib/api/auth";
+import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { site } from "@/lib/site";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
@@ -51,7 +53,9 @@ const STEP_ONE_FIELDS: FieldPath<RegisterValues>[] = [
 export function RegisterForm() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
+  const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
+  const showSkeleton = useDelayedLoading(status === "loading");
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
@@ -135,6 +139,10 @@ export function RegisterForm() {
     }
   }
 
+  if (status === "loading") {
+    return showSkeleton ? <AuthFormSkeleton /> : null;
+  }
+
   if (user) return <SignedInPanel user={user} />;
 
   return (
@@ -147,28 +155,6 @@ export function RegisterForm() {
           Guarda tus favoritos y sigue tus pedidos.
         </p>
       </div>
-
-      {step === 1 ? (
-        <>
-          <Button
-            render={<a href={googleOAuthUrl()} />}
-            variant="noShadow"
-            nativeButton={false}
-            className="h-auto w-full justify-center gap-3 bg-background px-4 py-2 font-semibold hover:bg-secondary-background"
-          >
-            <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
-              G
-            </span>
-            Registrarme con Google
-          </Button>
-
-          <div className="flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="mono-label text-muted-foreground">o con email</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-        </>
-      ) : null}
 
       <Form {...form}>
         <form className="grid gap-1.5" onSubmit={form.handleSubmit(onSubmit, handleInvalid)} noValidate>

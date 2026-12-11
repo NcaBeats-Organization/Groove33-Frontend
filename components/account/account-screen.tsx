@@ -8,6 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { UserAvatar } from "@/components/auth/user-avatar";
 import { Container } from "@/components/layout/container";
+import { AccountSkeleton } from "@/components/ui/skeletons";
 import {
   Form,
   FormControl,
@@ -32,6 +33,7 @@ import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { ordersApi } from "@/lib/api/orders";
 import type { Address, Comuna, Order, Region } from "@/lib/api/types";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 import { site } from "@/lib/site";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
@@ -51,6 +53,7 @@ export function AccountScreen() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
+  const showSkeleton = useDelayedLoading(status === "loading");
 
   useEffect(() => {
     if (status === "authenticated" && user?.role === "ADMIN") {
@@ -59,23 +62,11 @@ export function AccountScreen() {
   }, [status, user, router]);
 
   if (status === "authenticated" && user?.role === "ADMIN") {
-    return (
-      <Container>
-        <div className="grid min-h-[50vh] place-items-center px-6 py-20">
-          <p className="mono-label text-muted-foreground">Redirigiendo al panel…</p>
-        </div>
-      </Container>
-    );
+    return null;
   }
 
   if (status === "loading") {
-    return (
-      <Container>
-        <div className="grid min-h-[50vh] place-items-center px-6 py-20">
-          <p className="mono-label text-muted-foreground">Cargando tu cuenta…</p>
-        </div>
-      </Container>
-    );
+    return showSkeleton ? <AccountSkeleton /> : null;
   }
 
   if (!user) return <SignedOutScreen />;

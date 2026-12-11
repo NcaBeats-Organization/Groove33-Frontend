@@ -25,10 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AuthFormSkeleton } from "@/components/ui/skeletons";
 import { accountApi } from "@/lib/api/account";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import type { Comuna, Region } from "@/lib/api/types";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { site } from "@/lib/site";
 import { useToastStore } from "@/lib/stores/toast-store";
@@ -39,6 +41,7 @@ export function CompleteProfileForm() {
   const user = useSessionStore((state) => state.user);
   const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
+  const showSkeleton = useDelayedLoading(status === "loading");
   const toast = useToastStore((state) => state.push);
   const [regions, setRegions] = useState<Region[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
@@ -133,21 +136,11 @@ export function CompleteProfileForm() {
   }
 
   if (status === "loading") {
-    return (
-      <div className="flex flex-col gap-3 border border-border bg-secondary-background p-6">
-        <p className="mono-label text-muted-foreground">Perfil</p>
-        <p className="text-sm text-muted-foreground">Cargando tu cuenta…</p>
-      </div>
-    );
+    return showSkeleton ? <AuthFormSkeleton /> : null;
   }
 
   if (isStaff) {
-    return (
-      <div className="flex flex-col gap-3 border border-border bg-secondary-background p-6">
-        <p className="mono-label text-muted-foreground">Perfil</p>
-        <p className="text-sm text-muted-foreground">Redirigiendo al panel…</p>
-      </div>
-    );
+    return null;
   }
 
   if (!user) {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Container } from "@/components/layout/container";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ordersApi } from "@/lib/api/orders";
 import type { Order } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
@@ -116,7 +117,11 @@ export default function PaymentSuccessPage() {
               </div>
             </div>
           ) : orderNumber && !error ? (
-            <p className="mono-label mt-5 text-muted-foreground">Cargando pedido…</p>
+            <div className="mt-5 grid gap-3">
+              <Skeleton className="h-7 w-56" />
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-12 w-40" />
+            </div>
           ) : null}
         </div>
       </div>

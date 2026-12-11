@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { ProductCard } from "@/components/store/product-card";
 import { Button } from "@/components/ui/button";
+import { CatalogSkeleton } from "@/components/ui/skeletons";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
@@ -18,6 +19,7 @@ import {
 import { catalogApi } from "@/lib/api/catalog";
 import type { Category } from "@/lib/api/types";
 import { toProduct } from "@/lib/api/mappers";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { formatNumber } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -171,6 +173,7 @@ export function CatalogClient() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const showSkeleton = useDelayedLoading(loading);
   const sort = parseSort(searchParams.get("orden"));
   const page = parsePage(searchParams.get("pagina"));
   const selectedOnSale = searchParams.get("oferta") === "1";
@@ -350,11 +353,7 @@ export function CatalogClient() {
   ]);
 
   if (loading) {
-    return (
-      <div className="grid place-items-center px-6 py-20 text-muted-foreground">
-        <p className="mono-label">Cargando catálogo…</p>
-      </div>
-    );
+    return showSkeleton ? <CatalogSkeleton /> : null;
   }
 
   if (loadError) {

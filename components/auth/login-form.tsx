@@ -18,8 +18,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { AuthFormSkeleton } from "@/components/ui/skeletons";
 import { authApi, googleOAuthUrl } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
+import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 import { cn } from "@/lib/utils";
@@ -27,7 +29,9 @@ import { cn } from "@/lib/utils";
 export function LoginForm() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
+  const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
+  const showSkeleton = useDelayedLoading(status === "loading");
   const [formError, setFormError] = useState("");
 
   const form = useForm<LoginValues>({
@@ -67,6 +71,10 @@ export function LoginForm() {
         setFormError("No pudimos iniciar sesión. Intenta nuevamente.");
       }
     }
+  }
+
+  if (status === "loading") {
+    return showSkeleton ? <AuthFormSkeleton /> : null;
   }
 
   if (user) return <SignedInPanel user={user} />;
