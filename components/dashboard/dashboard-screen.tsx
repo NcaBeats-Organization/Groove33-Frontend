@@ -410,6 +410,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             <UserDetailView
               user={detailView.user}
               orders={orders}
+              products={products}
               onBack={() => setDetailView(null)}
             />
           ) : null}
@@ -844,19 +845,25 @@ function UsersTable({
                   <p className="text-xs text-muted-foreground">{item.email}</p>
                 </td>
                 <td className="p-2 font-mono text-xs">{item.run}</td>
-                <td className="p-2">{item.role}</td>
+                <td className="p-2">
+                  {item.role === "ADMIN" ? "Admin" : item.role === "VENDEDOR" ? "Vendedor" : "Cliente"}
+                </td>
                 <td className="p-2">{item.active ? "Activo" : "Inactivo"}</td>
                 <td className="p-2">
                   <div className="flex justify-end gap-2">
                     <button type="button" onClick={() => onView(item)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Ver">
                       <Eye className="size-3.5" />
                     </button>
-                    <button type="button" onClick={() => onEdit(item)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
-                      <Pencil className="size-3.5" />
-                    </button>
-                    <button type="button" onClick={() => onDelete(item)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Desactivar">
-                      <Trash2 className="size-3.5" />
-                    </button>
+                    {item.role !== "ADMIN" ? (
+                      <>
+                        <button type="button" onClick={() => onEdit(item)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Editar">
+                          <Pencil className="size-3.5" />
+                        </button>
+                        <button type="button" onClick={() => onDelete(item)} className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main hover:cursor-pointer" aria-label="Desactivar">
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </>
+                    ) : null}
                   </div>
                 </td>
               </tr>

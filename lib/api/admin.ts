@@ -42,10 +42,9 @@ export interface BlogPayload {
   content: string;
 }
 
-export interface AdminUserPayload {
+export interface AdminClientPayload {
   email: string;
   password?: string;
-  role: "CLIENTE" | "VENDEDOR" | "ADMIN";
   run: string;
   firstName: string;
   lastName: string;
@@ -54,6 +53,20 @@ export interface AdminUserPayload {
   regionId: number;
   comunaId: number;
   address: string;
+  active: boolean;
+}
+
+export interface AdminVendorPayload {
+  email: string;
+  password?: string;
+  run: string;
+  companyName: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  regionId?: number;
+  comunaId?: number;
+  address?: string;
   active: boolean;
 }
 
@@ -80,13 +93,23 @@ export const adminApi = {
     apiFetch<PageResponse<AdminUser>>(
       `/api/v1/admin/users?q=${encodeURIComponent(q)}&page=${page}&size=${size}`,
     ),
-  createUser: (payload: AdminUserPayload) =>
+  createUser: (payload: AdminClientPayload) =>
     apiFetch<AdminUser>("/api/v1/admin/users", {
       method: "POST",
       body: jsonBody(payload),
     }),
-  updateUser: (id: number, payload: AdminUserPayload) =>
+  updateUser: (id: number, payload: AdminClientPayload) =>
     apiFetch<AdminUser>(`/api/v1/admin/users/${id}`, {
+      method: "PUT",
+      body: jsonBody(payload),
+    }),
+  createVendor: (payload: AdminVendorPayload) =>
+    apiFetch<AdminUser>("/api/v1/admin/vendors", {
+      method: "POST",
+      body: jsonBody(payload),
+    }),
+  updateVendor: (id: number, payload: AdminVendorPayload) =>
+    apiFetch<AdminUser>(`/api/v1/admin/vendors/${id}`, {
       method: "PUT",
       body: jsonBody(payload),
     }),

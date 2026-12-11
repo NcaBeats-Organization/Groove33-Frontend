@@ -32,10 +32,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { accountApi } from "@/lib/api/account";
-import { adminApi, type AdminUserPayload } from "@/lib/api/admin";
+import {
+  adminApi,
+  type AdminClientPayload,
+  type AdminVendorPayload,
+} from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
 import type { AdminUser, Comuna, Region } from "@/lib/api/types";
 import { adminUserFormSchema, type AdminUserFormValues } from "@/lib/validation/dashboard";
+import { cn } from "@/lib/utils";
 
 export function UserDialog({
   open,
@@ -57,6 +62,7 @@ export function UserDialog({
     defaultValues: defaults(user),
   });
   const regionId = useWatch({ control: form.control, name: "regionId" });
+  const isVendor = useWatch({ control: form.control, name: "isVendor" });
 
   useEffect(() => {
     if (!open) return;
@@ -92,15 +98,39 @@ export function UserDialog({
       form.setError("password", { message: "Contraseña requerida" });
       return;
     }
-    const payload: AdminUserPayload = {
-      ...values,
+    const editingVendor = user ? user.role === "VENDEDOR" : values.isVendor;
+    const common = {
+      email: values.email,
       password: values.password || undefined,
+      run: values.run,
+      firstName: values.firstName,
+      lastName: values.lastName,
       phone: values.phone || undefined,
-      birthDate: values.birthDate || undefined,
+      active: values.active,
     };
     try {
-      if (user) await adminApi.updateUser(user.id, payload);
-      else await adminApi.createUser(payload);
+      if (editingVendor) {
+        const payload: AdminVendorPayload = {
+          ...common,
+          phone: values.phone ?? "",
+          companyName: values.companyName ?? "",
+          regionId: values.regionId || undefined,
+          comunaId: values.comunaId || undefined,
+          address: values.address.trim() || undefined,
+        };
+        if (user) await adminApi.updateVendor(user.id, payload);
+        else await adminApi.createVendor(payload);
+      } else {
+        const payload: AdminClientPayload = {
+          ...common,
+          birthDate: values.birthDate || undefined,
+          regionId: values.regionId,
+          comunaId: values.comunaId,
+          address: values.address,
+        };
+        if (user) await adminApi.updateUser(user.id, payload);
+        else await adminApi.createUser(payload);
+      }
       onSaved();
       onOpenChange(false);
     } catch (error) {
@@ -129,26 +159,57 @@ export function UserDialog({
         <Form {...form}>
           <form className="mt-5 grid gap-2" onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <div className="grid gap-2 sm:grid-cols-2">
+              <FormField control={form.control} name="isVendor" render={({ field }) => (
+                <FormItem className="sm:col-span-2">
+                  <FieldLabel label="Tipo de cuenta" required />
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={Boolean(user)}
+                      onClick={() => field.onChange(false)}
+                      className={cn(
+                        "border-2 border-border px-3 py-2 text-sm font-bold",
+                        !field.value ? "bg-main text-main-foreground" : "bg-background",
+                        user && "cursor-not-allowed opacity-60",
+                      )}
+                    >
+                      Cliente
+                    </button>
+                    <button
+                      type="button"
+                      disabled={Boolean(user)}
+                      onClick={() => field.onChange(true)}
+                      className={cn(
+                        "border-2 border-border px-3 py-2 text-sm font-bold",
+                        field.value ? "bg-main text-main-foreground" : "bg-background",
+                        user && "cursor-not-allowed opacity-60",
+                      )}
+                    >
+                      Vendedor
+                    </button>
+                  </div>
+                  {user ? (
+                    <p className="text-xs text-muted-foreground">
+                      El tipo de cuenta no se puede cambiar.
+                    </p>
+                  ) : null}
+                  <FormMessage />
+                </FormItem>
+              )} />
               <SimpleField control={form.control} name="firstName" label="Nombre" required />
               <SimpleField control={form.control} name="lastName" label="Apellidos" required />
               <SimpleField control={form.control} name="email" label="Email" type="email" required />
               <SimpleField control={form.control} name="password" label={user ? "Nueva contraseña" : "Contraseña"} type="password" required={!user} optional={Boolean(user)} />
-              <SimpleField control={form.control} name="run" label="RUN" required />
-              <SimpleField control={form.control} name="phone" label="Teléfono" optional />
-              <SimpleField control={form.control} name="birthDate" label="Nacimiento" date optional />
-              <FormField control={form.control} name="role" render={({ field }) => (
-                <FormItem><FieldLabel label="Tipo de usuario" required />
-                  <Select value={field.value} onValueChange={field.onChange} items={[
-                    { value: "CLIENTE", label: "Cliente" }, { value: "VENDEDOR", label: "Vendedor" },
-                    { value: "ADMIN", label: "Administrador" },
-                  ]}>
-                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                    <SelectContent>{["CLIENTE", "VENDEDOR", "ADMIN"].map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
-                  </Select><FormMessage />
-                </FormItem>
-              )} />
+              {isVendor ? (
+                <SimpleField control={form.control} name="companyName" label="Nombre de tienda" required />
+              ) : null}
+              <SimpleField control={form.control} name="run" label={isVendor ? "RUT empresa" : "RUN"} required />
+              <SimpleField control={form.control} name="phone" label="Teléfono" required={isVendor} optional={!isVendor} />
+              {isVendor ? null : (
+                <SimpleField control={form.control} name="birthDate" label="Nacimiento" date optional />
+              )}
               <FormField control={form.control} name="regionId" render={({ field }) => (
-                <FormItem><FieldLabel label="Región" required />
+                <FormItem><FieldLabel label="Región" required={!isVendor} optional={isVendor} />
                   <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
                     <FormControl><SelectTrigger><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
                     <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
@@ -156,7 +217,7 @@ export function UserDialog({
                 </FormItem>
               )} />
               <FormField control={form.control} name="comunaId" render={({ field }) => (
-                <FormItem><FieldLabel label="Comuna" required />
+                <FormItem><FieldLabel label="Comuna" required={!isVendor} optional={isVendor} />
                   <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
                     <FormControl><SelectTrigger><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
                     <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
@@ -164,7 +225,7 @@ export function UserDialog({
                 </FormItem>
               )} />
             </div>
-            <SimpleField control={form.control} name="address" label="Dirección" required />
+            <SimpleField control={form.control} name="address" label={isVendor ? "Dirección comercial" : "Dirección"} required={!isVendor} optional={isVendor} />
             <div className="flex flex-wrap gap-4">
               <CheckboxField control={form.control} name="active" label="Usuario activo" />
             </div>
@@ -186,14 +247,15 @@ export function UserDialog({
 
 function defaults(user?: AdminUser | null): AdminUserFormValues {
   return {
+    isVendor: user?.role === "VENDEDOR",
     email: user?.email ?? "",
     password: "",
-    role: user?.role ?? "CLIENTE",
     run: user?.run ?? "",
     firstName: user?.firstName ?? "",
     lastName: user?.lastName ?? "",
     phone: user?.phone ?? "",
     birthDate: user?.birthDate ?? "",
+    companyName: user?.companyName ?? "",
     regionId: user?.regionId ?? 0,
     comunaId: user?.comunaId ?? 0,
     address: user?.address ?? "",

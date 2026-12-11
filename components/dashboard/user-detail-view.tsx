@@ -4,7 +4,7 @@ import {
   DetailPanel,
   DetailToolbar,
 } from "@/components/dashboard/detail-ui";
-import type { AdminUser, Order } from "@/lib/api/types";
+import type { AdminUser, Order, ProductSummary } from "@/lib/api/types";
 import { formatCLP, formatDate } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 
@@ -19,12 +19,16 @@ const activeStatuses = new Set([
 export function UserDetailView({
   user,
   orders,
+  products,
   onBack,
 }: {
   user: AdminUser;
   orders: Order[];
+  products: ProductSummary[];
   onBack: () => void;
 }) {
+  const isClient = user.role === "CLIENTE";
+  const isVendor = user.role === "VENDEDOR";
   const userOrders = orders.filter((order) => order.userId === user.id);
   const paidOrders = userOrders.filter(
     (order) => order.paymentStatus === "SUCCEEDED",
@@ -35,6 +39,17 @@ export function UserDetailView({
   );
   const activeOrders = userOrders.filter((order) =>
     activeStatuses.has(order.status),
+  );
+  const sellerProducts = products.filter(
+    (product) => product.sellerId === user.id,
+  );
+  const sellerStock = sellerProducts.reduce(
+    (total, product) => total + product.stock,
+    0,
+  );
+  const inventoryValue = sellerProducts.reduce(
+    (total, product) => total + product.finalPrice * product.stock,
+    0,
   );
   const name =
     [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
@@ -92,56 +107,112 @@ export function UserDetailView({
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <DetailMetric label="Pedidos" value={String(userOrders.length)} />
-        <DetailMetric label="Total gastado" value={formatCLP(totalSpent)} />
-        <DetailMetric label="Pedidos activos" value={String(activeOrders.length)} />
-      </div>
-
-      <DetailPanel title="Pedidos del usuario" subtitle="Últimos movimientos">
-        <div className="scrollbar mt-4 overflow-x-auto">
-          {userOrders.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Este usuario todavía no tiene pedidos.
-            </p>
-          ) : (
-            <table className="w-full min-w-[640px] border-2 border-border text-sm">
-              <thead className="bg-background">
-                <tr className="border-b-2 border-border text-left">
-                  <th className="p-2">Pedido</th>
-                  <th className="p-2">Productos</th>
-                  <th className="p-2">Fecha</th>
-                  <th className="p-2">Estado</th>
-                  <th className="p-2 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {userOrders.slice(0, 8).map((order) => (
-                  <tr key={order.id} className="border-b border-border last:border-b-0">
-                    <td className="p-2 font-bold">#{order.orderNumber}</td>
-                    <td className="p-2">
-                      {order.items.reduce(
-                        (total, item) => total + item.quantity,
-                        0,
-                      )}{" "}
-                      {order.items.length === 1 ? "disco" : "discos"}
-                    </td>
-                    <td className="p-2 text-muted-foreground">
-                      {formatDate(order.createdAt)}
-                    </td>
-                    <td className="p-2">
-                      {ORDER_STATUS_LABELS[order.status] ?? order.status}
-                    </td>
-                    <td className="p-2 text-right font-semibold">
-                      {formatCLP(order.total)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+      {isClient ? (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <DetailMetric label="Pedidos" value={String(userOrders.length)} />
+          <DetailMetric label="Total gastado" value={formatCLP(totalSpent)} />
+          <DetailMetric label="Pedidos activos" value={String(activeOrders.length)} />
         </div>
-      </DetailPanel>
+      ) : null}
+
+      {isVendor ? (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <DetailMetric label="Productos" value={String(sellerProducts.length)} />
+          <DetailMetric label="Unidades en stock" value={String(sellerStock)} />
+          <DetailMetric label="Valor de inventario" value={formatCLP(inventoryValue)} />
+        </div>
+      ) : null}
+
+      {isClient ? (
+        <DetailPanel title="Pedidos del usuario" subtitle="Últimos movimientos">
+          <div className="scrollbar mt-4 overflow-x-auto">
+            {userOrders.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Este usuario todavía no tiene pedidos.
+              </p>
+            ) : (
+              <table className="w-full min-w-[640px] border-2 border-border text-sm">
+                <thead className="bg-background">
+                  <tr className="border-b-2 border-border text-left">
+                    <th className="p-2">Pedido</th>
+                    <th className="p-2">Productos</th>
+                    <th className="p-2">Fecha</th>
+                    <th className="p-2">Estado</th>
+                    <th className="p-2 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {userOrders.slice(0, 8).map((order) => (
+                    <tr key={order.id} className="border-b border-border last:border-b-0">
+                      <td className="p-2 font-bold">#{order.orderNumber}</td>
+                      <td className="p-2">
+                        {order.items.reduce(
+                          (total, item) => total + item.quantity,
+                          0,
+                        )}{" "}
+                        {order.items.length === 1 ? "disco" : "discos"}
+                      </td>
+                      <td className="p-2 text-muted-foreground">
+                        {formatDate(order.createdAt)}
+                      </td>
+                      <td className="p-2">
+                        {ORDER_STATUS_LABELS[order.status] ?? order.status}
+                      </td>
+                      <td className="p-2 text-right font-semibold">
+                        {formatCLP(order.total)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </DetailPanel>
+      ) : null}
+
+      {isVendor ? (
+        <DetailPanel title="Productos del vendedor" subtitle="Catálogo asignado">
+          <div className="scrollbar mt-4 overflow-x-auto">
+            {sellerProducts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Este vendedor todavía no tiene productos.
+              </p>
+            ) : (
+              <table className="w-full min-w-[560px] border-2 border-border text-sm">
+                <thead className="bg-background">
+                  <tr className="border-b-2 border-border text-left">
+                    <th className="p-2">Producto</th>
+                    <th className="p-2">Stock</th>
+                    <th className="p-2 text-right">Precio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sellerProducts.slice(0, 12).map((product) => (
+                    <tr key={product.id} className="border-b border-border last:border-b-0">
+                      <td className="p-2">
+                        <p className="font-bold">{product.title}</p>
+                        <p className="text-xs text-muted-foreground">{product.artist}</p>
+                      </td>
+                      <td className="p-2">{product.stock}</td>
+                      <td className="p-2 text-right font-semibold">
+                        {formatCLP(product.finalPrice)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </DetailPanel>
+      ) : null}
+
+      {user.role === "ADMIN" ? (
+        <DetailPanel title="Cuenta de administrador" subtitle="Gestionada fuera del panel">
+          <p className="mt-3 text-sm text-muted-foreground">
+            Los administradores se crean y gestionan desde la base de datos o el backend.
+          </p>
+        </DetailPanel>
+      ) : null}
 
       <DetailPanel title="Dirección guardada" subtitle="Dirección principal">
         <div className="mt-3 border border-border bg-background p-4 text-sm">
