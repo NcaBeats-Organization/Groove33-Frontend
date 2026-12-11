@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 export const metadata = {
   title: "Nosotros",
   description:
-    "Groove33 es una tienda online de discos hecha de surcos: curaduría, estado real y despacho a todo Chile.",
+    "Groove33 es una tienda online de discos hecha de surcos: selección, estado real y despacho a todo Chile.",
 };
 
 const principles = [
@@ -19,7 +19,7 @@ const principles = [
   {
     number: "02",
     title: "Música antes que stock",
-    text: "Elegimos discos que valen la pena escuchar completos, no solo los que se venden solos. La curaduría es parte del trabajo.",
+    text: "Elegimos discos que valen la pena escuchar completos, no solo los que se venden solos. La selección es parte del trabajo.",
   },
   {
     number: "03",
@@ -59,7 +59,6 @@ export default function AboutPage() {
         </div>
 
         <div className="relative flex flex-col justify-between gap-10 overflow-hidden bg-foreground p-6 text-background md:p-10 lg:p-14">
-          <span className="mono-label">Manifiesto</span>
           <div className="relative">
             <div
               aria-hidden="true"
@@ -92,7 +91,7 @@ export default function AboutPage() {
           "Discos usados",
           "Cada copia revisada",
           "Estado real",
-          "Curaduría",
+          "Selección",
           "Despacho a todo Chile",
           "33⅓ RPM",
           "Groove33",
