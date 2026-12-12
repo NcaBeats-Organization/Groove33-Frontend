@@ -59,9 +59,14 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 ## Verificación
 
 ```bash
+pnpm test
 pnpm lint
 pnpm build
 ```
+
+Los tests usan Vitest, React Testing Library y jsdom. Cubren catálogo
+(renderizado, filtros, orden y error), privacidad del detalle de pedidos para
+admin/vendedor, agregar al carrito y el enlace de Google OAuth.
 
 ## Despliegue
 
