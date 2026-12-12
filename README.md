@@ -3,6 +3,8 @@
 Tienda de vinilos Groove33 construida con Next.js 16, React 19, Tailwind 4 y
 componentes neobrutalist.
 
+Requiere Node 22 o superior y pnpm.
+
 ## Desarrollo
 
 ```bash
@@ -17,7 +19,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
 El backend debe estar levantado (Docker Compose o perfil local) y tener
-configurado Google OAuth y Fintoc si se quieren probar esos flujos reales.
+configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 
 ## Integración
 
@@ -34,9 +36,12 @@ configurado Google OAuth y Fintoc si se quieren probar esos flujos reales.
 - `/mi-cuenta` muestra pedidos, direcciones y preferencias.
 - `/mi-cuenta/pedidos/[orderNumber]` muestra el seguimiento con historial y se
   actualiza cada 10 segundos.
-- `/categorias` y `/catalogo` consumen catálogo real.
+- `/catalogo` consume el catálogo real. `/categorias` redirige a `/#categorias` y
+  `/categorias/:slug` a `/catalogo?genero=:slug`.
 - `/admin` y `/vendedor` usan el dashboard neobrutalist con datos del backend.
 - `/admin` → Blogs permite CRUD de blogs.
+- `/admin` y `/vendedor` permiten crear y eliminar productos; el vendedor edita
+  los suyos. Las imágenes se suben a Cloudflare R2.
 
 ## Usuarios demo
 
@@ -44,6 +49,8 @@ configurado Google OAuth y Fintoc si se quieren probar esos flujos reales.
 |---|---|---|
 | Admin | admin@duoc.cl | Admin123 |
 | Vendedor | vendedor1@duoc.cl | Vende123 |
+| Vendedor | vendedor2@duoc.cl | Vende456 |
+| Vendedor | vendedor3@duoc.cl | Vende789 |
 | Cliente | cliente@gmail.com | Cliente1 |
 
 ## Verificación
@@ -52,3 +59,25 @@ configurado Google OAuth y Fintoc si se quieren probar esos flujos reales.
 pnpm lint
 pnpm build
 ```
+
+## Despliegue
+
+El frontend se despliega en Vercel:
+
+- Framework: Next.js.
+- Install: `pnpm install`.
+- Build: `pnpm build`.
+- Node: 22 o superior.
+
+Variable de entorno:
+
+```env
+NEXT_PUBLIC_API_URL=https://<TU_BACKEND>.onrender.com
+```
+
+Sin barra final. Se inyecta en **build time**, así que después de cambiarla hay
+que redeployar. El backend debe tener ese dominio de Vercel en
+`APP_CORS_ALLOWED_ORIGINS`.
+
+La guía completa de Neon + Render + Vercel está en el `DEPLOY.md` del repo del
+backend.
