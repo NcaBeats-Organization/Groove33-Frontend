@@ -18,6 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { authApi, googleOAuthUrl } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
@@ -131,8 +132,7 @@ export function LoginForm() {
               <FormItem>
                 <FormLabel>Contraseña</FormLabel>
                 <FormControl>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     autoComplete="current-password"
                     placeholder="4 a 10 caracteres"
                     {...field}

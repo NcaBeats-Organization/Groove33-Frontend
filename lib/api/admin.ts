@@ -8,6 +8,8 @@ import type {
   PageResponse,
   ProductDetail,
   ProductSummary,
+  VendorDashboard,
+  VendorOrder,
 } from "@/lib/api/types";
 
 export interface ProductPayload {
@@ -75,6 +77,8 @@ export const adminApi = {
     apiFetch<Dashboard>(`/api/v1/admin/dashboard?days=${days}`),
   orders: (page = 0, size = 20) =>
     apiFetch<PageResponse<Order>>(`/api/v1/admin/orders?page=${page}&size=${size}`),
+  order: (orderNumber: string) =>
+    apiFetch<Order>(`/api/v1/admin/orders/${encodeURIComponent(orderNumber)}`),
   products: (page = 0, size = 20) =>
     apiFetch<PageResponse<ProductSummary>>(`/api/v1/admin/products?page=${page}&size=${size}`),
   createProduct: (payload: ProductPayload) =>
@@ -136,7 +140,7 @@ export const adminApi = {
 
 export const vendorApi = {
   dashboard: (days = 28) =>
-    apiFetch<Dashboard>(`/api/v1/vendor/dashboard?days=${days}`),
+    apiFetch<VendorDashboard>(`/api/v1/vendor/dashboard?days=${days}`),
   products: (q = "", page = 0, size = 20) =>
     apiFetch<PageResponse<ProductSummary>>(
       `/api/v1/vendor/products?q=${encodeURIComponent(q)}&page=${page}&size=${size}`,
@@ -154,5 +158,7 @@ export const vendorApi = {
   deleteProduct: (id: number) =>
     apiFetch<void>(`/api/v1/vendor/products/${id}`, { method: "DELETE" }),
   orders: (page = 0, size = 20) =>
-    apiFetch<PageResponse<Order>>(`/api/v1/vendor/orders?page=${page}&size=${size}`),
+    apiFetch<PageResponse<VendorOrder>>(`/api/v1/vendor/orders?page=${page}&size=${size}`),
+  order: (orderNumber: string) =>
+    apiFetch<VendorOrder>(`/api/v1/vendor/orders/${encodeURIComponent(orderNumber)}`),
 };

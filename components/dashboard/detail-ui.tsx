@@ -70,9 +70,9 @@ export function DetailField({
   value: string;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="mono-label text-muted-foreground">{label}</p>
-      <p className="mt-1 font-bold leading-tight">{value}</p>
+      <p className="mt-1 break-words font-bold leading-tight">{value}</p>
     </div>
   );
 }

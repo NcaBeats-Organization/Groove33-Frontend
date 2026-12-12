@@ -39,6 +39,9 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 - `/catalogo` consume el catálogo real. `/categorias` redirige a `/#categorias` y
   `/categorias/:slug` a `/catalogo?genero=:slug`.
 - `/admin` y `/vendedor` usan el dashboard neobrutalist con datos del backend.
+- En `/admin` y `/vendedor` se puede abrir el detalle de un pedido desde la
+  tabla o desde pedidos recientes. El vendedor solo ve sus propios ítems y no
+  recibe datos personales del cliente.
 - `/admin` → Blogs permite CRUD de blogs.
 - `/admin` y `/vendedor` permiten crear y eliminar productos; el vendedor edita
   los suyos. Las imágenes se suben a Cloudflare R2.

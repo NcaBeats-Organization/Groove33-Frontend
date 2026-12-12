@@ -21,6 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
@@ -122,7 +123,7 @@ export function CredentialsDialog({
                 <FormItem>
                   <FieldLabel label="Contraseña actual" required />
                   <FormControl>
-                    <Input type="password" autoComplete="current-password" {...field} />
+                    <PasswordInput autoComplete="current-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -136,7 +137,7 @@ export function CredentialsDialog({
                   <FormItem>
                     <FieldLabel label="Nueva contraseña" optional />
                     <FormControl>
-                      <Input type="password" autoComplete="new-password" {...field} />
+                      <PasswordInput autoComplete="new-password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -149,7 +150,7 @@ export function CredentialsDialog({
                   <FormItem>
                     <FieldLabel label="Confirmar contraseña" optional />
                     <FormControl>
-                      <Input type="password" autoComplete="new-password" {...field} />
+                      <PasswordInput autoComplete="new-password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

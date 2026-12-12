@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Select,
   SelectContent,
@@ -194,8 +195,7 @@ export function RegisterForm() {
                 <FormItem className="min-h-0 gap-1">
                   <FieldLabel label="Contraseña" required />
                   <FormControl>
-                    <Input
-                      type="password"
+                    <PasswordInput
                       autoComplete="new-password"
                       placeholder="4 a 10 caracteres"
                       {...field}

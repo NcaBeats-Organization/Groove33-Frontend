@@ -15,15 +15,11 @@ import { ordersApi } from "@/lib/api/orders";
 import type { Order } from "@/lib/api/types";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
-import { isPaidOrderStatus, ORDER_STATUS_LABELS } from "@/lib/orders/status";
-
-function statusBadgeClass(status: Order["status"]) {
-  if (status === "DELIVERED") return "bg-foreground text-background";
-  if (status === "PAYMENT_FAILED" || status === "CANCELLED" || status === "REFUNDED") {
-    return "bg-background text-foreground";
-  }
-  return "bg-main text-main-foreground";
-}
+import {
+  isPaidOrderStatus,
+  ORDER_STATUS_LABELS,
+  orderStatusBadgeClass,
+} from "@/lib/orders/status";
 
 export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
   const router = useRouter();
@@ -109,7 +105,7 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
           <h1 className="display-section">Pedido #{order.orderNumber}</h1>
         </div>
         <span
-          className={`border border-border px-4 py-2.5 mono-label shadow-[4px_4px_0_#111] ${statusBadgeClass(order.status)}`}
+          className={`border border-border px-4 py-2.5 mono-label shadow-[4px_4px_0_#111] ${orderStatusBadgeClass(order.status)}`}
         >
           {ORDER_STATUS_LABELS[order.status]}
         </span>

@@ -24,6 +24,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Select,
   SelectContent,
@@ -293,6 +294,12 @@ function SimpleField({
               value={String(field.value ?? "")}
               onChange={field.onChange}
               placeholder="Selecciona una fecha"
+            />
+          ) : type === "password" ? (
+            <PasswordInput
+              {...field}
+              value={String(field.value ?? "")}
+              placeholder={placeholder}
             />
           ) : (
             <Input type={type} {...field} value={String(field.value ?? "")} placeholder={placeholder} />

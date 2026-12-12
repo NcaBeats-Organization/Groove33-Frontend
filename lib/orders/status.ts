@@ -1,4 +1,12 @@
-import type { OrderStatus } from "@/lib/api/types";
+import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  PENDING: "Pendiente",
+  SUCCEEDED: "Pagado",
+  FAILED: "Fallido",
+  CANCELLED: "Cancelado",
+  REFUNDED: "Reembolsado",
+};
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING_PAYMENT: "Pendiente de pago",
@@ -34,4 +42,16 @@ export function trackingStepIndex(status: OrderStatus) {
 
 export function isPaidOrderStatus(status: OrderStatus) {
   return PAID_ORDER_STATUSES.includes(status);
+}
+
+export function orderStatusBadgeClass(status: OrderStatus) {
+  if (status === "DELIVERED") return "bg-foreground text-background";
+  if (
+    status === "PAYMENT_FAILED" ||
+    status === "CANCELLED" ||
+    status === "REFUNDED"
+  ) {
+    return "bg-background text-foreground";
+  }
+  return "bg-main text-main-foreground";
 }

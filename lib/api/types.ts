@@ -133,6 +133,7 @@ export interface OrderItem {
 export interface Order {
   id: number;
   userId: number;
+  customerEmail: string;
   orderNumber: string;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
@@ -148,10 +149,36 @@ export interface Order {
   shippingCity: string;
   shippingRegion: string | null;
   shippingComuna: string | null;
+  notes: string | null;
   createdAt: string;
   items: OrderItem[];
   statusHistory: OrderStatusEvent[];
   paymentRedirectUrl: string | null;
+}
+
+export interface VendorOrderItem {
+  productId: number;
+  slug: string;
+  sku: string;
+  title: string;
+  artist: string;
+  condition: string;
+  imageUrl: string | null;
+  unitPrice: number;
+  quantity: number;
+  subtotal: number;
+}
+
+export interface VendorOrder {
+  orderNumber: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+  statusChangedAt: string;
+  vendorSubtotal: number;
+  vendorUnits: number;
+  items: VendorOrderItem[];
+  statusHistory: OrderStatusEvent[];
 }
 
 export interface OrderStatusEvent {
@@ -230,7 +257,7 @@ export interface DashboardTopProduct {
   revenue: number;
 }
 
-export interface Dashboard {
+interface DashboardBase {
   revenue: number;
   orders: number;
   averageOrder: number;
@@ -239,7 +266,14 @@ export interface Dashboard {
   criticalStockThreshold: number;
   revenueSeries: DashboardRevenuePoint[];
   topProducts: DashboardTopProduct[];
+}
+
+export interface Dashboard extends DashboardBase {
   recentOrders: Order[];
+}
+
+export interface VendorDashboard extends DashboardBase {
+  recentOrders: VendorOrder[];
 }
 
 export interface AdminUser {

@@ -32,6 +32,7 @@ import {
 import { UserAvatar } from "@/components/auth/user-avatar";
 import { BlogDetailView } from "@/components/dashboard/blog-detail-view";
 import { BlogDialog } from "@/components/dashboard/blog-dialog";
+import { OrderDetailView } from "@/components/dashboard/order-detail-view";
 import { ProductDetailView } from "@/components/dashboard/product-detail-view";
 import { ProductDialog } from "@/components/dashboard/product-dialog";
 import { UserDetailView } from "@/components/dashboard/user-detail-view";
@@ -58,20 +59,29 @@ import type {
   Order,
   ProductDetail,
   ProductSummary,
+  VendorDashboard,
+  VendorOrder,
 } from "@/lib/api/types";
 import { formatCLP, formatNumber } from "@/lib/format";
 import { useSessionStore } from "@/lib/stores/session-store";
 import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import { useToastStore } from "@/lib/stores/toast-store";
-import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
+import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/orders/status";
 import { cn } from "@/lib/utils";
 
 type Page = "overview" | "orders" | "products" | "users" | "blogs";
 
+type DashboardOrder = Order | VendorOrder;
+
 type DetailView =
   | { kind: "product"; product: ProductDetail }
   | { kind: "user"; user: AdminUser }
-  | { kind: "blog"; blog: Blog };
+  | { kind: "blog"; blog: Blog }
+  | { kind: "order"; order: DashboardOrder; from: Page };
+
+function isVendorOrder(order: DashboardOrder): order is VendorOrder {
+  return "vendorSubtotal" in order;
+}
 
 type PendingDelete =
   | { kind: "product"; product: ProductSummary }
@@ -124,8 +134,8 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const [detailView, setDetailView] = useState<DetailView | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [days, setDays] = useState("28");
-  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [dashboard, setDashboard] = useState<Dashboard | VendorDashboard | null>(null);
+  const [orders, setOrders] = useState<DashboardOrder[]>([]);
   const [products, setProducts] = useState<ProductSummary[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [blogs, setBlogs] = useState<BlogSummary[]>([]);
@@ -142,6 +152,36 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
   const showDataSkeleton = useDelayedLoading(loading && !!user && user.role === role);
 
   const refresh = () => setRefreshKey((value) => value + 1);
+
+  async function openOrder(order: DashboardOrder) {
+    if (role === "VENDEDOR" && !isVendorOrder(order)) {
+      try {
+        const detail = await vendorApi.order(order.orderNumber);
+        setDetailView({ kind: "order", order: detail, from: page });
+      } catch {
+        toast({
+          title: "No se pudo abrir el pedido",
+          message: "No pudimos cargar el detalle de este pedido.",
+          variant: "destructive",
+        });
+      }
+      return;
+    }
+
+    setDetailView({ kind: "order", order, from: page });
+    try {
+      const detail = role === "ADMIN"
+        ? await adminApi.order(order.orderNumber)
+        : await vendorApi.order(order.orderNumber);
+      setDetailView((current) =>
+        current?.kind === "order" && current.order.orderNumber === order.orderNumber
+          ? { ...current, order: detail }
+          : current,
+      );
+    } catch {
+      // Keep the order from the list if the detail request fails.
+    }
+  }
 
   async function confirmDelete() {
     const pending = pendingDelete;
@@ -213,8 +253,8 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
       .then((result) => {
         if (!active) return;
         setCategories(result[0] as Category[]);
-        setDashboard(result[1] as Dashboard);
-        setOrders((result[2] as { content: Order[] }).content);
+        setDashboard(result[1] as Dashboard | VendorDashboard);
+        setOrders((result[2] as { content: DashboardOrder[] }).content);
         setProducts((result[3] as { content: ProductSummary[] }).content);
         if (role === "ADMIN") {
           setUsers((result[4] as { content: AdminUser[] }).content);
@@ -287,11 +327,14 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
       ? "Producto"
       : detailView.kind === "user"
         ? "Usuario"
-        : "Blog"
+        : detailView.kind === "blog"
+          ? "Blog"
+          : "Pedido"
     : pageTitles[page];
   const pendingDeleteCopy = pendingDelete
     ? deleteDialogContent(pendingDelete)
     : null;
+  const adminOrders = orders.filter((order): order is Order => !isVendorOrder(order));
 
   return (
     <div className="flex h-svh overflow-hidden bg-background text-foreground">
@@ -405,7 +448,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           {detailView?.kind === "product" ? (
             <ProductDetailView
               product={detailView.product}
-              orders={orders}
+              orders={adminOrders}
               onBack={() => setDetailView(null)}
             />
           ) : null}
@@ -413,7 +456,7 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           {detailView?.kind === "user" ? (
             <UserDetailView
               user={detailView.user}
-              orders={orders}
+              orders={adminOrders}
               products={products}
               onBack={() => setDetailView(null)}
             />
@@ -422,6 +465,15 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           {detailView?.kind === "blog" ? (
             <BlogDetailView
               blog={detailView.blog}
+              onBack={() => setDetailView(null)}
+            />
+          ) : null}
+
+          {detailView?.kind === "order" ? (
+            <OrderDetailView
+              order={detailView.order}
+              role={role}
+              backLabel={detailView.from === "overview" ? "Volver al Resumen" : "Volver a Pedidos"}
               onBack={() => setDetailView(null)}
             />
           ) : null}
@@ -480,6 +532,8 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
 
               <RecentOrders
                 orders={dashboard.recentOrders}
+                role={role}
+                onView={(order) => void openOrder(order)}
                 onViewAll={() => {
                   setDetailView(null);
                   setPage("orders");
@@ -488,7 +542,13 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
             </>
           ) : null}
 
-          {!detailView && page === "orders" ? <OrdersTable orders={orders} /> : null}
+          {!detailView && page === "orders" ? (
+            <OrdersTable
+              orders={orders}
+              role={role}
+              onView={(order) => void openOrder(order)}
+            />
+          ) : null}
 
           {!detailView && page === "products" ? (
             <ProductsTable
@@ -645,11 +705,17 @@ function Metric({
 
 function RecentOrders({
   orders,
+  role,
+  onView,
   onViewAll,
 }: {
-  orders: Order[];
+  orders: DashboardOrder[];
+  role: "ADMIN" | "VENDEDOR";
+  onView: (order: DashboardOrder) => void;
   onViewAll: () => void;
 }) {
+  const vendor = role === "VENDEDOR";
+
   return (
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <div className="flex items-center justify-between gap-2">
@@ -663,26 +729,59 @@ function RecentOrders({
         </button>
       </div>
       <div className="scrollbar mt-4 overflow-x-auto">
-        <table className="min-w-[600px] w-full border-2 border-border text-sm">
+        <table className={cn("w-full border-2 border-border text-sm", vendor ? "min-w-[560px]" : "min-w-[680px]")}>
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
               <th className="p-2">Pedido</th>
-              <th className="p-2">Cliente</th>
+              {!vendor ? <th className="p-2">Cliente</th> : null}
               <th className="p-2">Fecha</th>
               <th className="p-2">Estado</th>
-              <th className="p-2 text-right">Total</th>
+              <th className="p-2">Pago</th>
+              <th className="p-2 text-right">{vendor ? "Subtotal" : "Total"}</th>
+              <th className="p-2 text-right">Ver</th>
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
-              <tr key={order.id} className="border-b border-border last:border-b-0">
-                <td className="p-2 font-bold">#{order.orderNumber}</td>
-                <td className="p-2">{order.shippingRecipient}</td>
-                <td className="p-2 text-muted-foreground">{new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}</td>
-                <td className="p-2">{ORDER_STATUS_LABELS[order.status] ?? order.status}</td>
-                <td className="p-2 text-right font-semibold">{formatCLP(order.total)}</td>
-              </tr>
-            ))}
+            {orders.map((order) => {
+              const vendorOrder = isVendorOrder(order);
+              return (
+                <tr
+                  key={order.orderNumber}
+                  onClick={() => onView(order)}
+                  className="cursor-pointer border-b border-border last:border-b-0 hover:bg-main/20"
+                >
+                  <td className="p-2 font-bold">#{order.orderNumber}</td>
+                  {!vendor ? (
+                    <td className="p-2">
+                      {vendorOrder ? "—" : order.shippingRecipient}
+                    </td>
+                  ) : null}
+                  <td className="p-2 text-muted-foreground">
+                    {new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}
+                  </td>
+                  <td className="p-2">{ORDER_STATUS_LABELS[order.status] ?? order.status}</td>
+                  <td className="p-2">{PAYMENT_STATUS_LABELS[order.paymentStatus]}</td>
+                  <td className="p-2 text-right font-semibold">
+                    {vendor && !vendorOrder
+                      ? "—"
+                      : formatCLP(vendorOrder ? order.vendorSubtotal : order.total)}
+                  </td>
+                  <td className="p-2 text-right">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onView(order);
+                      }}
+                      className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main"
+                      aria-label={`Ver pedido ${order.orderNumber}`}
+                    >
+                      <Eye className="size-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -690,33 +789,81 @@ function RecentOrders({
   );
 }
 
-function OrdersTable({ orders }: { orders: Order[] }) {
+function OrdersTable({
+  orders,
+  role,
+  onView,
+}: {
+  orders: DashboardOrder[];
+  role: "ADMIN" | "VENDEDOR";
+  onView: (order: DashboardOrder) => void;
+}) {
+  const vendor = role === "VENDEDOR";
+
   return (
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <p className="font-heading text-lg">Pedidos</p>
       <div className="scrollbar mt-4 overflow-x-auto">
-        <table className="w-full min-w-[760px] border-2 border-border text-sm">
+        <table className={cn("w-full border-2 border-border text-sm", vendor ? "min-w-[640px]" : "min-w-[820px]")}>
           <thead className="bg-background">
             <tr className="border-b-2 border-border text-left">
               <th className="p-2">Pedido</th>
-              <th className="p-2">Cliente</th>
+              {!vendor ? <th className="p-2">Cliente</th> : null}
               <th className="p-2">Artículos</th>
               <th className="p-2">Fecha</th>
               <th className="p-2">Estado</th>
-              <th className="p-2 text-right">Total</th>
+              <th className="p-2">Pago</th>
+              <th className="p-2 text-right">{vendor ? "Subtotal" : "Total"}</th>
+              <th className="p-2 text-right">Ver</th>
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
-              <tr key={order.id} className="border-b border-border last:border-b-0">
-                <td className="p-2 font-bold">#{order.orderNumber}</td>
-                <td className="p-2">{order.shippingRecipient}</td>
-                <td className="p-2">{order.items.reduce((sum, item) => sum + item.quantity, 0)}</td>
-                <td className="p-2 text-muted-foreground">{new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}</td>
-                <td className="p-2">{ORDER_STATUS_LABELS[order.status] ?? order.status}</td>
-                <td className="p-2 text-right font-semibold">{formatCLP(order.total)}</td>
-              </tr>
-            ))}
+            {orders.map((order) => {
+              const vendorOrder = isVendorOrder(order);
+              const units = vendorOrder
+                ? order.vendorUnits
+                : vendor
+                  ? null
+                  : order.items.reduce((sum, item) => sum + item.quantity, 0);
+              return (
+                <tr
+                  key={order.orderNumber}
+                  onClick={() => onView(order)}
+                  className="cursor-pointer border-b border-border last:border-b-0 hover:bg-main/20"
+                >
+                  <td className="p-2 font-bold">#{order.orderNumber}</td>
+                  {!vendor ? (
+                    <td className="p-2">
+                      {vendorOrder ? "—" : order.shippingRecipient}
+                    </td>
+                  ) : null}
+                  <td className="p-2">{units ?? "—"}</td>
+                  <td className="p-2 text-muted-foreground">
+                    {new Intl.DateTimeFormat("es-CL").format(new Date(order.createdAt))}
+                  </td>
+                  <td className="p-2">{ORDER_STATUS_LABELS[order.status] ?? order.status}</td>
+                  <td className="p-2">{PAYMENT_STATUS_LABELS[order.paymentStatus]}</td>
+                  <td className="p-2 text-right font-semibold">
+                    {vendor && !vendorOrder
+                      ? "—"
+                      : formatCLP(vendorOrder ? order.vendorSubtotal : order.total)}
+                  </td>
+                  <td className="p-2 text-right">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onView(order);
+                      }}
+                      className="grid size-8 place-items-center border-2 border-border bg-background hover:bg-main"
+                      aria-label={`Ver pedido ${order.orderNumber}`}
+                    >
+                      <Eye className="size-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
