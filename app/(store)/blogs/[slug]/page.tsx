@@ -13,7 +13,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { catalogApi } from "@/lib/api/catalog";
+import { getBlogCached, getBlogsCached } from "@/lib/api/catalog-cache";
 import { toArticle } from "@/lib/api/mappers";
 import type { Blog } from "@/lib/api/types";
 
@@ -26,7 +26,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   try {
-    const blog = await catalogApi.blog(slug);
+    const blog = await getBlogCached(slug);
     return { title: blog.title, description: blog.excerpt };
   } catch {
     return { title: "Artículo no encontrado" };
@@ -41,7 +41,7 @@ export default async function ArticlePage({
   const { slug } = await params;
   let blog: Blog;
   try {
-    blog = await catalogApi.blog(slug);
+    blog = await getBlogCached(slug);
   } catch {
     notFound();
   }
@@ -49,7 +49,7 @@ export default async function ArticlePage({
 
   let related: ReturnType<typeof toArticle>[] = [];
   try {
-    const page = await catalogApi.blogs({ size: 6 });
+    const page = await getBlogsCached({ size: 6 });
     related = page.content
       .filter((item) => item.slug !== blog.slug)
       .slice(0, 3)

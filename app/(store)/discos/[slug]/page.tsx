@@ -14,7 +14,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { catalogApi } from "@/lib/api/catalog";
+import { getProductCached, getProductsCached } from "@/lib/api/catalog-cache";
 import { toProduct } from "@/lib/api/mappers";
 import { formatCLP } from "@/lib/format";
 import { conditionWithLabel } from "@/lib/product-condition";
@@ -28,7 +28,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   try {
-    const detail = await catalogApi.product(slug);
+    const detail = await getProductCached(slug);
     return {
       title: `${detail.title} — ${detail.artist}`,
       description: detail.description ?? undefined,
@@ -46,7 +46,7 @@ export default async function ProductPage({
   const { slug } = await params;
   let detail;
   try {
-    detail = await catalogApi.product(slug);
+    detail = await getProductCached(slug);
   } catch {
     notFound();
   }
@@ -54,7 +54,7 @@ export default async function ProductPage({
 
   let related: ReturnType<typeof toProduct>[] = [];
   try {
-    const page = await catalogApi.products({
+    const page = await getProductsCached({
       category: detail.categorySlug,
       size: 4,
     });

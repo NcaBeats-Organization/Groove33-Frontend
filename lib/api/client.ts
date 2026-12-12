@@ -42,10 +42,12 @@ export async function apiFetch<T>(
   }
   headers.set("Accept", "application/json");
 
+  const { credentials = "include", ...requestOptions } = options;
+
   const response = await fetch(`${API_URL}${path}`, {
-    ...options,
+    ...requestOptions,
     headers,
-    credentials: "include",
+    credentials,
   });
 
   if (

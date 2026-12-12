@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
@@ -6,7 +7,11 @@ import { CoverArt } from "@/components/store/cover-art";
 import { CategoryIndex } from "@/components/store/category-index";
 import { ProductCard } from "@/components/store/product-card";
 import { buttonVariants } from "@/components/ui/button";
-import { catalogApi } from "@/lib/api/catalog";
+import {
+  getCategoriesCached,
+  getFeaturedCached,
+  getProductsCached,
+} from "@/lib/api/catalog-cache";
 import { toProduct } from "@/lib/api/mappers";
 import type { Category } from "@/lib/api/types";
 import { CONDITION_INFO, CONDITIONS, conditionLabel } from "@/lib/product-condition";
@@ -23,32 +28,30 @@ export const metadata = {
 };
 
 export default async function HomePage() {
+  await connection();
   let products: Product[] = [];
   let categories: Category[] = [];
   let featuredProduct: Product | undefined;
 
-  try {
-    const page = await catalogApi.products({ size: 48 });
-    products = page.content.map((product) => toProduct(product));
-  } catch {
-    products = [];
+  const [productsResult, categoriesResult, featuredResult] =
+    await Promise.allSettled([
+      getProductsCached({ size: 48 }),
+      getCategoriesCached(),
+      getFeaturedCached(),
+    ]);
+
+  if (productsResult.status === "fulfilled") {
+    products = productsResult.value.content.map((product) => toProduct(product));
   }
 
-  try {
-    categories = (await catalogApi.categories()).filter(
+  if (categoriesResult.status === "fulfilled") {
+    categories = categoriesResult.value.filter(
       (category) => category.productCount > 0,
     );
-  } catch {
-    categories = [];
   }
 
-  try {
-    const bestSellers = await catalogApi.featured();
-    if (bestSellers[0]) {
-      featuredProduct = toProduct(bestSellers[0]);
-    }
-  } catch {
-    featuredProduct = undefined;
+  if (featuredResult.status === "fulfilled" && featuredResult.value[0]) {
+    featuredProduct = toProduct(featuredResult.value[0]);
   }
 
   const featured = featuredProduct ?? products[0];

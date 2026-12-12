@@ -29,18 +29,25 @@ function queryString(params: Record<string, string | number | boolean | undefine
 }
 
 export const catalogApi = {
-  products: (query: ProductQuery = {}) =>
+  products: (query: ProductQuery = {}, init?: RequestInit) =>
     apiFetch<PageResponse<ProductSummary>>(
       `/api/v1/products${queryString({ ...query })}`,
+      init,
     ),
-  product: (slug: string) =>
-    apiFetch<ProductDetail>(`/api/v1/products/${encodeURIComponent(slug)}`),
-  featured: () => apiFetch<ProductSummary[]>("/api/v1/products/featured"),
-  categories: () => apiFetch<Category[]>("/api/v1/categories"),
-  blogs: (query: { q?: string; page?: number; size?: number } = {}) =>
+  product: (slug: string, init?: RequestInit) =>
+    apiFetch<ProductDetail>(`/api/v1/products/${encodeURIComponent(slug)}`, init),
+  featured: (init?: RequestInit) =>
+    apiFetch<ProductSummary[]>("/api/v1/products/featured", init),
+  categories: (init?: RequestInit) =>
+    apiFetch<Category[]>("/api/v1/categories", init),
+  blogs: (
+    query: { q?: string; page?: number; size?: number } = {},
+    init?: RequestInit,
+  ) =>
     apiFetch<PageResponse<BlogSummary>>(
       `/api/v1/blogs${queryString({ ...query })}`,
+      init,
     ),
-  blog: (slug: string) =>
-    apiFetch<Blog>(`/api/v1/blogs/${encodeURIComponent(slug)}`),
+  blog: (slug: string, init?: RequestInit) =>
+    apiFetch<Blog>(`/api/v1/blogs/${encodeURIComponent(slug)}`, init),
 };

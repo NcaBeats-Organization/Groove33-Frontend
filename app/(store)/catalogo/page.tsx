@@ -1,9 +1,10 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 import { Container } from "@/components/layout/container";
 import { CatalogClient } from "@/components/store/catalog-client";
 import { CatalogSkeleton } from "@/components/ui/skeletons";
-import { catalogApi } from "@/lib/api/catalog";
+import { getProductsCached } from "@/lib/api/catalog-cache";
 import { formatNumber } from "@/lib/format";
 
 export const metadata = {
@@ -19,9 +20,10 @@ function CatalogFallback() {
 export const instant = false;
 
 export default async function CatalogPage() {
+  await connection();
   let count: number | null = null;
   try {
-    const page = await catalogApi.products({ size: 1 });
+    const page = await getProductsCached({ size: 1 });
     count = page.totalElements;
   } catch {
     count = null;
