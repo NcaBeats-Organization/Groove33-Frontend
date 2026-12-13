@@ -9,7 +9,7 @@ export function DetailToolbar({
   onBack: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={onBack}
@@ -18,9 +18,6 @@ export function DetailToolbar({
         <ArrowLeft className="size-4" />
         {backLabel}
       </button>
-      <span className="mono-label border border-border bg-background px-3 py-2 text-muted-foreground">
-        Solo lectura
-      </span>
     </div>
   );
 }

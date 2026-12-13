@@ -11,7 +11,6 @@ import { formatCLP, formatDate, formatDateTime } from "@/lib/format";
 import {
   ORDER_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
-  orderStatusBadgeClass,
 } from "@/lib/orders/status";
 import { conditionWithLabel } from "@/lib/product-condition";
 
@@ -137,27 +136,13 @@ function OrderHeader({ order }: { order: DetailOrder }) {
 
   return (
     <section className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="mono-label text-muted-foreground">
-            {formatDate(order.createdAt)} · {itemCount}{" "}
-            {itemCount === 1 ? "disco" : "discos"}
-          </p>
-          <h2 className="mt-2 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.94] tracking-[-0.05em]">
-            Pedido #{order.orderNumber}
-          </h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <span
-            className={`border border-border px-3 py-2 text-xs font-bold ${orderStatusBadgeClass(order.status)}`}
-          >
-            {ORDER_STATUS_LABELS[order.status]}
-          </span>
-          <span className="border border-border bg-background px-3 py-2 text-xs font-bold">
-            {PAYMENT_STATUS_LABELS[order.paymentStatus]}
-          </span>
-        </div>
-      </div>
+      <p className="mono-label text-muted-foreground">
+        {formatDate(order.createdAt)} · {itemCount}{" "}
+        {itemCount === 1 ? "disco" : "discos"}
+      </p>
+      <h2 className="mt-2 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[0.94] tracking-[-0.05em]">
+        Pedido #{order.orderNumber}
+      </h2>
     </section>
   );
 }
@@ -166,11 +151,12 @@ function AdminMetrics({ order }: { order: Order }) {
   const units = order.items.reduce((total, item) => total + item.quantity, 0);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <DetailMetric label="Total del pedido" value={formatCLP(order.total)} />
       <DetailMetric label="Subtotal" value={formatCLP(order.subtotal)} />
       <DetailMetric label="Envío" value={formatCLP(order.shippingCost)} />
       <DetailMetric label="Unidades" value={String(units)} />
+      <DetailMetric label="Estado del pedido" value={ORDER_STATUS_LABELS[order.status]} />
     </div>
   );
 }
