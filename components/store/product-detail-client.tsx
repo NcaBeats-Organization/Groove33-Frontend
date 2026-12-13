@@ -49,8 +49,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
         </div>
 
         <div className="border-y border-border py-5">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="text-3xl font-extrabold tracking-[-0.04em]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="text-3xl font-extrabold leading-none tracking-[-0.04em]">
               {formatCLP(product.price)}
             </p>
             {discount > 0 ? (
@@ -59,7 +59,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   {formatCLP(originalPrice)}
                 </p>
                 <span
-                  className="border-2 border-border bg-main px-2 py-0.5 text-sm font-semibold"
+                  className="inline-flex h-7 items-center border-2 border-border bg-main px-2 text-sm font-semibold leading-none"
                   aria-label={`${discount}% de descuento`}
                 >
                   -{discount}%
