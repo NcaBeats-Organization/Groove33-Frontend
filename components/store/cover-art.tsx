@@ -12,6 +12,7 @@ interface CoverArtProps {
   className?: string;
   shadow?: boolean;
   compact?: boolean;
+  priority?: boolean;
 }
 
 export function CoverArt({
@@ -20,6 +21,7 @@ export function CoverArt({
   className,
   shadow = false,
   compact = false,
+  priority = false,
 }: CoverArtProps) {
   const base = cn(
     "relative aspect-square w-full overflow-hidden border border-border",
@@ -130,6 +132,8 @@ export function CoverArt({
           alt={`Portada de ${product.title} de ${product.artist}`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           className="object-cover"
         />
       </div>

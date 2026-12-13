@@ -134,7 +134,7 @@ export default async function HomePage() {
                 </span>
               </div>
               <Link href={`/discos/${featured.slug}`} className="block">
-                <CoverArt product={featured} shadow />
+                <CoverArt product={featured} shadow priority />
               </Link>
               <div className="mt-5 flex items-end justify-between gap-4">
                 <div>
