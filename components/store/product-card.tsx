@@ -66,7 +66,7 @@ export function ProductCard({
           <div className="flex shrink-0 items-stretch gap-2">
             {discount > 0 ? (
               <span
-                className="flex items-center border border-border bg-main px-2 text-xs font-extrabold"
+                className="flex items-center border-2 border-border bg-main px-2 text-xs font-semibold"
                 aria-label={`${discount}% de descuento`}
               >
                 -{discount}%

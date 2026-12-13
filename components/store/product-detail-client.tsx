@@ -59,7 +59,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   {formatCLP(originalPrice)}
                 </p>
                 <span
-                  className="border border-border bg-main px-2 py-0.5 text-xs font-extrabold"
+                  className="border-2 border-border bg-main px-2 py-0.5 text-xs font-semibold"
                   aria-label={`${discount}% de descuento`}
                 >
                   -{discount}%
