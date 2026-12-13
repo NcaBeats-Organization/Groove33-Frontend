@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { GoogleLogo } from "@/components/auth/google-logo";
 import { SignedInPanel } from "@/components/auth/signed-in-panel";
 import { Button } from "@/components/ui/button";
 import {
@@ -86,17 +87,13 @@ export function LoginForm() {
         </p>
       </div>
 
-      <Button
-        render={<a href={googleOAuthUrl()} />}
-        variant="noShadow"
-        nativeButton={false}
-        className="h-auto w-full justify-center gap-3 bg-background px-4 py-3 font-semibold hover:bg-secondary-background"
+      <a
+        href={googleOAuthUrl()}
+        className="flex h-10 w-full items-center justify-center gap-3 rounded-[4px] border border-[#dadce0] bg-white px-3 text-sm font-medium text-[#3c4043] transition-colors hover:bg-[#f8f9fa] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
       >
-        <span className="grid size-5 place-items-center border-2 border-border bg-main text-[11px] font-extrabold">
-          G
-        </span>
+        <GoogleLogo className="size-5 shrink-0" />
         Continuar con Google
-      </Button>
+      </a>
 
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />

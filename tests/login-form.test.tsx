@@ -53,7 +53,9 @@ describe("LoginForm", () => {
   it("el enlace de Google apunta al backend de OAuth", () => {
     render(<LoginForm />);
 
-    const link = screen.getByText("Continuar con Google").closest("a");
+    const link = screen.getByRole("link", {
+      name: /continuar con google/i,
+    });
 
     expect(link).toHaveAttribute(
       "href",
