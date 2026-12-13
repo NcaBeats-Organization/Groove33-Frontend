@@ -8,19 +8,28 @@ import { CatalogGrid } from "@/components/store/catalog/catalog-grid";
 import { CatalogPagination } from "@/components/store/catalog/catalog-pagination";
 import { CatalogToolbar } from "@/components/store/catalog/catalog-toolbar";
 import { useCatalogFilters } from "@/components/store/catalog/use-catalog-filters";
-import { useCatalogProducts } from "@/components/store/catalog/use-catalog-products";
-import { CatalogSkeleton } from "@/components/ui/skeletons";
-import {
-  PAGE_SIZE,
-  type GenreOption,
-} from "@/lib/catalog/config";
-import { filterAndSortProducts } from "@/lib/catalog/filter-products";
-import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
+import { toProduct } from "@/lib/api/mappers";
+import type {
+  Category,
+  PageResponse,
+  ProductSummary,
+} from "@/lib/api/types";
+import type { GenreOption } from "@/lib/catalog/config";
+import { cn } from "@/lib/utils";
 
-export function CatalogClient() {
-  const { items, categories, loading, loadError } = useCatalogProducts();
+export function CatalogClient({
+  initialPage,
+  categories,
+}: {
+  initialPage: PageResponse<ProductSummary>;
+  categories: Category[];
+}) {
   const filters = useCatalogFilters(categories);
-  const showSkeleton = useDelayedLoading(loading);
+
+  const products = useMemo(
+    () => initialPage.content.map((product) => toProduct(product)),
+    [initialPage],
+  );
 
   const genreOptions = useMemo<GenreOption[]>(() => {
     if (categories.length > 0) {
@@ -33,70 +42,24 @@ export function CatalogClient() {
     }
 
     const unique = new Map<string, GenreOption>();
-    for (const product of items) {
+    for (const product of products) {
       const slug = product.categorySlug ?? product.genre.toLowerCase();
       if (!unique.has(slug)) {
         unique.set(slug, { slug, name: product.genre });
       }
     }
     return [...unique.values()];
-  }, [categories, items]);
+  }, [categories, products]);
 
-  const genreNameBySlug = useMemo(
-    () => new Map(genreOptions.map((genre) => [genre.slug, genre.name])),
-    [genreOptions],
-  );
-
-  const filtered = useMemo(
-    () =>
-      filterAndSortProducts(items, {
-        selectedTypes: filters.selectedTypes,
-        selectedGenres: filters.selectedGenres,
-        selectedOnSale: filters.selectedOnSale,
-        sort: filters.sort,
-        genreNameBySlug,
-      }),
-    [
-      items,
-      filters.selectedTypes,
-      filters.selectedGenres,
-      filters.selectedOnSale,
-      filters.sort,
-      genreNameBySlug,
-    ],
-  );
-
-  if (loading) {
-    return showSkeleton ? <CatalogSkeleton /> : null;
-  }
-
-  if (loadError) {
-    return (
-      <div className="grid place-items-center gap-4 px-6 py-20 text-center">
-        <p className="mono-label text-muted-foreground">Catálogo</p>
-        <h2 className="text-3xl font-extrabold tracking-[-0.04em]">
-          No pudimos cargar el catálogo.
-        </h2>
-        <p className="max-w-md text-sm text-muted-foreground">
-          Revisa tu conexión e intenta nuevamente.
-        </p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="border border-border bg-main px-5 py-3 text-sm font-bold shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
-        >
-          Recargar
-        </button>
-      </div>
-    );
-  }
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(filters.page, totalPages);
-  const start = (safePage - 1) * PAGE_SIZE;
-  const visible = filtered.slice(start, start + PAGE_SIZE);
-  const from = filtered.length === 0 ? 0 : start + 1;
-  const to = Math.min(start + PAGE_SIZE, filtered.length);
+  const total = initialPage.totalElements;
+  const page = initialPage.page + 1;
+  const totalPages = Math.max(1, initialPage.totalPages);
+  const from =
+    products.length === 0 ? 0 : initialPage.page * initialPage.size + 1;
+  const to =
+    products.length === 0
+      ? 0
+      : Math.min(initialPage.page * initialPage.size + products.length, total);
   const activeFilterCount =
     filters.selectedTypes.length +
     filters.selectedGenres.length +
@@ -126,11 +89,18 @@ export function CatalogClient() {
         <CatalogFilters idPrefix="desktop" {...filterProps} />
       </aside>
 
-      <div id="catalog-content" className="min-w-0">
+      <div
+        id="catalog-content"
+        aria-busy={filters.isPending}
+        className={cn(
+          "min-w-0 transition-opacity motion-reduce:transition-none",
+          filters.isPending && "opacity-60",
+        )}
+      >
         <CatalogToolbar
           from={from}
           to={to}
-          total={filtered.length}
+          total={total}
           sort={filters.sort}
           onSortChange={filters.updateSort}
         />
@@ -149,12 +119,12 @@ export function CatalogClient() {
         </details>
 
         <CatalogGrid
-          products={visible}
+          products={products}
           onClearFilters={filters.clearFilters}
         />
 
         <CatalogPagination
-          page={safePage}
+          page={page}
           totalPages={totalPages}
           onPageChange={filters.goToPage}
         />

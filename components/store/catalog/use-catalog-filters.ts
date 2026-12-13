@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useTransition } from "react";
 
 import type { Category } from "@/lib/api/types";
 import {
@@ -15,6 +15,7 @@ export function useCatalogFilters(categories: Category[]) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const estadoParam = searchParams.get("estado");
 
   const selectedTypes = useMemo<CatalogType[]>(
@@ -49,8 +50,10 @@ export function useCatalogFilters(categories: Category[]) {
 
   function replaceParams(params: URLSearchParams) {
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, {
-      scroll: false,
+    startTransition(() => {
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
     });
   }
 
@@ -135,6 +138,7 @@ export function useCatalogFilters(categories: Category[]) {
     selectedOnSale,
     sort,
     page,
+    isPending,
     toggleType,
     toggleGenre,
     toggleOnSale,

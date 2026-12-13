@@ -16,6 +16,12 @@ export async function getProductsCached(query: ProductQuery = {}) {
   return catalogApi.products(query, PUBLIC_FETCH);
 }
 
+export async function getCatalogPageCached(query: ProductQuery) {
+  "use cache";
+  cacheLife("minutes");
+  return catalogApi.products(query, PUBLIC_FETCH);
+}
+
 export async function getProductCached(slug: string) {
   "use cache";
   cacheLife("minutes");

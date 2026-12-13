@@ -2,9 +2,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 
+import { CategoryIndex } from "@/components/home/category-index";
 import { Container } from "@/components/layout/container";
 import { CoverArt } from "@/components/store/cover-art";
-import { CategoryIndex } from "@/components/store/category-index";
 import { ProductCard } from "@/components/store/product-card";
 import { buttonVariants } from "@/components/ui/button";
 import {

@@ -57,15 +57,25 @@ export function makeCategory(overrides: Partial<Category> = {}): Category {
   };
 }
 
-export function makePage<T>(content: T[], size = 48): PageResponse<T> {
+export function makePage<T>(
+  content: T[],
+  options: {
+    page?: number;
+    size?: number;
+    totalElements?: number;
+    totalPages?: number;
+    first?: boolean;
+    last?: boolean;
+  } = {},
+): PageResponse<T> {
   return {
     content,
-    page: 0,
-    size,
-    totalElements: content.length,
-    totalPages: 1,
-    first: true,
-    last: true,
+    page: options.page ?? 0,
+    size: options.size ?? 48,
+    totalElements: options.totalElements ?? content.length,
+    totalPages: options.totalPages ?? 1,
+    first: options.first ?? true,
+    last: options.last ?? true,
   };
 }
 

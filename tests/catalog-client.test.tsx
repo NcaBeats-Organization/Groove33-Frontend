@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CatalogClient } from "@/components/store/catalog-client";
-import { catalogApi } from "@/lib/api/catalog";
+import { CatalogClient } from "@/components/store/catalog/catalog-client";
 import type { ProductSummary } from "@/lib/api/types";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useSessionStore } from "@/lib/stores/session-store";
@@ -34,23 +34,21 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/lib/api/catalog", () => ({
-  catalogApi: {
-    products: vi.fn(),
-    categories: vi.fn(),
-  },
-}));
-
-function mockCatalog(products: ProductSummary[]) {
-  vi.mocked(catalogApi.products).mockResolvedValue(makePage(products));
+function renderCatalog(
+  products: ProductSummary[],
+  page: Parameters<typeof makePage>[1] = {},
+) {
+  return render(
+    <CatalogClient
+      initialPage={makePage(products, page)}
+      categories={[makeCategory()]}
+    />,
+  );
 }
 
 beforeEach(() => {
   replace.mockClear();
   searchParamsRef.current = new URLSearchParams();
-  vi.mocked(catalogApi.products).mockReset();
-  vi.mocked(catalogApi.categories).mockReset();
-  vi.mocked(catalogApi.categories).mockResolvedValue([makeCategory()]);
   useSessionStore.setState({ user: null, status: "anonymous" });
   useCartStore.setState({
     items: [],
@@ -61,17 +59,15 @@ beforeEach(() => {
 });
 
 describe("CatalogClient", () => {
-  it("renderiza todos los productos que devuelve la API", async () => {
-    mockCatalog([
-      makeProduct({ title: "Kind of Blue", price: 19990, finalPrice: 19990 }),
-      makeProduct({ title: "Blue Train", price: 24990, finalPrice: 24990 }),
-      makeProduct({ title: "Discovery", price: 32990, finalPrice: 32990 }),
+  it("renderiza los productos de la página recibida", () => {
+    renderCatalog([
+      makeProduct({ title: "Kind of Blue" }),
+      makeProduct({ title: "Blue Train" }),
+      makeProduct({ title: "Discovery" }),
     ]);
 
-    render(<CatalogClient />);
-
     expect(
-      await screen.findByRole("heading", { name: "Kind of Blue", level: 3 }),
+      screen.getByRole("heading", { name: "Kind of Blue", level: 3 }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Blue Train", level: 3 }),
@@ -79,76 +75,47 @@ describe("CatalogClient", () => {
     expect(
       screen.getByRole("heading", { name: "Discovery", level: 3 }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByText("No pudimos cargar el catálogo."),
-    ).not.toBeInTheDocument();
   });
 
-  it("filtra usados en oferta desde la URL", async () => {
-    searchParamsRef.current = new URLSearchParams("estado=usado&oferta=1");
-    mockCatalog([
-      makeProduct({
-        title: "Kind of Blue",
-        used: true,
-        discountPercent: 20,
-        price: 19990,
-        finalPrice: 15990,
-      }),
-      makeProduct({
-        title: "Blue Train",
-        used: true,
-        discountPercent: 0,
-        price: 24990,
-        finalPrice: 24990,
-      }),
-      makeProduct({
-        title: "Discovery",
-        used: false,
-        discountPercent: 15,
-        price: 32990,
-        finalPrice: 27990,
-      }),
-    ]);
-
-    render(<CatalogClient />);
+  it("muestra el estado vacío cuando la página no trae productos", () => {
+    renderCatalog([]);
 
     expect(
-      await screen.findByRole("heading", { name: "Kind of Blue", level: 3 }),
+      screen.getByText("No encontramos discos con esos filtros."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Blue Train", level: 3 }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "Discovery", level: 3 }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("ordena por precio de menor a mayor desde la URL", async () => {
-    searchParamsRef.current = new URLSearchParams("orden=precio-asc");
-    mockCatalog([
-      makeProduct({ title: "Caro", price: 30000, finalPrice: 30000 }),
-      makeProduct({ title: "Barato", price: 10000, finalPrice: 10000 }),
-      makeProduct({ title: "Medio", price: 20000, finalPrice: 20000 }),
-    ]);
-
-    render(<CatalogClient />);
-
-    const headings = await screen.findAllByRole("heading", { level: 3 });
-
-    expect(headings.map((heading) => heading.textContent)).toEqual([
-      "Barato",
-      "Medio",
-      "Caro",
-    ]);
-  });
-
-  it("muestra el error solo cuando la API falla", async () => {
-    vi.mocked(catalogApi.products).mockRejectedValue(new Error("sin conexión"));
-
-    render(<CatalogClient />);
-
-    expect(
-      await screen.findByText("No pudimos cargar el catálogo."),
+      screen.getByRole("button", { name: "Limpiar filtros" }),
     ).toBeInTheDocument();
+  });
+
+  it("actualiza la URL al filtrar por usados", async () => {
+    const user = userEvent.setup();
+    renderCatalog([makeProduct({ title: "Kind of Blue", used: true })]);
+
+    const [usedCheckbox] = screen.getAllByRole("checkbox", {
+      name: "Usados",
+    });
+
+    await user.click(usedCheckbox);
+
+    expect(replace).toHaveBeenCalledWith("/catalogo?estado=usado", {
+      scroll: false,
+    });
+  });
+
+  it("actualiza la URL al cambiar de página", async () => {
+    const user = userEvent.setup();
+    renderCatalog([makeProduct({ title: "Kind of Blue" })], {
+      size: 9,
+      totalElements: 12,
+      totalPages: 2,
+      last: false,
+    });
+
+    await user.click(screen.getByRole("button", { name: "2" }));
+
+    expect(replace).toHaveBeenCalledWith("/catalogo?pagina=2", {
+      scroll: false,
+    });
   });
 });

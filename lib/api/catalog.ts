@@ -9,7 +9,7 @@ import type {
 } from "@/lib/api/types";
 
 export interface ProductQuery {
-  category?: string;
+  category?: string | string[];
   q?: string;
   used?: boolean;
   onSale?: boolean;
@@ -19,10 +19,17 @@ export interface ProductQuery {
   sort?: string;
 }
 
-function queryString(params: Record<string, string | number | boolean | undefined>) {
+function queryString(params: Record<string, string | number | boolean | string[] | undefined>) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== "") search.set(key, String(value));
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item !== "") search.append(key, item);
+      }
+    } else if (value !== "") {
+      search.set(key, String(value));
+    }
   }
   const query = search.toString();
   return query ? `?${query}` : "";
