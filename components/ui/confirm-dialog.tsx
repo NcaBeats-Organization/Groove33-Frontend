@@ -1,7 +1,5 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,19 +35,13 @@ export function ConfirmDialog({
       }}
     >
       <DialogContent showCloseButton={!loading}>
-        <div className="flex items-start gap-3 pr-12">
-          <span className="grid size-10 shrink-0 place-items-center border-2 border-border bg-main">
-            <AlertTriangle className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <p className="mono-label text-muted-foreground">Confirmar acción</p>
-            <DialogTitle className="mt-2 text-2xl font-extrabold leading-tight tracking-[-0.04em]">
-              {title}
-            </DialogTitle>
-          </div>
+        <div className="pr-12">
+          <DialogTitle className="text-2xl font-extrabold leading-tight tracking-[-0.04em]">
+            {title}
+          </DialogTitle>
         </div>
 
-        <DialogDescription className="mt-5 text-sm leading-relaxed text-muted-foreground">
+        <DialogDescription className="mt-4 text-sm leading-relaxed text-muted-foreground">
           {description}
         </DialogDescription>
 
