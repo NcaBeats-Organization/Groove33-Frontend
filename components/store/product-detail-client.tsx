@@ -55,11 +55,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </p>
             {discount > 0 ? (
               <>
-                <p className="mono-label text-muted-foreground line-through">
+                <p className="text-sm font-semibold text-muted-foreground line-through">
                   {formatCLP(originalPrice)}
                 </p>
                 <span
-                  className="inline-flex h-7 items-center border-2 border-border bg-main px-2 text-sm font-semibold leading-none"
+                  className="inline-flex h-8 items-center border-2 border-border bg-main px-2.5 text-base font-semibold leading-none"
                   aria-label={`${discount}% de descuento`}
                 >
                   -{discount}%
