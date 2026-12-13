@@ -84,11 +84,11 @@ export function AddToCartButton({
   return (
     <Button
       type="button"
-      variant="noShadow"
+      variant="default"
       onClick={handleClick}
       disabled={soldOut || maxed || busy}
       className={cn(
-        "h-auto border border-border bg-foreground px-4 py-2.5 text-sm font-semibold text-background hover:bg-[#2a2a2a] disabled:bg-[#8a857b] disabled:text-[#efeae0]",
+        "h-auto bg-foreground px-4 py-2.5 text-sm font-semibold text-background hover:bg-[#2a2a2a] disabled:bg-[#8a857b] disabled:text-[#efeae0]",
         className,
       )}
     >

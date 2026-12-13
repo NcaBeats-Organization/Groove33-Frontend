@@ -904,7 +904,7 @@ function ProductsTable({
           <p className="font-heading text-lg">Productos</p>
           <p className="text-sm text-muted-foreground">{products.length} discos en el catálogo</p>
         </div>
-        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
+        <Button type="button" variant="default" onClick={onNew} className="h-auto px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
           <Plus className="size-4" /> Nuevo producto
         </Button>
       </div>
@@ -983,7 +983,7 @@ function UsersTable({
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-heading text-lg">Usuarios</p>
-        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
+        <Button type="button" variant="default" onClick={onNew} className="h-auto px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
           <Plus className="size-4" /> Nuevo usuario
         </Button>
       </div>
@@ -1057,7 +1057,7 @@ function BlogsTable({
     <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="font-heading text-lg">Blogs</p>
-        <Button type="button" variant="noShadow" onClick={onNew} className="h-auto border-2 border-border bg-main px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
+        <Button type="button" variant="default" onClick={onNew} className="h-auto px-4 py-2.5 text-sm font-bold hover:cursor-pointer">
           <Plus className="size-4" /> Nuevo blog
         </Button>
       </div>

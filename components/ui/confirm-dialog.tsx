@@ -48,10 +48,10 @@ export function ConfirmDialog({
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Button
             type="button"
-            variant="noShadow"
+            variant="default"
             disabled={loading}
             onClick={onConfirm}
-            className="h-auto w-full bg-main px-5 py-3 text-sm font-bold sm:w-auto"
+            className="h-auto w-full px-5 py-3 text-sm font-bold sm:w-auto"
           >
             {loading ? "Procesando…" : confirmLabel}
           </Button>

@@ -161,9 +161,9 @@ export function CredentialsDialog({
             <div className="flex flex-wrap gap-3">
               <Button
                 type="submit"
-                variant="noShadow"
+                variant="default"
                 disabled={form.formState.isSubmitting}
-                className="h-auto bg-main px-5 py-3 text-sm font-bold"
+                className="h-auto px-5 py-3 text-sm font-bold"
               >
                 {form.formState.isSubmitting ? "Guardando…" : "Guardar credenciales"}
               </Button>

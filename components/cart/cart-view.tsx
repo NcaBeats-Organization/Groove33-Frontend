@@ -72,8 +72,8 @@ export function CartView() {
         <Link
           href="/catalogo"
           className={cn(
-            buttonVariants({ variant: "noShadow" }),
-            "h-auto border border-border bg-main px-6 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+            buttonVariants({ variant: "default" }),
+            "h-auto px-6 py-3.5 font-bold",
           )}
         >
           Ir al catálogo
@@ -226,8 +226,8 @@ export function CartView() {
           <Link
             href="/pago"
             className={cn(
-              buttonVariants({ variant: "noShadow" }),
-              "h-auto justify-center border border-border bg-main px-4 py-3.5 font-bold text-main-foreground shadow-[4px_4px_0_#111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none",
+              buttonVariants({ variant: "default" }),
+              "h-auto justify-center px-4 py-3.5 font-bold",
             )}
           >
             Ir al pago

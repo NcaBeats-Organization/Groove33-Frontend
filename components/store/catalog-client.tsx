@@ -509,8 +509,8 @@ export function CatalogClient() {
             </p>
             <Button
               type="button"
-              variant="noShadow"
-              className="h-auto border border-border bg-main px-5 py-3 font-bold"
+              variant="default"
+              className="h-auto px-5 py-3 font-bold"
               onClick={clearFilters}
             >
               Limpiar filtros

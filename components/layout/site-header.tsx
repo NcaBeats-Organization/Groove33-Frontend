@@ -86,7 +86,10 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/carrito"
-            className="flex min-w-[128px] items-center justify-center gap-2 border border-border bg-main px-3 py-2.5 text-sm font-bold text-main-foreground shadow-[4px_4px_0_#111] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none md:min-w-[148px] md:px-4"
+            className={cn(
+              buttonVariants({ variant: "default" }),
+              "min-w-[128px] gap-2 px-3 py-2.5 md:min-w-[148px] md:px-4",
+            )}
           >
             <ShoppingBag className="size-4" aria-hidden />
             {cartLabel}

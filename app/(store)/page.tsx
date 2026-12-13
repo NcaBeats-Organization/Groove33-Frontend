@@ -98,8 +98,8 @@ export default async function HomePage() {
                 <Link
                   href="#novedades"
                   className={cn(
-                    buttonVariants({ variant: "noShadow" }),
-                    "h-auto border border-border bg-foreground px-7 py-4 text-base font-semibold text-background hover:bg-[#2a2a2a]",
+                    buttonVariants({ variant: "default" }),
+                    "h-auto bg-foreground px-7 py-4 text-base font-semibold text-background hover:bg-[#2a2a2a]",
                   )}
                 >
                   Ver novedades
