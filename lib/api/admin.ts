@@ -1,4 +1,6 @@
+import { invalidateStoreTags } from "@/lib/actions/invalidate-store";
 import { apiFetch, jsonBody } from "@/lib/api/client";
+import { STORE_TAGS, type StoreTag } from "@/lib/cache/tags";
 import type {
   AdminUser,
   Blog,
@@ -72,6 +74,27 @@ export interface AdminVendorPayload {
   active: boolean;
 }
 
+const PRODUCT_TAGS: StoreTag[] = [
+  STORE_TAGS.products,
+  STORE_TAGS.categories,
+];
+const BLOG_TAGS: StoreTag[] = [STORE_TAGS.blogs];
+
+async function invalidateAfter<T>(
+  request: Promise<T>,
+  tags: StoreTag[],
+): Promise<T> {
+  const result = await request;
+  try {
+    await invalidateStoreTags(tags);
+  } catch (error) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("No se pudo invalidar el cache del storefront.", error);
+    }
+  }
+  return result;
+}
+
 export const adminApi = {
   dashboard: (days = 28) =>
     apiFetch<Dashboard>(`/api/v1/admin/dashboard?days=${days}`),
@@ -82,17 +105,26 @@ export const adminApi = {
   products: (page = 0, size = 20) =>
     apiFetch<PageResponse<ProductSummary>>(`/api/v1/admin/products?page=${page}&size=${size}`),
   createProduct: (payload: ProductPayload) =>
-    apiFetch<ProductDetail>("/api/v1/admin/products", {
-      method: "POST",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<ProductDetail>("/api/v1/admin/products", {
+        method: "POST",
+        body: jsonBody(payload),
+      }),
+      PRODUCT_TAGS,
+    ),
   updateProduct: (id: number, payload: ProductPayload) =>
-    apiFetch<ProductDetail>(`/api/v1/admin/products/${id}`, {
-      method: "PUT",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<ProductDetail>(`/api/v1/admin/products/${id}`, {
+        method: "PUT",
+        body: jsonBody(payload),
+      }),
+      PRODUCT_TAGS,
+    ),
   deleteProduct: (id: number) =>
-    apiFetch<void>(`/api/v1/admin/products/${id}`, { method: "DELETE" }),
+    invalidateAfter(
+      apiFetch<void>(`/api/v1/admin/products/${id}`, { method: "DELETE" }),
+      PRODUCT_TAGS,
+    ),
   users: (q = "", page = 0, size = 20) =>
     apiFetch<PageResponse<AdminUser>>(
       `/api/v1/admin/users?q=${encodeURIComponent(q)}&page=${page}&size=${size}`,
@@ -108,34 +140,52 @@ export const adminApi = {
       body: jsonBody(payload),
     }),
   createVendor: (payload: AdminVendorPayload) =>
-    apiFetch<AdminUser>("/api/v1/admin/vendors", {
-      method: "POST",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<AdminUser>("/api/v1/admin/vendors", {
+        method: "POST",
+        body: jsonBody(payload),
+      }),
+      PRODUCT_TAGS,
+    ),
   updateVendor: (id: number, payload: AdminVendorPayload) =>
-    apiFetch<AdminUser>(`/api/v1/admin/vendors/${id}`, {
-      method: "PUT",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<AdminUser>(`/api/v1/admin/vendors/${id}`, {
+        method: "PUT",
+        body: jsonBody(payload),
+      }),
+      PRODUCT_TAGS,
+    ),
   deleteUser: (id: number) =>
-    apiFetch<void>(`/api/v1/admin/users/${id}`, { method: "DELETE" }),
+    invalidateAfter(
+      apiFetch<void>(`/api/v1/admin/users/${id}`, { method: "DELETE" }),
+      PRODUCT_TAGS,
+    ),
   blogs: (q = "", page = 0, size = 20) =>
     apiFetch<PageResponse<BlogSummary>>(
       `/api/v1/admin/blogs?q=${encodeURIComponent(q)}&page=${page}&size=${size}`,
     ),
   blog: (id: number) => apiFetch<Blog>(`/api/v1/admin/blogs/${id}`),
   createBlog: (payload: BlogPayload) =>
-    apiFetch<Blog>("/api/v1/admin/blogs", {
-      method: "POST",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<Blog>("/api/v1/admin/blogs", {
+        method: "POST",
+        body: jsonBody(payload),
+      }),
+      BLOG_TAGS,
+    ),
   updateBlog: (id: number, payload: BlogPayload) =>
-    apiFetch<Blog>(`/api/v1/admin/blogs/${id}`, {
-      method: "PUT",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<Blog>(`/api/v1/admin/blogs/${id}`, {
+        method: "PUT",
+        body: jsonBody(payload),
+      }),
+      BLOG_TAGS,
+    ),
   deleteBlog: (id: number) =>
-    apiFetch<void>(`/api/v1/admin/blogs/${id}`, { method: "DELETE" }),
+    invalidateAfter(
+      apiFetch<void>(`/api/v1/admin/blogs/${id}`, { method: "DELETE" }),
+      BLOG_TAGS,
+    ),
 };
 
 export const vendorApi = {
@@ -146,17 +196,26 @@ export const vendorApi = {
       `/api/v1/vendor/products?q=${encodeURIComponent(q)}&page=${page}&size=${size}`,
     ),
   createProduct: (payload: ProductPayload) =>
-    apiFetch<ProductDetail>("/api/v1/vendor/products", {
-      method: "POST",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<ProductDetail>("/api/v1/vendor/products", {
+        method: "POST",
+        body: jsonBody(payload),
+      }),
+      PRODUCT_TAGS,
+    ),
   updateProduct: (id: number, payload: ProductPayload) =>
-    apiFetch<ProductDetail>(`/api/v1/vendor/products/${id}`, {
-      method: "PUT",
-      body: jsonBody(payload),
-    }),
+    invalidateAfter(
+      apiFetch<ProductDetail>(`/api/v1/vendor/products/${id}`, {
+        method: "PUT",
+        body: jsonBody(payload),
+      }),
+      PRODUCT_TAGS,
+    ),
   deleteProduct: (id: number) =>
-    apiFetch<void>(`/api/v1/vendor/products/${id}`, { method: "DELETE" }),
+    invalidateAfter(
+      apiFetch<void>(`/api/v1/vendor/products/${id}`, { method: "DELETE" }),
+      PRODUCT_TAGS,
+    ),
   orders: (page = 0, size = 20) =>
     apiFetch<PageResponse<VendorOrder>>(`/api/v1/vendor/orders?page=${page}&size=${size}`),
   order: (orderNumber: string) =>

@@ -14,6 +14,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { getBlogCached, getBlogsCached } from "@/lib/api/catalog-cache";
+import { ApiError } from "@/lib/api/client";
 import { toArticle } from "@/lib/api/mappers";
 import type { Blog } from "@/lib/api/types";
 
@@ -42,8 +43,9 @@ export default async function ArticlePage({
   let blog: Blog;
   try {
     blog = await getBlogCached(slug);
-  } catch {
-    notFound();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
   }
   const article = toArticle(blog);
 

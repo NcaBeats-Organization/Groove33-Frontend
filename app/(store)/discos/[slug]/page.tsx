@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getProductCached, getProductsCached } from "@/lib/api/catalog-cache";
+import { ApiError } from "@/lib/api/client";
 import { toProduct } from "@/lib/api/mappers";
 import { formatCLP } from "@/lib/format";
 import { conditionWithLabel } from "@/lib/product-condition";
@@ -47,8 +48,9 @@ export default async function ProductPage({
   let detail;
   try {
     detail = await getProductCached(slug);
-  } catch {
-    notFound();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
   }
   const product = toProduct(detail);
 

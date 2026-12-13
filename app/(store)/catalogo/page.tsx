@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 
 import { Container } from "@/components/layout/container";
+import { CatalogHeader } from "@/components/store/catalog/catalog-header";
 import { CatalogSkeleton } from "@/components/ui/skeletons";
 import { CatalogResults } from "./catalog-results";
 import type { CatalogSearchParams } from "@/lib/catalog/search-params";
@@ -23,12 +24,7 @@ export default async function CatalogPage({
 
   return (
     <Container>
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 pb-6 pt-12 md:px-8">
-        <div>
-          <p className="mono-label text-muted-foreground">Bodega completa</p>
-          <h1 className="display-title mt-3">Catálogo</h1>
-        </div>
-      </header>
+      <CatalogHeader />
 
       <Suspense fallback={<CatalogSkeleton />}>
         <CatalogResults searchParams={searchParams} />

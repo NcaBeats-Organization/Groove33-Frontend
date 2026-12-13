@@ -36,8 +36,10 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 - `/mi-cuenta` muestra pedidos, direcciones y preferencias.
 - `/mi-cuenta/pedidos/[orderNumber]` muestra el seguimiento con historial y se
   actualiza cada 10 segundos.
-- `/catalogo` consume el catálogo real. `/categorias` redirige a `/#categorias` y
-  `/categorias/:slug` a `/catalogo?genero=:slug`.
+- `/catalogo` resuelve filtros, orden y paginación en el servidor. `/categorias`
+  redirige a `/#categorias` y `/categorias/:slug` a `/catalogo?genero=:slug`.
+- El catálogo, los blogs y las categorías usan cache con tags; las mutaciones de
+  admin/vendedor invalidan esos tags para no esperar el TTL.
 - `/admin` y `/vendedor` usan el dashboard neobrutalist con datos del backend.
 - En `/admin` y `/vendedor` se puede abrir el detalle de un pedido desde la
   tabla o desde pedidos recientes. El vendedor solo ve sus propios ítems y no
@@ -65,8 +67,9 @@ pnpm build
 ```
 
 Los tests usan Vitest, React Testing Library y jsdom. Cubren catálogo
-(renderizado, filtros, orden y error), privacidad del detalle de pedidos para
-admin/vendedor, agregar al carrito y el enlace de Google OAuth.
+(renderizado, mapeo de filtros y paginación server-side), invalidación de cache,
+privacidad del detalle de pedidos para admin/vendedor, agregar al carrito, el
+enlace de Google OAuth y la UI de error de rutas.
 
 ## Despliegue
 
@@ -84,7 +87,8 @@ NEXT_PUBLIC_API_URL=https://<TU_BACKEND>.onrender.com
 ```
 
 Sin barra final. Se inyecta en **build time**, así que después de cambiarla hay
-que redeployar. El backend debe tener ese dominio de Vercel en
+que redeployar. El build falla si la variable falta, no es una URL absoluta o
+apunta a localhost en producción. El backend debe tener ese dominio de Vercel en
 `APP_CORS_ALLOWED_ORIGINS`.
 
 La guía completa de Neon + Render + Vercel está en el `DEPLOY.md` del repo del

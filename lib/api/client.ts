@@ -1,5 +1,6 @@
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ?? "http://localhost:8080";
+import { API_URL } from "@/lib/api/config";
+
+export { API_URL };
 
 export class ApiError extends Error {
   status: number;

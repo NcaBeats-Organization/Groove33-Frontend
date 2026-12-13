@@ -110,6 +110,83 @@ export function BlogsSkeleton() {
   );
 }
 
+export function ProductDetailSkeleton() {
+  return (
+    <Container>
+      <div className="border-b border-border px-6 py-4 md:px-8">
+        <Skeleton className="h-4 w-64" />
+      </div>
+      <div className="grid lg:grid-cols-[1.05fr_1fr]">
+        <div className="border-b border-border p-6 md:p-8 lg:border-b-0 lg:border-r">
+          <div className="mx-auto max-w-[560px]">
+            <Skeleton className="aspect-square w-full" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-7 p-6 md:p-8 lg:p-10">
+          <div className="space-y-3">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-16 w-4/5" />
+            <Skeleton className="h-6 w-1/2" />
+          </div>
+          <div className="space-y-3 border-y border-border py-5">
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-4 w-56" />
+            <Skeleton className="h-16 w-full" />
+          </div>
+          <div className="flex gap-3">
+            <Skeleton className="h-12 w-32" />
+            <Skeleton className="h-12 flex-1" />
+          </div>
+          <div className="space-y-3 border-t border-border pt-5">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-5 w-full" />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-border px-6 py-10 md:px-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+        <div className="grid border border-border sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div key={index} className="border-b border-r border-border p-5">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="mt-2 h-5 w-28" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+export function BlogDetailSkeleton() {
+  return (
+    <Container>
+      <div className="border-b border-border px-6 py-4 md:px-8">
+        <Skeleton className="h-4 w-40" />
+      </div>
+      <div className="mx-auto flex max-w-4xl flex-col gap-5 px-6 pb-8 pt-10 md:px-8">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-16 w-4/5" />
+        <Skeleton className="h-6 w-full" />
+        <Skeleton className="h-4 w-32" />
+      </div>
+      <div className="px-6 md:px-8">
+        <Skeleton className="aspect-[21/9] w-full" />
+      </div>
+      <div className="mx-auto grid max-w-3xl gap-4 px-6 py-12 md:px-8">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <Skeleton key={index} className="h-5 w-full" />
+        ))}
+        <Skeleton className="h-5 w-2/3" />
+      </div>
+    </Container>
+  );
+}
+
 export function CartSkeleton() {
   return (
     <div className="grid lg:grid-cols-[1fr_380px]">

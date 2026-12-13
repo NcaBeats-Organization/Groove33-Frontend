@@ -1,4 +1,5 @@
 import { apiFetch, jsonBody } from "@/lib/api/client";
+import { resolveApiUrl } from "@/lib/api/config";
 import type { ApiUser } from "@/lib/api/types";
 
 export interface LoginPayload {
@@ -69,5 +70,9 @@ export const authApi = {
 };
 
 export function googleOAuthUrl() {
-  return `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/oauth2/authorization/google`;
+  const apiUrl = resolveApiUrl(
+    process.env.NEXT_PUBLIC_API_URL,
+    process.env.NODE_ENV,
+  );
+  return `${apiUrl}/oauth2/authorization/google`;
 }
