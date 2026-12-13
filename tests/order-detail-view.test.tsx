@@ -2,13 +2,13 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { OrderDetailView } from "@/components/dashboard/order-detail-view";
-import { makeAdminOrder, makeVendorOrder } from "./fixtures";
+import { makeFullOrder, makeVendorScopedOrder } from "./fixtures";
 
 describe("OrderDetailView", () => {
   it("muestra al admin los datos del cliente y todos los ítems", () => {
     render(
       <OrderDetailView
-        order={makeAdminOrder()}
+        order={makeFullOrder()}
         role="ADMIN"
         backLabel="Volver a Pedidos"
         onBack={vi.fn()}
@@ -24,10 +24,10 @@ describe("OrderDetailView", () => {
     expect(screen.getByText("Dejar en conserjería")).toBeInTheDocument();
   });
 
-  it("oculta al vendedor los datos personales y los ítems ajenos", () => {
+  it("muestra al vendedor solo los datos de su DTO", () => {
     render(
       <OrderDetailView
-        order={makeVendorOrder()}
+        order={makeVendorScopedOrder()}
         role="VENDEDOR"
         backLabel="Volver a Pedidos"
         onBack={vi.fn()}

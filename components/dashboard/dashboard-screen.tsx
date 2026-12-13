@@ -470,12 +470,21 @@ export function DashboardScreen({ role }: { role: "VENDEDOR" | "ADMIN" }) {
           ) : null}
 
           {detailView?.kind === "order" ? (
-            <OrderDetailView
-              order={detailView.order}
-              role={role}
-              backLabel={detailView.from === "overview" ? "Volver al Resumen" : "Volver a Pedidos"}
-              onBack={() => setDetailView(null)}
-            />
+            role === "VENDEDOR" && isVendorOrder(detailView.order) ? (
+              <OrderDetailView
+                role="VENDEDOR"
+                order={detailView.order}
+                backLabel={detailView.from === "overview" ? "Volver al Resumen" : "Volver a Pedidos"}
+                onBack={() => setDetailView(null)}
+              />
+            ) : role === "ADMIN" && !isVendorOrder(detailView.order) ? (
+              <OrderDetailView
+                role="ADMIN"
+                order={detailView.order}
+                backLabel={detailView.from === "overview" ? "Volver al Resumen" : "Volver a Pedidos"}
+                onBack={() => setDetailView(null)}
+              />
+            ) : null
           ) : null}
 
           {!detailView && page === "overview" && dashboard ? (

@@ -116,7 +116,7 @@ const statusHistory: Order["statusHistory"] = [
   },
 ];
 
-export function makeAdminOrder(overrides: Partial<Order> = {}): Order {
+export function makeFullOrder(overrides: Partial<Order> = {}): Order {
   return {
     id: 10,
     userId: 5,
@@ -158,7 +158,7 @@ const vendorItem: VendorOrderItem = {
   subtotal: 19990,
 };
 
-export function makeVendorOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
+export function makeVendorScopedOrder(overrides: Partial<VendorOrder> = {}): VendorOrder {
   return {
     orderNumber: "G33-1042",
     status: "SHIPPED",

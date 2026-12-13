@@ -18,18 +18,46 @@ import { conditionWithLabel } from "@/lib/product-condition";
 type DetailOrder = Order | VendorOrder;
 type DetailOrderItem = Order["items"][number] | VendorOrder["items"][number];
 
-function isVendorOrder(order: DetailOrder): order is VendorOrder {
-  return "vendorSubtotal" in order;
+export type OrderDetailViewProps = {
+  backLabel: string;
+  onBack: () => void;
+} & (
+  | {
+      role: "ADMIN";
+      order: Order;
+    }
+  | {
+      role: "VENDEDOR";
+      order: VendorOrder;
+    }
+);
+
+export function OrderDetailView(props: OrderDetailViewProps) {
+  if (props.role === "ADMIN") {
+    return (
+      <AdminOrderDetail
+        order={props.order}
+        backLabel={props.backLabel}
+        onBack={props.onBack}
+      />
+    );
+  }
+
+  return (
+    <VendorOrderDetail
+      order={props.order}
+      backLabel={props.backLabel}
+      onBack={props.onBack}
+    />
+  );
 }
 
-export function OrderDetailView({
+function AdminOrderDetail({
   order,
-  role,
   backLabel,
   onBack,
 }: {
-  order: DetailOrder;
-  role: "ADMIN" | "VENDEDOR";
+  order: Order;
   backLabel: string;
   onBack: () => void;
 }) {
@@ -38,45 +66,68 @@ export function OrderDetailView({
       <DetailToolbar backLabel={backLabel} onBack={onBack} />
 
       <OrderHeader order={order} />
+      <AdminMetrics order={order} />
 
-      {role === "ADMIN" && !isVendorOrder(order) ? (
-        <AdminMetrics order={order} />
-      ) : isVendorOrder(order) ? (
-        <VendorMetrics order={order} />
-      ) : null}
-
-      {role === "ADMIN" && !isVendorOrder(order) ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          <CustomerPanel order={order} />
-          <PaymentPanel order={order} />
-        </div>
-      ) : null}
+      <div className="grid gap-4 xl:grid-cols-2">
+        <CustomerPanel order={order} />
+        <PaymentPanel order={order} />
+      </div>
 
       <DetailPanel
         title="Productos"
-        subtitle={
-          role === "VENDEDOR"
-            ? "Solo los discos que te corresponden en este pedido"
-            : "Todos los discos incluidos en el pedido"
-        }
+        subtitle="Todos los discos incluidos en el pedido"
       >
-        <OrderItemsTable
-          items={order.items}
-          showSeller={role === "ADMIN" && !isVendorOrder(order)}
-        />
+        <OrderItemsTable items={order.items} showSeller />
       </DetailPanel>
 
-      <DetailPanel title="Historial de estados" subtitle="Últimos movimientos del pedido">
+      <DetailPanel
+        title="Historial de estados"
+        subtitle="Últimos movimientos del pedido"
+      >
         <OrderStatusHistory order={order} />
       </DetailPanel>
 
-      {role === "ADMIN" && !isVendorOrder(order) ? (
-        <DetailPanel title="Notas del cliente" subtitle="Indicaciones para la entrega">
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            {order.notes || "Sin notas."}
-          </p>
-        </DetailPanel>
-      ) : null}
+      <DetailPanel
+        title="Notas del cliente"
+        subtitle="Indicaciones para la entrega"
+      >
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {order.notes || "Sin notas."}
+        </p>
+      </DetailPanel>
+    </div>
+  );
+}
+
+function VendorOrderDetail({
+  order,
+  backLabel,
+  onBack,
+}: {
+  order: VendorOrder;
+  backLabel: string;
+  onBack: () => void;
+}) {
+  return (
+    <div className="grid gap-5">
+      <DetailToolbar backLabel={backLabel} onBack={onBack} />
+
+      <OrderHeader order={order} />
+      <VendorMetrics order={order} />
+
+      <DetailPanel
+        title="Productos"
+        subtitle="Solo los discos que te corresponden en este pedido"
+      >
+        <OrderItemsTable items={order.items} showSeller={false} />
+      </DetailPanel>
+
+      <DetailPanel
+        title="Historial de estados"
+        subtitle="Últimos movimientos del pedido"
+      >
+        <OrderStatusHistory order={order} />
+      </DetailPanel>
     </div>
   );
 }
