@@ -62,4 +62,26 @@ describe("LoginForm", () => {
       "https://api.test/oauth2/authorization/google",
     );
   });
+
+  it("no muestra el error de Google sin ?error=oauth", () => {
+    render(<LoginForm />);
+
+    expect(
+      screen.queryByText(
+        /No pudimos completar el inicio de sesión con Google/i,
+      ),
+    ).not.toBeInTheDocument();
+  });
+
+  it("muestra el error de Google con ?error=oauth", async () => {
+    window.history.pushState({}, "", "/ingresar?error=oauth");
+
+    render(<LoginForm />);
+
+    expect(
+      await screen.findByText(
+        /No pudimos completar el inicio de sesión con Google/i,
+      ),
+    ).toBeInTheDocument();
+  });
 });
