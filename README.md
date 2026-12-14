@@ -33,6 +33,10 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 - Modal neobrutalist de acceso requerido al intentar agregar sin sesión.
 - Si el usuario inicia sesión, el disco pendiente se agrega automáticamente.
 - Checkout crea el pedido en el backend y redirige a Fintoc.
+- La redirección del navegador no confirma el pago: Fintoc avisa por webhook al
+  backend y el frontend consulta el pedido por polling.
+- `/pago/exitoso` consulta el pedido cada 2,5 s (máximo 12 intentos) hasta que
+  el pago deja de estar `PENDING`; `/pago/fallido` muestra el reintento.
 - El costo de envío se consulta al backend (`/api/v1/shipping/quote`), no se
   duplica en el frontend.
 - `/mi-cuenta` muestra pedidos, direcciones y preferencias.
