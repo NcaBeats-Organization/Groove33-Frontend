@@ -30,9 +30,10 @@ import {
 import { accountApi } from "@/lib/api/account";
 import { ApiError } from "@/lib/api/client";
 import { ordersApi } from "@/lib/api/orders";
-import type { Comuna, Region } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
+import { useComunas } from "@/lib/hooks/use-comunas";
 import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
+import { useRegions } from "@/lib/hooks/use-regions";
 import { useShippingQuote } from "@/lib/hooks/use-shipping-quote";
 import { site } from "@/lib/site";
 import { selectSubtotal, selectTotalItems, useCartStore } from "@/lib/stores/cart-store";
@@ -48,8 +49,6 @@ export function CheckoutForm() {
   const hydrated = useCartStore((state) => state.hydrated);
   const subtotal = useCartStore(selectSubtotal);
   const totalItems = useCartStore(selectTotalItems);
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const showSkeleton = useDelayedLoading(!hydrated || status === "loading");
 
@@ -68,11 +67,12 @@ export function CheckoutForm() {
   });
 
   const regionId = useWatch({ control: form.control, name: "shippingRegionId" });
+  const regions = useRegions(status === "authenticated");
+  const comunas = useComunas(regionId);
   const quote = useShippingQuote(subtotal);
   const total = subtotal + (quote?.cost ?? 0);
 
   useEffect(() => {
-    void accountApi.regions().then(setRegions).catch(() => setRegions([]));
     void accountApi
       .addresses()
       .then((addresses) => {
@@ -90,26 +90,6 @@ export function CheckoutForm() {
       })
       .catch(() => undefined);
   }, [form, user?.name]);
-
-  useEffect(() => {
-    if (!regionId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setComunas([]);
-      return;
-    }
-    let active = true;
-    void accountApi
-      .comunas(regionId)
-      .then((items) => {
-        if (active) setComunas(items);
-      })
-      .catch(() => {
-        if (active) setComunas([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [regionId]);
 
   async function onSubmit(values: CheckoutValues) {
     setFormError("");
@@ -251,7 +231,7 @@ export function CheckoutForm() {
                     <Select
                       key={`region-${field.value}-${regions.length}`}
                       items={regions.map((region) => ({ value: String(region.id), label: region.name }))}
-                      value={field.value ? String(field.value) : undefined}
+                      value={field.value ? String(field.value) : ""}
                       onValueChange={(value) => {
                         field.onChange(Number(value));
                         form.setValue("shippingComunaId", 0);
@@ -283,7 +263,7 @@ export function CheckoutForm() {
                     <Select
                       key={`comuna-${field.value}-${comunas.length}`}
                       items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))}
-                      value={field.value ? String(field.value) : undefined}
+                      value={field.value ? String(field.value) : ""}
                       onValueChange={(value) => field.onChange(Number(value))}
                     >
                       <FormControl>

@@ -156,6 +156,8 @@ export interface Order {
   paymentRedirectUrl: string | null;
 }
 
+export type AdminOrder = Omit<Order, "paymentRedirectUrl">;
+
 export interface VendorOrderItem {
   productId: number;
   slug: string;
@@ -269,7 +271,7 @@ interface DashboardBase {
 }
 
 export interface Dashboard extends DashboardBase {
-  recentOrders: Order[];
+  recentOrders: AdminOrder[];
 }
 
 export interface VendorDashboard extends DashboardBase {

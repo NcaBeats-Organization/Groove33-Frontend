@@ -32,14 +32,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { accountApi } from "@/lib/api/account";
 import {
   adminApi,
   type AdminClientPayload,
   type AdminVendorPayload,
 } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
-import type { AdminUser, Comuna, Region } from "@/lib/api/types";
+import type { AdminUser } from "@/lib/api/types";
+import { useComunas } from "@/lib/hooks/use-comunas";
+import { useRegions } from "@/lib/hooks/use-regions";
 import { site } from "@/lib/site";
 import { adminUserFormSchema, type AdminUserFormValues } from "@/lib/validation/dashboard";
 import { cn } from "@/lib/utils";
@@ -55,8 +56,6 @@ export function UserDialog({
   user?: AdminUser | null;
   onSaved: () => void;
 }) {
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const form = useForm<AdminUserFormValues>({
     resolver: zodResolver(adminUserFormSchema),
@@ -65,34 +64,15 @@ export function UserDialog({
   });
   const regionId = useWatch({ control: form.control, name: "regionId" });
   const isVendor = useWatch({ control: form.control, name: "isVendor" });
+  const regions = useRegions(open);
+  const comunas = useComunas(regionId);
 
   useEffect(() => {
     if (!open) return;
     form.reset(defaults(user));
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFormError("");
-    void accountApi.regions().then(setRegions).catch(() => setRegions([]));
   }, [open, user, form]);
-
-  useEffect(() => {
-    if (!regionId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setComunas([]);
-      return;
-    }
-    let active = true;
-    void accountApi
-      .comunas(regionId)
-      .then((items) => {
-        if (active) setComunas(items);
-      })
-      .catch(() => {
-        if (active) setComunas([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [regionId]);
 
   async function onSubmit(values: AdminUserFormValues) {
     setFormError("");
@@ -212,7 +192,7 @@ export function UserDialog({
               )}
               <FormField control={form.control} name="regionId" render={({ field }) => (
                 <FormItem><FieldLabel label="Región" required={!isVendor} optional={isVendor} />
-                  <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
+                  <Select key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : ""} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
                     <FormControl><SelectTrigger><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
                     <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
                   </Select><FormMessage />
@@ -220,7 +200,7 @@ export function UserDialog({
               )} />
               <FormField control={form.control} name="comunaId" render={({ field }) => (
                 <FormItem><FieldLabel label="Comuna" required={!isVendor} optional={isVendor} />
-                  <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
+                  <Select key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
                     <FormControl><SelectTrigger><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
                     <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
                   </Select><FormMessage />

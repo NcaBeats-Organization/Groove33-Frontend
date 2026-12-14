@@ -1,13 +1,13 @@
 import { cacheLife, cacheTag } from "next/cache";
 
-import { catalogApi, type ProductQuery } from "@/lib/api/catalog";
+import {
+  catalogApi,
+  type BlogQuery,
+  type ProductQuery,
+} from "@/lib/api/catalog";
 import { STORE_TAGS } from "@/lib/cache/tags";
 
-export interface BlogQuery {
-  q?: string;
-  page?: number;
-  size?: number;
-}
+export type { BlogQuery };
 
 const PUBLIC_FETCH: RequestInit = { credentials: "omit" };
 

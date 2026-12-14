@@ -2,11 +2,11 @@ import { invalidateStoreTags } from "@/lib/actions/invalidate-store";
 import { apiFetch, jsonBody } from "@/lib/api/client";
 import { STORE_TAGS, type StoreTag } from "@/lib/cache/tags";
 import type {
+  AdminOrder,
   AdminUser,
   Blog,
   BlogSummary,
   Dashboard,
-  Order,
   PageResponse,
   ProductDetail,
   ProductSummary,
@@ -99,9 +99,11 @@ export const adminApi = {
   dashboard: (days = 28) =>
     apiFetch<Dashboard>(`/api/v1/admin/dashboard?days=${days}`),
   orders: (page = 0, size = 20) =>
-    apiFetch<PageResponse<Order>>(`/api/v1/admin/orders?page=${page}&size=${size}`),
+    apiFetch<PageResponse<AdminOrder>>(`/api/v1/admin/orders?page=${page}&size=${size}`),
   order: (orderNumber: string) =>
-    apiFetch<Order>(`/api/v1/admin/orders/${encodeURIComponent(orderNumber)}`),
+    apiFetch<AdminOrder>(
+      `/api/v1/admin/orders/${encodeURIComponent(orderNumber)}`,
+    ),
   products: (page = 0, size = 20) =>
     apiFetch<PageResponse<ProductSummary>>(`/api/v1/admin/products?page=${page}&size=${size}`),
   createProduct: (payload: ProductPayload) =>

@@ -17,6 +17,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { useDelayedLoading } from "@/lib/hooks/use-delayed-loading";
 import {
   isPaidOrderStatus,
+  isTerminalOrderStatus,
   ORDER_STATUS_LABELS,
   orderStatusBadgeClass,
 } from "@/lib/orders/status";
@@ -29,17 +30,31 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
 
   useEffect(() => {
     let active = true;
+    let terminal = false;
+    let timer: number | undefined;
+
+    const stop = () => {
+      terminal = true;
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
 
     const load = async () => {
       try {
         const result = await ordersApi.byNumber(orderNumber);
-        if (active) {
-          setOrder(result);
-          setError("");
-        }
+        if (!active) return;
+        setOrder(result);
+        setError("");
+        if (isTerminalOrderStatus(result.status)) stop();
       } catch (cause) {
         if (!active) return;
-        if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) {
+        if (
+          cause instanceof ApiError &&
+          (cause.status === 401 || cause.status === 403)
+        ) {
+          stop();
           router.replace(`/ingresar?next=/mi-cuenta/pedidos/${orderNumber}`);
           return;
         }
@@ -47,11 +62,14 @@ export function OrderTrackingScreen({ orderNumber }: { orderNumber: string }) {
       }
     };
 
-    void load();
-    const timer = window.setInterval(load, 10_000);
+    void load().then(() => {
+      if (!active || terminal) return;
+      timer = window.setInterval(load, 10_000);
+    });
+
     return () => {
       active = false;
-      window.clearInterval(timer);
+      if (timer !== undefined) window.clearInterval(timer);
     };
   }, [orderNumber, router]);
 

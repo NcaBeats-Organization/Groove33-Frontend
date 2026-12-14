@@ -1,7 +1,7 @@
 import { CoverArt } from "@/components/store/cover-art";
 import { DetailField, DetailMetric, DetailPanel, DetailToolbar } from "@/components/dashboard/detail-ui";
 import { toProduct } from "@/lib/api/mappers";
-import type { Order, ProductDetail } from "@/lib/api/types";
+import type { AdminOrder, ProductDetail } from "@/lib/api/types";
 import { formatCLP } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 import { conditionWithLabel } from "@/lib/product-condition";
@@ -12,7 +12,7 @@ export function ProductDetailView({
   onBack,
 }: {
   product: ProductDetail;
-  orders: Order[];
+  orders: AdminOrder[];
   onBack: () => void;
 }) {
   const productOrders = orders.filter((order) =>

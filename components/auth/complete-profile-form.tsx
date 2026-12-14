@@ -24,10 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { accountApi } from "@/lib/api/account";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import type { Comuna, Region } from "@/lib/api/types";
+import { useComunas } from "@/lib/hooks/use-comunas";
+import { useRegions } from "@/lib/hooks/use-regions";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { site } from "@/lib/site";
 import { useToastStore } from "@/lib/stores/toast-store";
@@ -39,8 +39,6 @@ export function CompleteProfileForm() {
   const status = useSessionStore((state) => state.status);
   const setUser = useSessionStore((state) => state.setUser);
   const toast = useToastStore((state) => state.push);
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -63,6 +61,8 @@ export function CompleteProfileForm() {
   const isStaff = user?.role === "ADMIN" || user?.role === "VENDEDOR";
   const ready = status === "authenticated" && !!user && !isStaff;
   const busy = !ready || saving;
+  const regions = useRegions(ready);
+  const comunas = useComunas(regionId);
 
   useEffect(() => {
     if (!isStaff || !user) return;
@@ -89,30 +89,6 @@ export function CompleteProfileForm() {
       address: "",
     });
   }, [form, user]);
-
-  useEffect(() => {
-    void accountApi.regions().then(setRegions).catch(() => setRegions([]));
-  }, []);
-
-  useEffect(() => {
-    if (!regionId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setComunas([]);
-      return;
-    }
-    let active = true;
-    void accountApi
-      .comunas(regionId)
-      .then((items) => {
-        if (active) setComunas(items);
-      })
-      .catch(() => {
-        if (active) setComunas([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [regionId]);
 
   async function onSubmit(values: ProfileValues) {
     if (!ready || saving) return;
@@ -176,7 +152,7 @@ export function CompleteProfileForm() {
             )} />
             <FormField control={form.control} name="regionId" render={({ field }) => (
               <FormItem><FieldLabel label="Región" required />
-                <Select disabled={busy} key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
+                <Select disabled={busy} key={`region-${field.value}-${regions.length}`} items={regions.map((region) => ({ value: String(region.id), label: region.name }))} value={field.value ? String(field.value) : ""} onValueChange={(value) => { field.onChange(Number(value)); form.setValue("comunaId", 0); }}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Región" /></SelectTrigger></FormControl>
                   <SelectContent>{regions.map((region) => <SelectItem key={region.id} value={String(region.id)}>{region.name}</SelectItem>)}</SelectContent>
                 </Select><FormMessage />
@@ -186,7 +162,7 @@ export function CompleteProfileForm() {
           <div className="grid gap-2 sm:grid-cols-2">
             <FormField control={form.control} name="comunaId" render={({ field }) => (
               <FormItem><FieldLabel label="Comuna" required />
-                <Select disabled={busy || !regionId} key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : undefined} onValueChange={(value) => field.onChange(Number(value))}>
+                <Select disabled={busy || !regionId} key={`comuna-${field.value}-${comunas.length}`} items={comunas.map((comuna) => ({ value: String(comuna.id), label: comuna.name }))} value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
                   <FormControl><SelectTrigger><SelectValue placeholder="Comuna" /></SelectTrigger></FormControl>
                   <SelectContent>{comunas.map((comuna) => <SelectItem key={comuna.id} value={String(comuna.id)}>{comuna.name}</SelectItem>)}</SelectContent>
                 </Select><FormMessage />

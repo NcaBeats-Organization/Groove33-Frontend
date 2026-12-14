@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api/client";
+import type { paths } from "@/lib/api/schema";
 import type {
   Blog,
   BlogSummary,
@@ -8,16 +9,17 @@ import type {
   ProductSummary,
 } from "@/lib/api/types";
 
-export interface ProductQuery {
+type ProductListQuery = NonNullable<
+  paths["/api/v1/products"]["get"]["parameters"]["query"]
+>;
+
+export type ProductQuery = Omit<ProductListQuery, "category"> & {
   category?: string | string[];
-  q?: string;
-  used?: boolean;
-  onSale?: boolean;
-  maxPrice?: number;
-  page?: number;
-  size?: number;
-  sort?: string;
-}
+};
+
+export type BlogQuery = NonNullable<
+  paths["/api/v1/blogs"]["get"]["parameters"]["query"]
+>;
 
 function queryString(params: Record<string, string | number | boolean | string[] | undefined>) {
   const search = new URLSearchParams();
@@ -47,10 +49,7 @@ export const catalogApi = {
     apiFetch<ProductSummary[]>("/api/v1/products/featured", init),
   categories: (init?: RequestInit) =>
     apiFetch<Category[]>("/api/v1/categories", init),
-  blogs: (
-    query: { q?: string; page?: number; size?: number } = {},
-    init?: RequestInit,
-  ) =>
+  blogs: (query: BlogQuery = {}, init?: RequestInit) =>
     apiFetch<PageResponse<BlogSummary>>(
       `/api/v1/blogs${queryString({ ...query })}`,
       init,

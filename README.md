@@ -57,6 +57,20 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 - `/admin` y `/vendedor` permiten crear y eliminar productos; el vendedor edita
   los suyos. Las imágenes se suben a Cloudflare R2.
 
+## Contratos API
+
+El frontend genera sus tipos desde OpenAPI:
+
+```bash
+pnpm generate:api
+```
+
+El script usa `NEXT_PUBLIC_API_URL` o `.env.local`, consulta
+`/v3/api-docs` y escribe `lib/api/schema.d.ts`. Los tipos manuales de
+`lib/api/types.ts` se contrastan contra el schema en `lib/api/contracts.ts`, así
+que un campo renombrado o eliminado en el backend rompe el build en vez de
+aparecer como error en runtime.
+
 ## Usuarios demo
 
 | Rol | Email | Contraseña |

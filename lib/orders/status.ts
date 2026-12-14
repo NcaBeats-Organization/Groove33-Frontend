@@ -44,6 +44,17 @@ export function isPaidOrderStatus(status: OrderStatus) {
   return PAID_ORDER_STATUSES.includes(status);
 }
 
+export const TERMINAL_ORDER_STATUSES: OrderStatus[] = [
+  "DELIVERED",
+  "PAYMENT_FAILED",
+  "CANCELLED",
+  "REFUNDED",
+];
+
+export function isTerminalOrderStatus(status: OrderStatus) {
+  return TERMINAL_ORDER_STATUSES.includes(status);
+}
+
 export function orderStatusBadgeClass(status: OrderStatus) {
   if (status === "DELIVERED") return "bg-foreground text-background";
   if (

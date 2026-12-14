@@ -1,4 +1,4 @@
-import type { Order, VendorOrder } from "@/lib/api/types";
+import type { AdminOrder, VendorOrder } from "@/lib/api/types";
 
 export type DashboardPage =
   | "overview"
@@ -7,7 +7,7 @@ export type DashboardPage =
   | "users"
   | "blogs";
 
-export type DashboardOrder = Order | VendorOrder;
+export type DashboardOrder = AdminOrder | VendorOrder;
 
 export function isVendorOrder(order: DashboardOrder): order is VendorOrder {
   return "vendorSubtotal" in order;

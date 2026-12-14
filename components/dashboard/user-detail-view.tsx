@@ -4,7 +4,7 @@ import {
   DetailPanel,
   DetailToolbar,
 } from "@/components/dashboard/detail-ui";
-import type { AdminUser, Order, ProductSummary } from "@/lib/api/types";
+import type { AdminOrder, AdminUser, ProductSummary } from "@/lib/api/types";
 import { formatCLP, formatDate } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/status";
 
@@ -23,7 +23,7 @@ export function UserDetailView({
   onBack,
 }: {
   user: AdminUser;
-  orders: Order[];
+  orders: AdminOrder[];
   products: ProductSummary[];
   onBack: () => void;
 }) {

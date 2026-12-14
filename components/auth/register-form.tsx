@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -27,10 +27,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { accountApi } from "@/lib/api/account";
 import { authApi } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
-import type { Comuna, Region } from "@/lib/api/types";
+import { useComunas } from "@/lib/hooks/use-comunas";
+import { useRegions } from "@/lib/hooks/use-regions";
 import { site } from "@/lib/site";
 import { mapUser, useSessionStore } from "@/lib/stores/session-store";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
@@ -40,8 +40,6 @@ export function RegisterForm() {
   const router = useRouter();
   const user = useSessionStore((state) => state.user);
   const setUser = useSessionStore((state) => state.setUser);
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [comunas, setComunas] = useState<Comuna[]>([]);
   const [formError, setFormError] = useState("");
   const [redirecting, setRedirecting] = useState(false);
 
@@ -63,30 +61,8 @@ export function RegisterForm() {
   });
 
   const regionId = useWatch({ control: form.control, name: "regionId" });
-
-  useEffect(() => {
-    void accountApi.regions().then(setRegions).catch(() => setRegions([]));
-  }, []);
-
-  useEffect(() => {
-    if (!regionId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setComunas([]);
-      return;
-    }
-    let active = true;
-    void accountApi
-      .comunas(regionId)
-      .then((items) => {
-        if (active) setComunas(items);
-      })
-      .catch(() => {
-        if (active) setComunas([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [regionId]);
+  const regions = useRegions();
+  const comunas = useComunas(regionId);
 
   async function onSubmit(values: RegisterValues) {
     setFormError("");
@@ -233,11 +209,10 @@ export function RegisterForm() {
                       value: String(region.id),
                       label: region.name,
                     }))}
-                    value={field.value ? String(field.value) : undefined}
+                    value={field.value ? String(field.value) : ""}
                     onValueChange={(value) => {
                       field.onChange(Number(value));
                       form.setValue("comunaId", 0);
-                      setComunas([]);
                     }}
                   >
                     <FormControl>
@@ -269,7 +244,7 @@ export function RegisterForm() {
                       value: String(comuna.id),
                       label: comuna.name,
                     }))}
-                    value={field.value ? String(field.value) : undefined}
+                    value={field.value ? String(field.value) : ""}
                     onValueChange={(value) => field.onChange(Number(value))}
                     disabled={!regionId}
                   >

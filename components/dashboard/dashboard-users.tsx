@@ -12,8 +12,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DashboardListSkeleton } from "@/components/ui/skeletons";
 import { adminApi } from "@/lib/api/admin";
 import type {
+  AdminOrder,
   AdminUser,
-  Order,
   PageResponse,
   ProductSummary,
 } from "@/lib/api/types";
@@ -36,7 +36,7 @@ export function DashboardUsers({
   const [reloadKey, setReloadKey] = useState(0);
   const [detail, setDetail] = useState<{
     user: AdminUser;
-    orders: Order[];
+    orders: AdminOrder[];
     products: ProductSummary[];
   } | null>(null);
   const [dialog, setDialog] = useState<{

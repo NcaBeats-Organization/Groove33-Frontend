@@ -13,9 +13,9 @@ import { DashboardListSkeleton } from "@/components/ui/skeletons";
 import { adminApi, vendorApi } from "@/lib/api/admin";
 import { catalogApi } from "@/lib/api/catalog";
 import type {
+  AdminOrder,
   AdminUser,
   Category,
-  Order,
   PageResponse,
   ProductDetail,
   ProductSummary,
@@ -45,7 +45,7 @@ export function DashboardProducts({
   const [reloadKey, setReloadKey] = useState(0);
   const [detail, setDetail] = useState<{
     product: ProductDetail;
-    orders: Order[];
+    orders: AdminOrder[];
   } | null>(null);
   const [dialog, setDialog] = useState<{
     open: boolean;

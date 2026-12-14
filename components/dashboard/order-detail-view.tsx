@@ -6,7 +6,7 @@ import {
   DetailPanel,
   DetailToolbar,
 } from "@/components/dashboard/detail-ui";
-import type { Order, VendorOrder } from "@/lib/api/types";
+import type { AdminOrder, VendorOrder } from "@/lib/api/types";
 import { formatCLP, formatDate, formatDateTime } from "@/lib/format";
 import {
   ORDER_STATUS_LABELS,
@@ -14,8 +14,10 @@ import {
 } from "@/lib/orders/status";
 import { conditionWithLabel } from "@/lib/product-condition";
 
-type DetailOrder = Order | VendorOrder;
-type DetailOrderItem = Order["items"][number] | VendorOrder["items"][number];
+type DetailOrder = AdminOrder | VendorOrder;
+type DetailOrderItem =
+  | AdminOrder["items"][number]
+  | VendorOrder["items"][number];
 
 export type OrderDetailViewProps = {
   backLabel: string;
@@ -23,7 +25,7 @@ export type OrderDetailViewProps = {
 } & (
   | {
       role: "ADMIN";
-      order: Order;
+      order: AdminOrder;
     }
   | {
       role: "VENDEDOR";
@@ -56,7 +58,7 @@ function AdminOrderDetail({
   backLabel,
   onBack,
 }: {
-  order: Order;
+  order: AdminOrder;
   backLabel: string;
   onBack: () => void;
 }) {
@@ -147,7 +149,7 @@ function OrderHeader({ order }: { order: DetailOrder }) {
   );
 }
 
-function AdminMetrics({ order }: { order: Order }) {
+function AdminMetrics({ order }: { order: AdminOrder }) {
   const units = order.items.reduce((total, item) => total + item.quantity, 0);
 
   return (
@@ -172,7 +174,7 @@ function VendorMetrics({ order }: { order: VendorOrder }) {
   );
 }
 
-function CustomerPanel({ order }: { order: Order }) {
+function CustomerPanel({ order }: { order: AdminOrder }) {
   return (
     <DetailPanel title="Cliente y entrega" subtitle="Datos de contacto y despacho">
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -196,7 +198,7 @@ function CustomerPanel({ order }: { order: Order }) {
   );
 }
 
-function PaymentPanel({ order }: { order: Order }) {
+function PaymentPanel({ order }: { order: AdminOrder }) {
   return (
     <DetailPanel title="Pago" subtitle="Resumen de cobro">
       <div className="mt-4 grid grid-cols-2 gap-4">
