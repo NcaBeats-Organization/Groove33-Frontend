@@ -47,6 +47,9 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 - `AccountScreen` está dividido en shell, resumen, pedidos, datos personales y
   seguridad para separar responsabilidades.
 - `/admin` y `/vendedor` usan el dashboard neobrutalist con datos del backend.
+- Cada sección del dashboard (resumen, pedidos, productos, usuarios y blogs)
+  carga solo sus datos y pagina contra el backend. Los detalles de pedido,
+  producto, usuario y blog se cargan bajo demanda.
 - En `/admin` y `/vendedor` se puede abrir el detalle de un pedido desde la
   tabla o desde pedidos recientes. El vendedor solo ve sus propios ítems y no
   recibe datos personales del cliente.
@@ -74,9 +77,9 @@ pnpm build
 
 Los tests usan Vitest, React Testing Library y jsdom. Cubren catálogo
 (renderizado, mapeo de filtros y paginación server-side), invalidación de cache,
-sesión anónima y refresh, paneles de cuenta, privacidad del detalle de pedidos
-para admin/vendedor, agregar al carrito, el enlace de Google OAuth y la UI de
-error de rutas.
+sesión anónima y refresh, paneles de cuenta, paginación del dashboard,
+privacidad del detalle de pedidos para admin/vendedor, agregar al carrito, el
+enlace de Google OAuth y la UI de error de rutas.
 
 ## Despliegue
 

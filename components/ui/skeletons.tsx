@@ -78,6 +78,22 @@ export function DashboardContentSkeleton() {
   );
 }
 
+export function DashboardListSkeleton() {
+  return (
+    <div className="border-2 border-border bg-secondary-background p-4 shadow-[4px_4px_0_#111]">
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-9 w-32" />
+      </div>
+      <div className="mt-4 grid gap-2">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <Skeleton key={index} className="h-10 w-full" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function CatalogSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 xl:grid-cols-3">

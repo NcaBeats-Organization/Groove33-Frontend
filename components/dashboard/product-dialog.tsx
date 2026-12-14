@@ -166,7 +166,7 @@ export function ProductDialog({
                         value: String(seller.id),
                         label: sellerLabel(seller),
                       }))}
-                      value={field.value ? String(field.value) : undefined}
+                      value={field.value ? String(field.value) : ""}
                       onValueChange={(value) => field.onChange(Number(value))}
                     >
                       <FormControl>
@@ -198,7 +198,7 @@ export function ProductDialog({
                     <FieldLabel label="Categoría" required />
                     <Select
                       items={categories.map((category) => ({ value: String(category.id), label: category.name }))}
-                      value={field.value ? String(field.value) : undefined}
+                      value={field.value ? String(field.value) : ""}
                       onValueChange={(value) => field.onChange(Number(value))}
                     >
                       <FormControl>
