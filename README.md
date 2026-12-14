@@ -66,10 +66,11 @@ pnpm generate:api
 ```
 
 El script usa `NEXT_PUBLIC_API_URL` o `.env.local`, consulta
-`/v3/api-docs` y escribe `lib/api/schema.d.ts`. Los tipos manuales de
-`lib/api/types.ts` se contrastan contra el schema en `lib/api/contracts.ts`, así
-que un campo renombrado o eliminado en el backend rompe el build en vez de
-aparecer como error en runtime.
+`/v3/api-docs` y escribe `lib/api/schema.d.ts`. Los tipos de
+`lib/api/types.ts` se derivan de ese schema; `lib/api/contracts.ts` verifica los
+pocos tipos que siguen siendo manuales, como `PageResponse` y
+`SessionResponse`. Un campo renombrado, eliminado o con nullability distinta en
+el backend rompe el build en vez de aparecer como error en runtime.
 
 ## Usuarios demo
 

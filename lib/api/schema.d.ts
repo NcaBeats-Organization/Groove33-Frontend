@@ -851,47 +851,47 @@ export interface components {
         };
         ProductResponse: {
             /** Format: int64 */
-            id?: number;
-            sku?: string;
-            slug?: string;
-            title?: string;
-            artist?: string;
-            description?: string;
-            price?: number;
-            salePrice?: number;
-            finalPrice?: number;
+            id: number;
+            sku: string;
+            slug: string;
+            title: string;
+            artist: string;
+            description: string | null;
+            price: number;
+            salePrice: number | null;
+            finalPrice: number;
             /** Format: int32 */
-            discountPercent?: number;
+            discountPercent: number;
             /** Format: int64 */
-            categoryId?: number;
-            categoryName?: string;
-            categorySlug?: string;
-            condition?: string;
-            format?: string;
-            weight?: string;
-            rpm?: string;
+            categoryId: number;
+            categoryName: string;
+            categorySlug: string;
+            condition: string;
+            format: string;
+            weight: string | null;
+            rpm: string | null;
             /** Format: int32 */
-            releaseYear?: number;
-            label?: string;
-            country?: string;
-            coverColor?: string;
-            coverTextColor?: string;
-            imageUrl?: string;
-            used?: boolean;
-            active?: boolean;
+            releaseYear: number | null;
+            label: string | null;
+            country: string | null;
+            coverColor: string;
+            coverTextColor: string;
+            imageUrl: string | null;
+            used: boolean;
+            active: boolean;
             /** Format: int32 */
-            stock?: number;
+            stock: number;
             /** Format: int64 */
-            sellerId?: number;
-            sellerName?: string;
-            tracks?: components["schemas"]["TrackResponse"][];
+            sellerId: number | null;
+            sellerName: string | null;
+            tracks: components["schemas"]["TrackResponse"][];
         };
         TrackResponse: {
-            side?: string;
+            side: string;
             /** Format: int32 */
-            position?: number;
-            title?: string;
-            duration?: string;
+            position: number;
+            title: string;
+            duration: string | null;
         };
         CartItemRequest: {
             /** Format: int64 */
@@ -901,30 +901,30 @@ export interface components {
         };
         CartItemResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** Format: int64 */
-            productId?: number;
-            slug?: string;
-            title?: string;
-            artist?: string;
-            condition?: string;
-            sellerName?: string;
-            coverColor?: string;
-            coverTextColor?: string;
-            imageUrl?: string;
-            price?: number;
-            finalPrice?: number;
+            productId: number;
+            slug: string;
+            title: string;
+            artist: string;
+            condition: string;
+            sellerName: string | null;
+            coverColor: string;
+            coverTextColor: string;
+            imageUrl: string | null;
+            price: number;
+            finalPrice: number;
             /** Format: int32 */
-            quantity?: number;
+            quantity: number;
             /** Format: int32 */
-            stock?: number;
-            subtotal?: number;
+            stock: number;
+            subtotal: number;
         };
         CartResponse: {
-            items?: components["schemas"]["CartItemResponse"][];
+            items: components["schemas"]["CartItemResponse"][];
             /** Format: int32 */
-            totalItems?: number;
-            subtotal?: number;
+            totalItems: number;
+            subtotal: number;
         };
         CompleteProfileRequest: {
             run: string;
@@ -941,21 +941,21 @@ export interface components {
         };
         UserResponse: {
             /** Format: int64 */
-            id?: number;
-            email?: string;
+            id: number;
+            email: string;
             /** @enum {string} */
-            role?: "CLIENTE" | "VENDEDOR" | "ADMIN";
-            firstName?: string;
-            lastName?: string;
-            name?: string;
-            run?: string;
-            picture?: string;
-            authProvider?: string;
-            profileCompleted?: boolean;
+            role: "CLIENTE" | "VENDEDOR" | "ADMIN";
+            firstName: string | null;
+            lastName: string | null;
+            name: string;
+            run: string | null;
+            picture: string | null;
+            authProvider: string;
+            profileCompleted: boolean;
             /** Format: date */
-            birthDate?: string;
+            birthDate: string | null;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
         };
         UpdateCredentialsRequest: {
             /** Format: email */
@@ -981,28 +981,28 @@ export interface components {
         };
         AdminUserResponse: {
             /** Format: int64 */
-            id?: number;
-            email?: string;
+            id: number;
+            email: string;
             /** @enum {string} */
-            role?: "CLIENTE" | "VENDEDOR" | "ADMIN";
-            active?: boolean;
-            run?: string;
-            firstName?: string;
-            lastName?: string;
-            companyName?: string;
-            phone?: string;
+            role: "CLIENTE" | "VENDEDOR" | "ADMIN";
+            active: boolean;
+            run: string | null;
+            firstName: string | null;
+            lastName: string | null;
+            companyName: string | null;
+            phone: string | null;
             /** Format: date */
-            birthDate?: string;
-            address?: string;
+            birthDate: string | null;
+            address: string | null;
             /** Format: int64 */
-            regionId?: number;
-            regionName?: string;
+            regionId: number | null;
+            regionName: string | null;
             /** Format: int64 */
-            comunaId?: number;
-            comunaName?: string;
-            profileCompleted?: boolean;
+            comunaId: number | null;
+            comunaName: string | null;
+            profileCompleted: boolean;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
         };
         AdminClientRequest: {
             /** Format: email */
@@ -1031,16 +1031,16 @@ export interface components {
         };
         BlogResponse: {
             /** Format: int64 */
-            id?: number;
-            slug?: string;
-            title?: string;
-            excerpt?: string;
+            id: number;
+            slug: string;
+            title: string;
+            excerpt: string;
             /** Format: date-time */
-            publishedAt?: string;
-            coverColor?: string;
-            coverTextColor?: string;
-            imageUrl?: string;
-            content?: string;
+            publishedAt: string | null;
+            coverColor: string;
+            coverTextColor: string;
+            imageUrl: string | null;
+            content: string;
         };
         AddressRequest: {
             label?: string;
@@ -1055,18 +1055,18 @@ export interface components {
         };
         AddressResponse: {
             /** Format: int64 */
-            id?: number;
-            label?: string;
-            recipient?: string;
-            phone?: string;
-            street?: string;
+            id: number;
+            label: string | null;
+            recipient: string | null;
+            phone: string | null;
+            street: string;
             /** Format: int64 */
-            regionId?: number;
-            regionName?: string;
+            regionId: number;
+            regionName: string;
             /** Format: int64 */
-            comunaId?: number;
-            comunaName?: string;
-            isDefault?: boolean;
+            comunaId: number;
+            comunaName: string;
+            isDefault: boolean;
         };
         PresignUploadRequest: {
             /** @enum {string} */
@@ -1076,12 +1076,12 @@ export interface components {
             size?: number;
         };
         PresignUploadResponse: {
-            uploadUrl?: string;
-            key?: string;
-            publicUrl?: string;
+            uploadUrl: string;
+            key: string;
+            publicUrl: string | null;
             /** Format: date-time */
-            expiresAt?: string;
-            headers?: {
+            expiresAt: string;
+            headers: {
                 [key: string]: string;
             };
         };
@@ -1091,8 +1091,8 @@ export interface components {
             key: string;
         };
         CompletedUploadResponse: {
-            key?: string;
-            publicUrl?: string;
+            key: string;
+            publicUrl: string | null;
         };
         CheckoutRequest: {
             shippingRecipient: string;
@@ -1107,11 +1107,11 @@ export interface components {
         };
         PaymentStartResponse: {
             /** Format: int64 */
-            orderId?: number;
-            orderNumber?: string;
+            orderId: number;
+            orderNumber: string;
             /** @enum {string} */
-            paymentStatus?: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
-            redirectUrl?: string;
+            paymentStatus: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
+            redirectUrl: string | null;
         };
         ContactRequest: {
             name: string;
@@ -1142,7 +1142,7 @@ export interface components {
             address: string;
         };
         AuthResponse: {
-            user?: components["schemas"]["UserResponse"];
+            user: components["schemas"]["UserResponse"];
         };
         LoginRequest: {
             email: string;
@@ -1154,367 +1154,367 @@ export interface components {
         };
         ProductSummaryResponse: {
             /** Format: int64 */
-            id?: number;
-            sku?: string;
-            slug?: string;
-            title?: string;
-            artist?: string;
-            price?: number;
-            salePrice?: number;
-            finalPrice?: number;
+            id: number;
+            sku: string;
+            slug: string;
+            title: string;
+            artist: string;
+            price: number;
+            salePrice: number | null;
+            finalPrice: number;
             /** Format: int32 */
-            discountPercent?: number;
+            discountPercent: number;
             /** Format: int64 */
-            categoryId?: number;
-            categoryName?: string;
-            categorySlug?: string;
-            condition?: string;
-            format?: string;
-            weight?: string;
-            rpm?: string;
+            categoryId: number;
+            categoryName: string;
+            categorySlug: string;
+            condition: string;
+            format: string;
+            weight: string | null;
+            rpm: string | null;
             /** Format: int32 */
-            releaseYear?: number;
-            label?: string;
-            country?: string;
-            coverColor?: string;
-            coverTextColor?: string;
-            imageUrl?: string;
-            used?: boolean;
+            releaseYear: number | null;
+            label: string | null;
+            country: string | null;
+            coverColor: string;
+            coverTextColor: string;
+            imageUrl: string | null;
+            used: boolean;
             /** Format: int32 */
-            stock?: number;
+            stock: number;
             /** Format: int64 */
-            sellerId?: number;
-            sellerName?: string;
+            sellerId: number | null;
+            sellerName: string | null;
         };
         PageResponseProductSummaryResponse: {
-            content?: components["schemas"]["ProductSummaryResponse"][];
+            content: components["schemas"]["ProductSummaryResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
         OrderStatusEventResponse: {
             /** @enum {string} */
-            status?: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
-            note?: string;
+            status: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
+            note: string | null;
             /** Format: date-time */
-            occurredAt?: string;
+            occurredAt: string;
         };
         PageResponseVendorOrderResponse: {
-            content?: components["schemas"]["VendorOrderResponse"][];
+            content: components["schemas"]["VendorOrderResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
         VendorOrderItemResponse: {
             /** Format: int64 */
-            productId?: number;
-            slug?: string;
-            sku?: string;
-            title?: string;
-            artist?: string;
-            condition?: string;
-            imageUrl?: string;
-            unitPrice?: number;
+            productId: number;
+            slug: string;
+            sku: string;
+            title: string;
+            artist: string;
+            condition: string;
+            imageUrl: string | null;
+            unitPrice: number;
             /** Format: int32 */
-            quantity?: number;
-            subtotal?: number;
+            quantity: number;
+            subtotal: number;
         };
         VendorOrderResponse: {
-            orderNumber?: string;
+            orderNumber: string;
             /** @enum {string} */
-            status?: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
+            status: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
             /** @enum {string} */
-            paymentStatus?: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
+            paymentStatus: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            statusChangedAt?: string;
-            vendorSubtotal?: number;
+            statusChangedAt: string;
+            vendorSubtotal: number;
             /** Format: int32 */
-            vendorUnits?: number;
-            items?: components["schemas"]["VendorOrderItemResponse"][];
-            statusHistory?: components["schemas"]["OrderStatusEventResponse"][];
+            vendorUnits: number;
+            items: components["schemas"]["VendorOrderItemResponse"][];
+            statusHistory: components["schemas"]["OrderStatusEventResponse"][];
         };
         DashboardResponseVendorOrderResponse: {
-            revenue?: number;
+            revenue: number;
             /** Format: int64 */
-            orders?: number;
-            averageOrder?: number;
+            orders: number;
+            averageOrder: number;
             /** Format: int64 */
-            customers?: number;
+            customers: number;
             /** Format: int64 */
-            lowStock?: number;
+            lowStock: number;
             /** Format: int32 */
-            criticalStockThreshold?: number;
-            revenueSeries?: components["schemas"]["RevenuePoint"][];
-            topProducts?: components["schemas"]["TopProduct"][];
-            recentOrders?: components["schemas"]["VendorOrderResponse"][];
+            criticalStockThreshold: number;
+            revenueSeries: components["schemas"]["RevenuePoint"][];
+            topProducts: components["schemas"]["TopProduct"][];
+            recentOrders: components["schemas"]["VendorOrderResponse"][];
         };
         RevenuePoint: {
-            date?: string;
-            revenue?: number;
+            date: string;
+            revenue: number;
             /** Format: int64 */
-            orders?: number;
+            orders: number;
         };
         TopProduct: {
             /** Format: int64 */
-            productId?: number;
-            title?: string;
-            artist?: string;
+            productId: number;
+            title: string;
+            artist: string;
             /** Format: int64 */
-            quantity?: number;
-            revenue?: number;
+            quantity: number;
+            revenue: number;
         };
         ShippingQuoteResponse: {
-            method?: string;
-            cost?: number;
-            freeShippingThreshold?: number;
-            missingForFree?: number;
+            method: string;
+            cost: number;
+            freeShippingThreshold: number;
+            missingForFree: number;
             /** Format: int32 */
-            estimatedMinDays?: number;
+            estimatedMinDays: number;
             /** Format: int32 */
-            estimatedMaxDays?: number;
+            estimatedMaxDays: number;
         };
         RegionResponse: {
             /** Format: int64 */
-            id?: number;
-            name?: string;
-            code?: string;
+            id: number;
+            name: string;
+            code: string | null;
         };
         ComunaResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** Format: int64 */
-            regionId?: number;
-            name?: string;
+            regionId: number;
+            name: string;
         };
         ProductListResponse: {
-            content?: components["schemas"]["ProductSummaryResponse"][];
+            content: components["schemas"]["ProductSummaryResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
         OrderItemResponse: {
             /** Format: int64 */
-            productId?: number;
-            slug?: string;
-            sku?: string;
-            title?: string;
-            artist?: string;
-            condition?: string;
-            sellerName?: string;
-            imageUrl?: string;
-            unitPrice?: number;
+            productId: number;
+            slug: string;
+            sku: string;
+            title: string;
+            artist: string;
+            condition: string;
+            sellerName: string | null;
+            imageUrl: string | null;
+            unitPrice: number;
             /** Format: int32 */
-            quantity?: number;
-            subtotal?: number;
+            quantity: number;
+            subtotal: number;
         };
         OrderResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** Format: int64 */
-            userId?: number;
-            customerEmail?: string;
-            orderNumber?: string;
+            userId: number;
+            customerEmail: string;
+            orderNumber: string;
             /** @enum {string} */
-            status?: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
+            status: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
             /** @enum {string} */
-            paymentStatus?: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
-            trackingCode?: string;
+            paymentStatus: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
+            trackingCode: string | null;
             /** Format: date-time */
-            estimatedDeliveryAt?: string;
+            estimatedDeliveryAt: string | null;
             /** Format: date-time */
-            statusChangedAt?: string;
-            subtotal?: number;
-            shippingCost?: number;
-            total?: number;
-            shippingRecipient?: string;
-            shippingPhone?: string;
-            shippingAddress?: string;
-            shippingCity?: string;
-            shippingRegion?: string;
-            shippingComuna?: string;
-            notes?: string;
+            statusChangedAt: string;
+            subtotal: number;
+            shippingCost: number;
+            total: number;
+            shippingRecipient: string;
+            shippingPhone: string | null;
+            shippingAddress: string;
+            shippingCity: string;
+            shippingRegion: string | null;
+            shippingComuna: string | null;
+            notes: string | null;
             /** Format: date-time */
-            createdAt?: string;
-            items?: components["schemas"]["OrderItemResponse"][];
-            statusHistory?: components["schemas"]["OrderStatusEventResponse"][];
-            paymentRedirectUrl?: string;
+            createdAt: string;
+            items: components["schemas"]["OrderItemResponse"][];
+            statusHistory: components["schemas"]["OrderStatusEventResponse"][];
+            paymentRedirectUrl: string | null;
         };
         PageResponseOrderResponse: {
-            content?: components["schemas"]["OrderResponse"][];
+            content: components["schemas"]["OrderResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
         CategoryResponse: {
             /** Format: int64 */
-            id?: number;
-            slug?: string;
-            name?: string;
-            color?: string;
-            imageUrl?: string;
+            id: number;
+            slug: string;
+            name: string;
+            color: string;
+            imageUrl: string | null;
             /** Format: int32 */
-            position?: number;
+            position: number;
             /** Format: int64 */
-            productCount?: number;
+            productCount: number;
         };
         BlogSummaryResponse: {
             /** Format: int64 */
-            id?: number;
-            slug?: string;
-            title?: string;
-            excerpt?: string;
+            id: number;
+            slug: string;
+            title: string;
+            excerpt: string;
             /** Format: date-time */
-            publishedAt?: string;
-            coverColor?: string;
-            coverTextColor?: string;
-            imageUrl?: string;
+            publishedAt: string | null;
+            coverColor: string;
+            coverTextColor: string;
+            imageUrl: string | null;
         };
         PageResponseBlogSummaryResponse: {
-            content?: components["schemas"]["BlogSummaryResponse"][];
+            content: components["schemas"]["BlogSummaryResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
         SessionResponse: {
-            authenticated?: boolean;
-            canRefresh?: boolean;
-            user?: components["schemas"]["UserResponse"];
+            authenticated: boolean;
+            canRefresh: boolean;
+            user: components["schemas"]["UserResponse"];
         };
         PageResponseAdminUserResponse: {
-            content?: components["schemas"]["AdminUserResponse"][];
+            content: components["schemas"]["AdminUserResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
         AdminOrderResponse: {
             /** Format: int64 */
-            id?: number;
+            id: number;
             /** Format: int64 */
-            userId?: number;
-            customerEmail?: string;
-            orderNumber?: string;
+            userId: number;
+            customerEmail: string;
+            orderNumber: string;
             /** @enum {string} */
-            status?: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
+            status: "PENDING_PAYMENT" | "PAID" | "PREPARING" | "SHIPPED" | "IN_TRANSIT" | "DELIVERED" | "PAYMENT_FAILED" | "CANCELLED" | "REFUNDED";
             /** @enum {string} */
-            paymentStatus?: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
-            trackingCode?: string;
+            paymentStatus: "PENDING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "REFUNDED";
+            trackingCode: string | null;
             /** Format: date-time */
-            estimatedDeliveryAt?: string;
+            estimatedDeliveryAt: string | null;
             /** Format: date-time */
-            statusChangedAt?: string;
-            subtotal?: number;
-            shippingCost?: number;
-            total?: number;
-            shippingRecipient?: string;
-            shippingPhone?: string;
-            shippingAddress?: string;
-            shippingCity?: string;
-            shippingRegion?: string;
-            shippingComuna?: string;
-            notes?: string;
+            statusChangedAt: string;
+            subtotal: number;
+            shippingCost: number;
+            total: number;
+            shippingRecipient: string;
+            shippingPhone: string | null;
+            shippingAddress: string;
+            shippingCity: string;
+            shippingRegion: string | null;
+            shippingComuna: string | null;
+            notes: string | null;
             /** Format: date-time */
-            createdAt?: string;
-            items?: components["schemas"]["OrderItemResponse"][];
-            statusHistory?: components["schemas"]["OrderStatusEventResponse"][];
+            createdAt: string;
+            items: components["schemas"]["OrderItemResponse"][];
+            statusHistory: components["schemas"]["OrderStatusEventResponse"][];
         };
         PageResponseAdminOrderResponse: {
-            content?: components["schemas"]["AdminOrderResponse"][];
+            content: components["schemas"]["AdminOrderResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
         DashboardResponseAdminOrderResponse: {
-            revenue?: number;
+            revenue: number;
             /** Format: int64 */
-            orders?: number;
-            averageOrder?: number;
+            orders: number;
+            averageOrder: number;
             /** Format: int64 */
-            customers?: number;
+            customers: number;
             /** Format: int64 */
-            lowStock?: number;
+            lowStock: number;
             /** Format: int32 */
-            criticalStockThreshold?: number;
-            revenueSeries?: components["schemas"]["RevenuePoint"][];
-            topProducts?: components["schemas"]["TopProduct"][];
-            recentOrders?: components["schemas"]["AdminOrderResponse"][];
+            criticalStockThreshold: number;
+            revenueSeries: components["schemas"]["RevenuePoint"][];
+            topProducts: components["schemas"]["TopProduct"][];
+            recentOrders: components["schemas"]["AdminOrderResponse"][];
         };
         ContactMessageResponse: {
             /** Format: int64 */
-            id?: number;
-            name?: string;
-            email?: string;
-            subject?: string;
-            message?: string;
+            id: number;
+            name: string;
+            email: string;
+            subject: string;
+            message: string;
             /** @enum {string} */
-            status?: "NEW" | "READ" | "ARCHIVED";
+            status: "NEW" | "READ" | "ARCHIVED";
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            handledAt?: string;
+            handledAt: string | null;
         };
         PageResponseContactMessageResponse: {
-            content?: components["schemas"]["ContactMessageResponse"][];
+            content: components["schemas"]["ContactMessageResponse"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int32 */
-            size?: number;
+            size: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
             /** Format: int32 */
-            totalPages?: number;
-            first?: boolean;
-            last?: boolean;
+            totalPages: number;
+            first: boolean;
+            last: boolean;
         };
     };
     responses: never;
