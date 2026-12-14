@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { Suspense } from "react";
 
-import { ArticleCard } from "@/components/article/article-card";
 import { Container } from "@/components/layout/container";
 import {
   Breadcrumb,
@@ -13,10 +12,13 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { getBlogCached, getBlogsCached } from "@/lib/api/catalog-cache";
+import { RelatedArticlesSkeleton } from "@/components/ui/skeletons";
+import { getBlogCached } from "@/lib/api/catalog-cache";
 import { ApiError } from "@/lib/api/client";
 import { toArticle } from "@/lib/api/mappers";
 import type { Blog } from "@/lib/api/types";
+
+import { RelatedArticles } from "./related-articles";
 
 export const instant = false;
 
@@ -48,17 +50,6 @@ export default async function ArticlePage({
     throw error;
   }
   const article = toArticle(blog);
-
-  let related: ReturnType<typeof toArticle>[] = [];
-  try {
-    const page = await getBlogsCached({ size: 6 });
-    related = page.content
-      .filter((item) => item.slug !== blog.slug)
-      .slice(0, 3)
-      .map(toArticle);
-  } catch {
-    related = [];
-  }
 
   return (
     <Container>
@@ -130,23 +121,9 @@ export default async function ArticlePage({
         </div>
       </article>
 
-      <section className="border-t border-border px-6 py-10 md:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="display-section">Sigue leyendo</h2>
-          <Link
-            href="/blogs"
-            className="mono-label inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 font-bold hover:text-main"
-          >
-            Todos los blogs
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((item) => (
-            <ArticleCard key={item.slug} article={item} />
-          ))}
-        </div>
-      </section>
+      <Suspense fallback={<RelatedArticlesSkeleton />}>
+        <RelatedArticles currentSlug={blog.slug} />
+      </Suspense>
 
     </Container>
   );

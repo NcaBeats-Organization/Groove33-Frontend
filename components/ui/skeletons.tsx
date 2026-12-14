@@ -203,6 +203,117 @@ export function BlogDetailSkeleton() {
   );
 }
 
+export function HomeFeaturedSkeleton() {
+  return (
+    <div className="flex items-center justify-center border-t border-border bg-[#e4ddcc] p-6 md:p-10 lg:border-l lg:border-t-0">
+      <div className="w-full max-w-[560px]">
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+        <Skeleton className="aspect-square w-full" />
+        <div className="mt-5 flex items-end justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+          <Skeleton className="h-4 w-20" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function HomeLatestSkeleton() {
+  return (
+    <section className="border-b border-border">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 pb-6 pt-12 md:px-8">
+        <div className="space-y-2">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-10 w-64" />
+        </div>
+        <Skeleton className="h-4 w-28" />
+      </div>
+      <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="grid gap-3 border-0 bg-background p-4">
+            <Skeleton className="aspect-square w-full" />
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-8 w-24" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function HomeCategoriesSkeleton() {
+  return (
+    <section className="border-b border-border">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-6 pb-6 pt-12 md:px-8">
+        <div className="space-y-2">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-10 w-72" />
+        </div>
+        <Skeleton className="h-4 w-36" />
+      </div>
+      <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <Skeleton key={index} className="aspect-[4/3] w-full rounded-none" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function RelatedProductsSkeleton() {
+  return (
+    <section className="border-t border-border px-6 py-10 md:px-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-2">
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="h-10 w-52" />
+        </div>
+        <Skeleton className="h-4 w-24" />
+      </div>
+      <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="grid gap-3 bg-background p-4">
+            <Skeleton className="aspect-square w-full" />
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function RelatedArticlesSkeleton() {
+  return (
+    <section className="border-t border-border px-6 py-10 md:px-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <Skeleton className="h-10 w-52" />
+        <Skeleton className="h-4 w-32" />
+      </div>
+      <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div key={index} className="grid gap-4 bg-background p-5">
+            <Skeleton className="h-44 w-full" />
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-7 w-4/5" />
+            <Skeleton className="h-4 w-full" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function CartSkeleton() {
   return (
     <div className="grid lg:grid-cols-[1fr_380px]">

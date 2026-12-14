@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 import { CatalogClient } from "@/components/store/catalog/catalog-client";
 import {
   getCatalogPageCached,
@@ -13,6 +15,8 @@ export async function CatalogResults({
 }: {
   searchParams: Promise<CatalogSearchParams>;
 }) {
+  await connection();
+
   const params = await searchParams;
   const query = parseCatalogSearchParams(params);
 

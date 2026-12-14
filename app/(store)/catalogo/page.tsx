@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
 
 import { Container } from "@/components/layout/container";
 import { CatalogHeader } from "@/components/store/catalog/catalog-header";
@@ -15,13 +14,11 @@ export const metadata = {
 
 export const instant = false;
 
-export default async function CatalogPage({
+export default function CatalogPage({
   searchParams,
 }: {
   searchParams: Promise<CatalogSearchParams>;
 }) {
-  await connection();
-
   return (
     <Container>
       <CatalogHeader />

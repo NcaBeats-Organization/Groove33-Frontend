@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
-import { CoverArt } from "@/components/store/cover-art";
 import { ProductDetailClient } from "@/components/store/product-detail-client";
 import {
   Breadcrumb,
@@ -14,11 +13,13 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getProductCached, getProductsCached } from "@/lib/api/catalog-cache";
+import { RelatedProductsSkeleton } from "@/components/ui/skeletons";
+import { getProductCached } from "@/lib/api/catalog-cache";
 import { ApiError } from "@/lib/api/client";
 import { toProduct } from "@/lib/api/mappers";
-import { formatCLP } from "@/lib/format";
 import { conditionWithLabel } from "@/lib/product-condition";
+
+import { RelatedProducts } from "./related-products";
 
 export const instant = false;
 
@@ -53,20 +54,6 @@ export default async function ProductPage({
     throw error;
   }
   const product = toProduct(detail);
-
-  let related: ReturnType<typeof toProduct>[] = [];
-  try {
-    const page = await getProductsCached({
-      category: detail.categorySlug,
-      size: 4,
-    });
-    related = page.content
-      .filter((item) => item.slug !== detail.slug)
-      .slice(0, 4)
-      .map((item) => toProduct(item));
-  } catch {
-    related = [];
-  }
   const tracklist = product.tracklist ?? [];
   const sidePositions = new Map<string, number>();
   const numberedTracklist = tracklist.map((track) => {
@@ -172,46 +159,12 @@ export default async function ProductPage({
         </Table>
       </section>
 
-      <section className="border-t border-border px-6 py-10 md:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="mono-label text-muted-foreground">
-              También en la bodega
-            </p>
-            <h2 className="display-section mt-2">Mismo género</h2>
-          </div>
-          <Link
-            href={`/catalogo?genero=${encodeURIComponent(detail.categorySlug)}`}
-            className="mono-label inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 font-bold hover:text-main"
-          >
-            Ver todos
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {related.map((item) => (
-            <Link
-              key={item.id}
-              href={`/discos/${item.slug}`}
-              className="group flex flex-col gap-4 bg-background p-4"
-            >
-              <CoverArt product={item} />
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="mono-label text-muted-foreground">{item.id.replace("g33-", "G33-")}</p>
-                  <p className="text-xl font-extrabold leading-none tracking-[-0.03em] group-hover:underline">
-                    {item.title}
-                  </p>
-                  <p className="mono-label mt-1 text-muted-foreground">
-                    {item.artist}
-                  </p>
-                </div>
-                <p className="text-sm font-bold">{formatCLP(item.price)}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <Suspense fallback={<RelatedProductsSkeleton />}>
+        <RelatedProducts
+          categorySlug={detail.categorySlug}
+          currentSlug={detail.slug}
+        />
+      </Suspense>
     </Container>
   );
 }
