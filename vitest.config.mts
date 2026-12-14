@@ -9,5 +9,18 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json-summary", "html"],
+      reportsDirectory: "./coverage",
+      exclude: [
+        "**/*.d.ts",
+        "**/*.test.*",
+        "tests/**",
+        "**/*.config.*",
+        "**/.next/**",
+        "**/node_modules/**",
+      ],
+    },
   },
 });
