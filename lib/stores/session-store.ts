@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { authApi } from "@/lib/api/auth";
+import { ApiError } from "@/lib/api/client";
 import type { ApiUser } from "@/lib/api/types";
 import type { SessionUser } from "@/lib/types";
 
@@ -37,9 +38,33 @@ export const useSessionStore = create<SessionStore>((set) => ({
   status: "loading",
   refresh: async () => {
     try {
-      const user = await authApi.me();
-      set({ user: mapUser(user), status: "authenticated" });
-    } catch {
+      const session = await authApi.session();
+      if (session.authenticated && session.user) {
+        set({ user: mapUser(session.user), status: "authenticated" });
+        return;
+      }
+
+      if (session.canRefresh) {
+        try {
+          const result = await authApi.refresh();
+          set({ user: mapUser(result.user), status: "authenticated" });
+          return;
+        } catch {
+          // Refresh token inválido o expirado: seguimos como anónimo.
+        }
+      }
+
+      set({ user: null, status: "anonymous" });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        try {
+          const user = await authApi.me();
+          set({ user: mapUser(user), status: "authenticated" });
+          return;
+        } catch {
+          // Backend anterior sin /auth/session: seguimos como anónimo.
+        }
+      }
       set({ user: null, status: "anonymous" });
     }
   },

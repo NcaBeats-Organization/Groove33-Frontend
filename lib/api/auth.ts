@@ -7,6 +7,12 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface SessionResponse {
+  authenticated: boolean;
+  canRefresh: boolean;
+  user: ApiUser | null;
+}
+
 export interface RegisterPayload {
   email: string;
   password: string;
@@ -48,6 +54,9 @@ export const authApi = {
       method: "POST",
       body: jsonBody(payload),
     }),
+  session: () => apiFetch<SessionResponse>("/api/v1/auth/session"),
+  refresh: () =>
+    apiFetch<{ user: ApiUser }>("/api/v1/auth/refresh", { method: "POST" }),
   me: () => apiFetch<ApiUser>("/api/v1/auth/me"),
   completeProfile: (payload: CompleteProfilePayload) =>
     apiFetch<ApiUser>("/api/v1/auth/profile", {

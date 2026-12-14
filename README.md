@@ -24,6 +24,8 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
 ## Integración
 
 - Sesión y roles desde el backend, con cookies HttpOnly.
+- `GET /api/v1/auth/session` responde `200` con `authenticated: false` cuando no
+  hay sesión, así el primer render anónimo no genera 401 ni refresh innecesario.
 - Login/registro con React Hook Form + Zod.
 - Google OAuth redirige al backend (`/oauth2/authorization/google`); el frontend
   solo recibe la sesión y hace peticiones simples con `credentials: "include"`.
@@ -40,6 +42,10 @@ configurados Google OAuth, Fintoc y R2 si se quieren probar esos flujos reales.
   redirige a `/#categorias` y `/categorias/:slug` a `/catalogo?genero=:slug`.
 - El catálogo, los blogs y las categorías usan cache con tags; las mutaciones de
   admin/vendedor invalidan esos tags para no esperar el TTL.
+- `/blogs` se renderiza en servidor con `getBlogsCached`; ya no descarga los
+  artículos desde el navegador.
+- `AccountScreen` está dividido en shell, resumen, pedidos, datos personales y
+  seguridad para separar responsabilidades.
 - `/admin` y `/vendedor` usan el dashboard neobrutalist con datos del backend.
 - En `/admin` y `/vendedor` se puede abrir el detalle de un pedido desde la
   tabla o desde pedidos recientes. El vendedor solo ve sus propios ítems y no
@@ -68,8 +74,9 @@ pnpm build
 
 Los tests usan Vitest, React Testing Library y jsdom. Cubren catálogo
 (renderizado, mapeo de filtros y paginación server-side), invalidación de cache,
-privacidad del detalle de pedidos para admin/vendedor, agregar al carrito, el
-enlace de Google OAuth y la UI de error de rutas.
+sesión anónima y refresh, paneles de cuenta, privacidad del detalle de pedidos
+para admin/vendedor, agregar al carrito, el enlace de Google OAuth y la UI de
+error de rutas.
 
 ## Despliegue
 

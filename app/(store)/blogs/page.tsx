@@ -1,6 +1,10 @@
-import { BlogsExplorer } from "@/components/article/blogs-explorer";
+import { Suspense } from "react";
+
 import { BlogsHeader } from "@/components/article/blogs-header";
 import { Container } from "@/components/layout/container";
+import { BlogsSkeleton } from "@/components/ui/skeletons";
+
+import { BlogsResults } from "./blogs-results";
 
 export const metadata = {
   title: "Blogs",
@@ -12,7 +16,9 @@ export default function BlogsPage() {
   return (
     <Container>
       <BlogsHeader />
-      <BlogsExplorer />
+      <Suspense fallback={<BlogsSkeleton />}>
+        <BlogsResults />
+      </Suspense>
     </Container>
   );
 }

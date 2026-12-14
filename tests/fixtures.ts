@@ -1,4 +1,5 @@
 import type {
+  ApiUser,
   Category,
   Order,
   OrderItem,
@@ -9,6 +10,23 @@ import type {
 } from "@/lib/api/types";
 
 let nextProductId = 1;
+
+export function makeApiUser(overrides: Partial<ApiUser> = {}): ApiUser {
+  return {
+    id: overrides.id ?? 7,
+    email: overrides.email ?? "cliente@gmail.com",
+    role: overrides.role ?? "CLIENTE",
+    firstName: overrides.firstName ?? "Nico",
+    lastName: overrides.lastName ?? "Pérez",
+    name: overrides.name ?? "Nico Pérez",
+    run: overrides.run ?? "12345678-9",
+    picture: overrides.picture ?? null,
+    birthDate: overrides.birthDate ?? "1990-01-01",
+    authProvider: overrides.authProvider ?? "LOCAL",
+    profileCompleted: overrides.profileCompleted ?? true,
+    createdAt: overrides.createdAt ?? "2026-01-01T00:00:00Z",
+  };
+}
 
 export function makeProduct(overrides: Partial<ProductSummary> = {}): ProductSummary {
   const title = overrides.title ?? "Producto de prueba";
