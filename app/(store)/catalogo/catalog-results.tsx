@@ -2,8 +2,8 @@ import { connection } from "next/server";
 
 import { CatalogClient } from "@/components/store/catalog/catalog-client";
 import {
-  getCatalogPageCached,
   getCategoriesCached,
+  getProductsCached,
 } from "@/lib/api/catalog-cache";
 import {
   parseCatalogSearchParams,
@@ -21,7 +21,7 @@ export async function CatalogResults({
   const query = parseCatalogSearchParams(params);
 
   const [firstPage, categories] = await Promise.all([
-    getCatalogPageCached(query),
+    getProductsCached(query),
     getCategoriesCached().catch(() => []),
   ]);
 
@@ -30,7 +30,7 @@ export async function CatalogResults({
     initialPage.totalPages > 0 &&
     (query.page ?? 0) >= initialPage.totalPages
   ) {
-    initialPage = await getCatalogPageCached({
+    initialPage = await getProductsCached({
       ...query,
       page: initialPage.totalPages - 1,
     });

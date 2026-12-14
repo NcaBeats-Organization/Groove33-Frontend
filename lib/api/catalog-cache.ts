@@ -1,3 +1,5 @@
+import "server-only";
+
 import { cacheLife, cacheTag } from "next/cache";
 
 import {
@@ -12,13 +14,6 @@ export type { BlogQuery };
 const PUBLIC_FETCH: RequestInit = { credentials: "omit" };
 
 export async function getProductsCached(query: ProductQuery = {}) {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(STORE_TAGS.products);
-  return catalogApi.products(query, PUBLIC_FETCH);
-}
-
-export async function getCatalogPageCached(query: ProductQuery) {
   "use cache";
   cacheLife("minutes");
   cacheTag(STORE_TAGS.products);
